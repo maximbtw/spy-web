@@ -5,9 +5,39 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{BE67C3E9-019D-4ED1-A0F3-B5EF59D8605A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spy.WepApi", "Spy.WepApi\Spy.WepApi.csproj", "{F4E65D6E-3215-4F67-9066-803C78F1A59E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "backend\Spy.WepApi", "backend\Spy.WepApi\Spy.WepApi.csproj", "{F4E65D6E-3215-4F67-9066-803C78F1A59E}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "frontend", "frontend", "{0802AE98-E317-4735-9466-0921CDF62BC0}"
+	ProjectSection(SolutionItems) = preProject
+		frontend\.vscode\extensions.json = frontend\.vscode\extensions.json
+		frontend\public\vite.svg = frontend\public\vite.svg
+		frontend\src\App.vue = frontend\src\App.vue
+		frontend\src\assets\vue.svg = frontend\src\assets\vue.svg
+		frontend\src\main.js = frontend\src\main.js
+		frontend\src\router\index.js = frontend\src\router\index.js
+		frontend\src\services\api.js = frontend\src\services\api.js
+		frontend\src\stores\auth.js = frontend\src\stores\auth.js
+		frontend\src\stores\rooms.js = frontend\src\stores\rooms.js
+		frontend\src\style.css = frontend\src\style.css
+		frontend\src\views\LoginView.vue = frontend\src\views\LoginView.vue
+		frontend\src\views\RoomsView.vue = frontend\src\views\RoomsView.vue
+		frontend\src\views\RoomView.vue = frontend\src\views\RoomView.vue
+		frontend\index.html = frontend\index.html
+		frontend\package.json = frontend\package.json
+		frontend\package-lock.json = frontend\package-lock.json
+		frontend\README.md = frontend\README.md
+		frontend\vite.config.js = frontend\vite.config.js
+		frontend\src\env.d.ts = frontend\src\env.d.ts
+		frontend\src\main.ts = frontend\src\main.ts
+		frontend\src\router\index.ts = frontend\src\router\index.ts
+		frontend\src\services\api.ts = frontend\src\services\api.ts
+		frontend\src\stores\auth.ts = frontend\src\stores\auth.ts
+		frontend\src\stores\rooms.ts = frontend\src\stores\rooms.ts
+		frontend\src\types\api.ts = frontend\src\types\api.ts
+		frontend\tsconfig.json = frontend\tsconfig.json
+		frontend\tsconfig.node.json = frontend\tsconfig.node.json
+		frontend\vite.config.ts = frontend\vite.config.ts
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
