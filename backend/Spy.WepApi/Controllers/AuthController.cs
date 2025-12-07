@@ -21,6 +21,19 @@ public class AuthController : ControllerBase
         _sessionService = sessionService;
         _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
     }
+    
+    [HttpGet("dev-login")]
+    public async Task<IActionResult> DevLogin()
+    {
+        var username = Guid.NewGuid().ToString().Substring(5);
+        
+        string discordId = Guid.NewGuid().ToString();
+        string avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";
+
+        string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
+        
+        return await Login(discordId, username, sessionId, "http://localhost:5173/rooms");
+    }
 
     [HttpGet("login")]
     public IActionResult Login(string redirectUri = "/api/auth/callback")
@@ -34,42 +47,24 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("callback")]
-    public async Task<IActionResult> Callback([FromQuery] string? returnUrl = null)
+    public async Task<IActionResult> LoginCallback([FromQuery] string? returnUrl = null)
     {
-        // Устанавливаем дефолтный редирект из конфигурации или fallback
         returnUrl ??= $"{_configuration.Urls.Web}/rooms";
 
         AuthenticateResult result = await HttpContext.AuthenticateAsync(DiscordAuthenticationDefaults.AuthenticationScheme);
-        if (result.Succeeded)
+        if (!result.Succeeded)
         {
-            string discordId = result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-            var username = result.Principal?.FindFirstValue(ClaimTypes.Name) ?? "Unknown";
-            string? avatarHash = result.Principal?.FindFirstValue("urn:discord:avatar");
-
-            var avatarUrl = GetDiscordAvatarUrl(discordId, avatarHash);
-
-            var sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
-
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, discordId),
-                new(ClaimTypes.Name, username),
-                new(Constants.SessionId, sessionId)
-            };
-
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal,
-                new AuthenticationProperties { IsPersistent = true }
-            );
-
-            return Redirect(returnUrl);
+            return Redirect("/");
         }
+        
+        string discordId = result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        var username = result.Principal?.FindFirstValue(ClaimTypes.Name) ?? "Unknown";
+        string? avatarHash = result.Principal?.FindFirstValue("urn:discord:avatar");
 
-        return Redirect("/");
+        string avatarUrl = GetDiscordAvatarUrl(discordId, avatarHash);
+        string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
+
+        return await Login(discordId, username, sessionId, returnUrl);
     }
     
     [HttpGet("me")]
@@ -103,6 +98,27 @@ public class AuthController : ControllerBase
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Ok();
+    }
+
+    private async Task<IActionResult> Login(string discordId, string username, string sessionId, string returnUrl)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, discordId),
+            new(ClaimTypes.Name, username),
+            new(Constants.SessionId, sessionId)
+        };
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var principal = new ClaimsPrincipal(identity);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            new AuthenticationProperties { IsPersistent = true }
+        );
+        
+        return Redirect(returnUrl);
     }
     
     private static string GetDiscordAvatarUrl(string discordId, string? avatarHash)

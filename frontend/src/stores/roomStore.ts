@@ -8,17 +8,18 @@ import type {
   RoomResponse,
   StartGameRequest
 } from '../types/api'
+import api from '../plugins/axiosConfig'
 
 export const useRoomsStore = defineStore('rooms', () => {
   const currentRoom = ref<RoomResponse | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  async function createRoom(location: string | null = null): Promise<CreateRoomResponse> {
+  async function createRoom(): Promise<CreateRoomResponse> {
     try {
       loading.value = true
       error.value = null
-      const request: CreateRoomRequest = { location }
+      const request: CreateRoomRequest = {}
       const response = await api.post<CreateRoomResponse>('/rooms/create', request)
       return response.data
     } catch (err: any) {

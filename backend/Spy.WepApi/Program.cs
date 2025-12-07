@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Spy.WepApi.Configuration;
 using Spy.WepApi.Services;
+using Spy.WepApi.Hubs;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +49,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddSingleton<SessionService>();
 builder.Services.AddSingleton<RoomService>();
+builder.Services.AddSignalR();
 
 WebApplication app = builder.Build();
 
@@ -61,5 +63,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<GameHub>("/hubs/game");
 
 app.Run();

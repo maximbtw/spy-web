@@ -40,6 +40,11 @@
           </span>
         </div>
 
+        <!-- Character Cards (only when game is in progress) -->
+        <div v-if="room.state === 'InProgress'" class="characters-section">
+          <CharacterCards />
+        </div>
+
         <!-- Players List -->
         <div class="players-section">
           <h3>Players ({{ room.players.length }})</h3>
@@ -120,15 +125,17 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.ts'
 import { useRoomsStore } from '../stores/roomStore.ts'
+import { useGameStore } from '../stores/gameStore.ts'
+import CharacterCards from '../components/CharacterCards.vue'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const roomsStore = useRoomsStore()
+const gameStore = useGameStore()
 
 const customLocation = ref('')
 const linkInput = ref<HTMLInputElement | null>(null)
-let refreshInterval: ReturnType<typeof setInterval> | null = null
 
 const room = computed(() => roomsStore.currentRoom)
 
@@ -139,14 +146,19 @@ const roomLink = computed(() => {
 
 onMounted(async () => {
   await loadRoom()
-  // Refresh room every 2 seconds
-  refreshInterval = setInterval(loadRoom, 2000)
+  const roomId = route.params.id as string
+  await gameStore.connectToRoom(roomId)
+  
+  // Подписка на обновления через SignalR
+  if (gameStore.connection) {
+    gameStore.connection.on('RoomUpdated', () => {
+      loadRoom()
+    })
+  }
 })
 
-onUnmounted(() => {
-  if (refreshInterval) {
-    clearInterval(refreshInterval)
-  }
+onUnmounted(async () => {
+  await gameStore.disconnect()
 })
 
 async function loadRoom(): Promise<void> {
@@ -510,6 +522,12 @@ function copyLink(): void {
 
 .btn-secondary:hover {
   background: #4b5563;
+}
+
+.characters-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 2px solid #e5e7eb;
 }
 </style>
 

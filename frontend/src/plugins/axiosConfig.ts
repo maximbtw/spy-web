@@ -10,9 +10,7 @@ instance.interceptors.response.use(
     error => {
         const status = error.response?.status;
 
-        if (status === 401) {
-            router.push('/login');
-        } else if (status === 404) {
+        if (status === 404) {
             router.push('/not-found');
         }
 

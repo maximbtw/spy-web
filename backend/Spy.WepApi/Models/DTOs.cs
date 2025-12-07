@@ -1,6 +1,6 @@
 namespace Spy.WepApi.Models;
 
-public record CreateRoomRequest(string? Location = null);
+public record CreateRoomRequest();
 
 public record CreateRoomResponse(string RoomId, string ShortCode, string Link);
 

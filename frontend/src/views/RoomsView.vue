@@ -41,11 +41,7 @@
       <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
         <div class="modal" @click.stop>
           <h2>Create New Room</h2>
-          <input 
-            v-model="newRoomLocation" 
-            placeholder="Location (optional)" 
-            class="input"
-          />
+          <p class="modal-description">A random location will be assigned when the game starts.</p>
           <div class="modal-actions">
             <button @click="handleCreateRoom" class="btn-primary" :disabled="roomsStore.loading">
               Create
@@ -69,14 +65,12 @@ const authStore = useAuthStore()
 const roomsStore = useRoomsStore()
 
 const showCreateModal = ref(false)
-const newRoomLocation = ref('')
 const joinCode = ref('')
 
 async function handleCreateRoom(): Promise<void> {
   try {
-    const response = await roomsStore.createRoom(newRoomLocation.value || null)
+    const response = await roomsStore.createRoom()
     showCreateModal.value = false
-    newRoomLocation.value = ''
     router.push(`/room/${response.roomId}`)
   } catch (error) {
     console.error('Failed to create room:', error)
@@ -271,19 +265,10 @@ h1 {
   color: #333;
 }
 
-.input {
-  width: 100%;
-  padding: 12px;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 1em;
-  margin-bottom: 24px;
-  box-sizing: border-box;
-}
-
-.input:focus {
-  outline: none;
-  border-color: #667eea;
+.modal-description {
+  color: #666;
+  margin: 0 0 24px 0;
+  font-size: 0.95em;
 }
 
 .modal-actions {

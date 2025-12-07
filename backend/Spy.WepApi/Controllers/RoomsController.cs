@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using Spy.WepApi.Configuration;
 using Spy.WepApi.Models;
 using Spy.WepApi.Services;
+using Spy.WepApi.Hubs;
 
 namespace Spy.WepApi.Controllers;
 
@@ -12,38 +15,50 @@ public class RoomsController : ControllerBase
 {
     private readonly RoomService _roomService;
     private readonly SessionService _sessionService;
+    private readonly IHubContext<GameHub> _hubContext;
 
-    public RoomsController(RoomService roomService, SessionService sessionService)
+    public RoomsController(RoomService roomService, SessionService sessionService, IHubContext<GameHub> hubContext)
     {
         _roomService = roomService;
         _sessionService = sessionService;
+        _hubContext = hubContext;
     }
 
     private User? GetCurrentUser()
     {
-        var sessionId = User.FindFirst("SessionId")?.Value;
+        string? sessionId = User.FindFirst(Constants.SessionId)?.Value;
+
         return string.IsNullOrEmpty(sessionId) ? null : _sessionService.GetUserBySessionId(sessionId);
     }
 
     [HttpPost("create")]
-    public IActionResult CreateRoom([FromBody] CreateRoomRequest request)
+    public async Task<IActionResult> CreateRoom([FromBody] CreateRoomRequest request)
     {
-        var user = GetCurrentUser();
+        User? user = GetCurrentUser();
         if (user == null)
+        {
             return Unauthorized();
-
-        var room = _roomService.CreateRoom(user, request.Location);
+        }
+        
+        GameRoom room = _roomService.CreateRoom(user);
         var link = $"{Request.Scheme}://{Request.Host}/room/{room.Id}";
 
-        return Ok(new CreateRoomResponse(room.Id, room.ShortCode, link));
+        await _hubContext.Clients.Group(room.Id).SendAsync("RoomUpdated", room.Id);
+
+        var response = new CreateRoomResponse(room.Id, room.ShortCode, link);
+
+        return Ok(response);
+
     }
 
     [HttpPost("join")]
-    public IActionResult JoinRoom([FromBody] JoinRoomRequest request)
+    public async Task<IActionResult> JoinRoom([FromBody] JoinRoomRequest request)
     {
-        var user = GetCurrentUser();
+        User? user = GetCurrentUser();
         if (user == null)
+        {
             return Unauthorized();
+        }
 
         GameRoom? room = null;
 
@@ -57,10 +72,16 @@ public class RoomsController : ControllerBase
         }
 
         if (room == null)
+        {
             return NotFound(new { message = "Room not found" });
+        }
 
         if (!_roomService.JoinRoom(room.Id, user))
+        {
             return BadRequest(new { message = "Cannot join room" });
+        }
+
+        await _hubContext.Clients.Group(room.Id).SendAsync("RoomUpdated", room.Id);
 
         return Ok(new { roomId = room.Id });
     }
@@ -68,18 +89,22 @@ public class RoomsController : ControllerBase
     [HttpGet("{id}")]
     public IActionResult GetRoom(string id)
     {
-        var user = GetCurrentUser();
+        User? user = GetCurrentUser();
         if (user == null)
+        {
             return Unauthorized();
+        }
 
-        var room = _roomService.GetRoom(id);
+        GameRoom? room = _roomService.GetRoom(id);
         if (room == null)
+        {
             return NotFound();
+        }
+        
+        bool isHost = room.Players.Any(p => p.UserId == user.DiscordId && p.IsHost);
+        Player? currentPlayer = room.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
 
-        var isHost = room.Players.Any(p => p.UserId == user.DiscordId && p.IsHost);
-        var currentPlayer = room.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
-
-        var players = room.Players.Select(p => new PlayerDto(
+        List<PlayerDto> players = room.Players.Select(p => new PlayerDto(
             p.UserId,
             p.Username,
             p.AvatarUrl,
@@ -96,31 +121,44 @@ public class RoomsController : ControllerBase
             room.Location,
             isHost
         ));
+
     }
 
     [HttpPost("{id}/start")]
-    public IActionResult StartGame(string id, [FromBody] StartGameRequest request)
+    public async Task<IActionResult> StartGame(string id, [FromBody] StartGameRequest request)
     {
-        var user = GetCurrentUser();
+        User? user = GetCurrentUser();
         if (user == null)
+        {
             return Unauthorized();
+        }
 
         if (!_roomService.StartGame(id, user.DiscordId, request.Location))
+        {
             return BadRequest(new { message = "Cannot start game" });
+        }
+
+        await _hubContext.Clients.Group(id).SendAsync("RoomUpdated", id);
 
         return Ok();
     }
 
     [HttpPost("{id}/leave")]
-    public IActionResult LeaveRoom(string id)
+    public async Task<IActionResult> LeaveRoom(string id)
     {
-        var user = GetCurrentUser();
+        User? user = GetCurrentUser();
         if (user == null)
+        {
             return Unauthorized();
-
+        }
         if (!_roomService.LeaveRoom(id, user.DiscordId))
+        {
             return BadRequest(new { message = "Cannot leave room" });
+        }
+
+        await _hubContext.Clients.Group(id).SendAsync("RoomUpdated", id);
 
         return Ok();
+
     }
 }

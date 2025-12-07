@@ -18,12 +18,12 @@ public class RoomService
         "Submarine", "Supermarket", "Theater", "University", "World War II Squad"
     };
 
-    public GameRoom CreateRoom(User host, string? location = null)
+    public GameRoom CreateRoom(User host)
     {
         var room = new GameRoom
         {
             ShortCode = GenerateShortCode(),
-            Location = location ?? Locations[_random.Next(Locations.Count)]
+            Location = Locations[_random.Next(Locations.Count)]
         };
 
         var player = new Player

@@ -5,7 +5,6 @@ export interface UserInfo {
 }
 
 export interface CreateRoomRequest {
-  location?: string | null
 }
 
 export interface CreateRoomResponse {
@@ -44,4 +43,17 @@ export interface RoomResponse {
 export interface StartGameRequest {
   location?: string | null
 }
+
+export interface Character {
+  id: number
+  name: string
+  localized_name: string
+  primary_attr: string
+  attack_type: string
+  roles: string[]
+  legs: number
+  url: string
+  imageUrl: string
+}
+
 
