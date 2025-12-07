@@ -1,22 +1,21 @@
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import {defineStore} from 'pinia'
+import {computed, ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
-import type { Character } from '../types/api'
-import api from '../plugins/axiosConfig'
+import {Dota2Hero, GameDataPackType} from '../types/api'
 import {useRoomsStore} from "./roomStore.ts";
+import DataApi from "../api/dataApi.ts";
 
 export const useGameStore = defineStore('game', () => {
-  const characters = ref<Character[]>([])
+  const heroes = ref<Dota2Hero[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
   const connection = ref<signalR.HubConnection | null>(null)
   const isConnected = ref(false)
   const currentRoomId = ref<string | null>(null)
 
-  // Группировка персонажей по primary_attr
   const charactersByType = computed(() => {
-    const grouped: Record<string, Character[]> = {}
-    characters.value.forEach(char => {
+    const grouped: Record<string, Dota2Hero[]> = {}
+    heroes.value.forEach(char => {
       const attr = char.primary_attr
       if (!grouped[attr]) {
         grouped[attr] = []
@@ -31,12 +30,12 @@ export const useGameStore = defineStore('game', () => {
     return Object.keys(charactersByType.value).sort()
   })
 
-  async function loadCharacters(): Promise<void> {
+  async function loadHeroes(): Promise<void> {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get<Character[]>('/data/get-data')
-      characters.value = response.data
+      const response = await DataApi.getData(GameDataPackType.DotaHeroes)
+      heroes.value = response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Failed to load characters'
       console.error('Failed to load characters:', err)
@@ -49,7 +48,7 @@ export const useGameStore = defineStore('game', () => {
     try {
       if (connection.value && connection.value.state === signalR.HubConnectionState.Connected) {
         if (currentRoomId.value === roomId) {
-          return // Уже подключены к этой комнате
+          return
         }
         await disconnect()
       }
@@ -62,7 +61,6 @@ export const useGameStore = defineStore('game', () => {
         .withAutomaticReconnect()
         .build()
 
-      // Обработчики событий
       connection.value.on('PlayerJoined', (roomId: string) => {
           const roomsStore = useRoomsStore()
           roomsStore.fetchRoom(roomId)
@@ -79,12 +77,10 @@ export const useGameStore = defineStore('game', () => {
       })
 
       connection.value.onreconnecting(() => {
-        console.log('SignalR reconnecting...')
         isConnected.value = false
       })
 
       connection.value.onreconnected(() => {
-        console.log('SignalR reconnected')
         isConnected.value = true
         if (currentRoomId.value) {
           connection.value?.invoke('JoinRoom', currentRoomId.value)
@@ -92,7 +88,6 @@ export const useGameStore = defineStore('game', () => {
       })
 
       connection.value.onclose(() => {
-        console.log('SignalR connection closed')
         isConnected.value = false
       })
 
@@ -131,7 +126,7 @@ export const useGameStore = defineStore('game', () => {
   }
 
   return {
-    characters,
+    characters: heroes,
     charactersByType,
     characterTypes,
     loading,
@@ -139,7 +134,7 @@ export const useGameStore = defineStore('game', () => {
     isConnected,
     currentRoomId,
     connection,
-    loadCharacters,
+    loadCharacters: loadHeroes,
     connectToRoom,
     disconnect,
     notifyRoomUpdate

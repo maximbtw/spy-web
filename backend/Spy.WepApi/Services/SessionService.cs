@@ -3,19 +3,18 @@ using Spy.WepApi.Models;
 
 namespace Spy.WepApi.Services;
 
-public class SessionService
+public class SessionService : ISessionService
 {
-    private readonly ConcurrentDictionary<string, User> _sessions = new();
+    private readonly ConcurrentDictionary<Guid, User> _sessions = new();
 
-    public User? GetUserBySessionId(string sessionId)
+    public bool TryGetUserBySessionId(Guid sessionId, out User? user)
     {
-        _sessions.TryGetValue(sessionId, out var user);
-        return user;
+        return _sessions.TryGetValue(sessionId, out  user);
     }
 
-    public string CreateSession(string discordId, string username, string avatarUrl)
+    public Guid CreateSession(string discordId, string username, string avatarUrl)
     {
-        var sessionId = Guid.NewGuid().ToString();
+        var sessionId = Guid.NewGuid();
         var user = new User
         {
             DiscordId = discordId,
@@ -23,11 +22,13 @@ public class SessionService
             AvatarUrl = avatarUrl,
             SessionId = sessionId
         };
+        
         _sessions[sessionId] = user;
+        
         return sessionId;
     }
 
-    public void RemoveSession(string sessionId)
+    public void RemoveSession(Guid sessionId)
     {
         _sessions.TryRemove(sessionId, out _);
     }

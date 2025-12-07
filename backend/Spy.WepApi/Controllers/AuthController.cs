@@ -13,10 +13,10 @@ namespace Spy.WepApi.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly SessionService _sessionService;
+    private readonly ISessionService _sessionService;
     private readonly ApiConfiguration _configuration;
 
-    public AuthController(SessionService sessionService, IConfiguration configuration)
+    public AuthController(ISessionService sessionService, IConfiguration configuration)
     {
         _sessionService = sessionService;
         _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
@@ -30,7 +30,7 @@ public class AuthController : ControllerBase
         string discordId = Guid.NewGuid().ToString();
         string avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";
 
-        string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
+        Guid sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
         
         return await Login(discordId, username, sessionId, "http://localhost:5173/rooms");
     }
@@ -62,7 +62,7 @@ public class AuthController : ControllerBase
         string? avatarHash = result.Principal?.FindFirstValue("urn:discord:avatar");
 
         string avatarUrl = GetDiscordAvatarUrl(discordId, avatarHash);
-        string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
+        Guid sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
 
         return await Login(discordId, username, sessionId, returnUrl);
     }
@@ -75,14 +75,13 @@ public class AuthController : ControllerBase
         {
             return Unauthorized();
         }
-
-        User? user = _sessionService.GetUserBySessionId(sessionId);
-        if (user == null)
+        
+        if (!_sessionService.TryGetUserBySessionId(Guid.Parse(sessionId), out User? user))
         {
             return Unauthorized();
         }
 
-        var response = new UserInfoResponse(user.DiscordId, user.Username, user.AvatarUrl);
+        var response = new UserInfoResponse(user!.DiscordId, user.Username, user.AvatarUrl);
         
         return Ok(response);
     }
@@ -93,20 +92,20 @@ public class AuthController : ControllerBase
         string? sessionId = User.FindFirst(Constants.SessionId)?.Value;
         if (!string.IsNullOrEmpty(sessionId))
         {
-            _sessionService.RemoveSession(sessionId);
+            _sessionService.RemoveSession(Guid.Parse(sessionId));
         }
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Ok();
     }
 
-    private async Task<IActionResult> Login(string discordId, string username, string sessionId, string returnUrl)
+    private async Task<IActionResult> Login(string discordId, string username, Guid sessionId, string returnUrl)
     {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, discordId),
             new(ClaimTypes.Name, username),
-            new(Constants.SessionId, sessionId)
+            new(Constants.SessionId, sessionId.ToString())
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

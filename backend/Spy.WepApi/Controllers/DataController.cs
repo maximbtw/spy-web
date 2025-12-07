@@ -21,8 +21,8 @@ public class DataController : ControllerBase
         _logger = logger;
     }
 
-    [HttpGet("get-data")]
-    public IActionResult Get()
+    [HttpGet("{type}")]
+    public IActionResult Get(GameDataPuckType type)
     {
         try
         {
@@ -31,7 +31,16 @@ public class DataController : ControllerBase
                 return Ok(_cachedCharacters);
             }
 
-            string json = GetResourceStringFromResourceByName(@"Spy.WepApi.Data.dota2_heroes.json");
+            string json;
+            if (type == GameDataPuckType.DotaHeroes)
+            {
+                json = GetResourceStringFromResourceByName(@"Spy.WepApi.Data.dota2_heroes.json");    
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+            
 
             var characters = JsonSerializer.Deserialize<List<Dota2Hero>>(json, new JsonSerializerOptions
             {

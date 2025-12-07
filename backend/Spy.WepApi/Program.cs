@@ -47,8 +47,8 @@ builder.Services.AddAuthentication(options =>
 });
 
 
-builder.Services.AddSingleton<SessionService>();
-builder.Services.AddSingleton<RoomService>();
+builder.Services.AddSingleton<ISessionService, SessionService>();
+builder.Services.AddSingleton<IRoomService, RoomService>();
 builder.Services.AddSignalR();
 
 WebApplication app = builder.Build();

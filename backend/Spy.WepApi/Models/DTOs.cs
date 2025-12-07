@@ -2,17 +2,16 @@ namespace Spy.WepApi.Models;
 
 public record CreateRoomRequest();
 
-public record CreateRoomResponse(string RoomId, string ShortCode, string Link);
+public record CreateRoomResponse(Guid RoomId, string ShortCode, string Link);
 
 public record JoinRoomRequest(string? ShortCode = null, string? RoomId = null);
 
 public record RoomResponse(
-    string Id,
+    Guid Id,
     string ShortCode,
     List<PlayerDto> Players,
     string State,
-    string? CurrentRole,
-    string? Location,
+    string? SpyTargetId,
     bool IsHost
 );
 
@@ -20,11 +19,11 @@ public record PlayerDto(
     string UserId,
     string Username,
     string AvatarUrl,
-    string? Role,
+    string? SpyTargetId,
     bool IsHost
 );
 
-public record StartGameRequest(string? Location = null);
+public record StartGameRequest();
 
 public record UserInfoResponse(
     string DiscordId,

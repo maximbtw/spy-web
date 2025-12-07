@@ -26,7 +26,7 @@ export interface PlayerDto {
   userId: string
   username: string
   avatarUrl: string
-  role: string | null
+  spyTargetId: string | null
   isHost: boolean
 }
 
@@ -35,16 +35,14 @@ export interface RoomResponse {
   shortCode: string
   players: PlayerDto[]
   state: string
-  currentRole: string | null
-  location: string | null
+  spyTargetId: string | null
   isHost: boolean
 }
 
 export interface StartGameRequest {
-  location?: string | null
 }
 
-export interface Character {
+export interface Dota2Hero {
   id: number
   name: string
   localized_name: string
@@ -54,6 +52,10 @@ export interface Character {
   legs: number
   url: string
   imageUrl: string
+}
+
+export enum GameDataPackType {
+    DotaHeroes = "DotaHeroes"
 }
 
 

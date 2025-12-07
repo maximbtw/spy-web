@@ -3,27 +3,19 @@ using Spy.WepApi.Models;
 
 namespace Spy.WepApi.Services;
 
-public class RoomService
+public class RoomService : IRoomService
 {
-    private readonly ConcurrentDictionary<string, GameRoom> _rooms = new();
-    private readonly ConcurrentDictionary<string, string> _shortCodeToId = new();
+    private readonly ConcurrentDictionary<Guid, GameRoom> _rooms = new();
+    private readonly ConcurrentDictionary<string, Guid> _shortCodeToId = new();
     private readonly Random _random = new();
-
-    private static readonly List<string> Locations = new()
-    {
-        "Airport", "Bank", "Beach", "Casino", "Cathedral", "Circus", "Corporate Party",
-        "Crusader Army", "Day Spa", "Embassy", "Hospital", "Hotel", "Military Base",
-        "Movie Studio", "Ocean Liner", "Passenger Train", "Pirate Ship", "Polar Station",
-        "Police Station", "Restaurant", "School", "Service Station", "Space Station",
-        "Submarine", "Supermarket", "Theater", "University", "World War II Squad"
-    };
 
     public GameRoom CreateRoom(User host)
     {
         var room = new GameRoom
         {
+            Id = Guid.NewGuid(),
             ShortCode = GenerateShortCode(),
-            Location = Locations[_random.Next(Locations.Count)]
+            State = GameState.Waiting
         };
 
         var player = new Player
@@ -41,31 +33,38 @@ public class RoomService
         return room;
     }
 
-    public GameRoom? GetRoom(string roomId)
+    public bool TryGetRoom(Guid roomId, out GameRoom? room)
     {
-        _rooms.TryGetValue(roomId, out var room);
-        return room;
+        return _rooms.TryGetValue(roomId, out room);
     }
 
-    public GameRoom? GetRoomByShortCode(string shortCode)
+    public bool TryGetRoom(string code, out GameRoom? room)
     {
-        if (_shortCodeToId.TryGetValue(shortCode.ToUpper(), out var roomId))
+        room = null;
+        if (_shortCodeToId.TryGetValue(code.ToUpper(), out Guid roomId))
         {
-            return GetRoom(roomId);
+            return TryGetRoom(roomId, out room);
         }
-        return null;
+
+        return false;
     }
 
-    public bool JoinRoom(string roomId, User user)
+    public bool TryJoinRoom(Guid roomId, User user)
     {
-        if (!_rooms.TryGetValue(roomId, out var room))
+        if (!TryGetRoom(roomId, out GameRoom? room))
+        {
             return false;
+        }
 
-        if (room.State != GameState.Waiting)
+        if (room!.State != GameState.Waiting)
+        {
             return false;
+        }
 
         if (room.Players.Any(p => p.UserId == user.DiscordId))
+        {
             return true;
+        }
 
         var player = new Player
         {
@@ -79,14 +78,18 @@ public class RoomService
         return true;
     }
 
-    public bool LeaveRoom(string roomId, string userId)
+    public bool TryLeaveRoom(Guid roomId, string userId)
     {
-        if (!_rooms.TryGetValue(roomId, out var room))
+        if (!TryGetRoom(roomId, out GameRoom? room))
+        {
             return false;
+        }
 
-        var player = room.Players.FirstOrDefault(p => p.UserId == userId);
+        Player? player = room!.Players.FirstOrDefault(p => p.UserId == userId);
         if (player == null)
+        {
             return false;
+        }
 
         room.Players.Remove(player);
 
@@ -103,33 +106,38 @@ public class RoomService
         return true;
     }
 
-    public bool StartGame(string roomId, string hostId, string? location = null)
+    public bool TryStartGame(Guid roomId, string hostId, string spyTargetId)
     {
-        if (!_rooms.TryGetValue(roomId, out var room))
+        if (!TryGetRoom(roomId, out GameRoom? room))
+        {
             return false;
+        }
 
-        var host = room.Players.FirstOrDefault(p => p.UserId == hostId && p.IsHost);
+        Player? host = room!.Players.FirstOrDefault(p => p.UserId == hostId && p.IsHost);
         if (host == null)
+        {
             return false;
+        }
 
-        if (room.Players.Count < 3)
+        if (room.Players.Count - room.SpyCount < 3)
+        {
             return false;
+        }
 
         if (room.State != GameState.Waiting)
-            return false;
-
-        if (!string.IsNullOrEmpty(location))
-            room.Location = location;
-
-        var spyIndex = _random.Next(room.Players.Count);
-        room.SpyPlayerId = room.Players[spyIndex].UserId;
-
-        for (int i = 0; i < room.Players.Count; i++)
         {
-            room.Players[i].Role = i == spyIndex ? "Spy" : room.Location;
+            return false;
+        }
+
+        IEnumerable<Player> spies = room.Players.OrderBy(_ => Guid.NewGuid()).Take(room.SpyCount);
+        foreach (Player player in spies)
+        {
+            player.SpyTargetId = spyTargetId;
+            room.SpyPlayerIds.Add(player.UserId);
         }
 
         room.State = GameState.InProgress;
+        
         return true;
     }
 

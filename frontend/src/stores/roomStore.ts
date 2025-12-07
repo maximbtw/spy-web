@@ -3,12 +3,11 @@ import { ref } from 'vue'
 import type {
   CreateRoomRequest,
   CreateRoomResponse,
-  JoinRoomRequest,
   JoinRoomResponse,
-  RoomResponse,
-  StartGameRequest
+  RoomResponse
 } from '../types/api'
 import api from '../plugins/axiosConfig'
+import RoomApi from "../api/roomApi.ts";
 
 export const useRoomsStore = defineStore('rooms', () => {
   const currentRoom = ref<RoomResponse | null>(null)
@@ -34,8 +33,7 @@ export const useRoomsStore = defineStore('rooms', () => {
     try {
       loading.value = true
       error.value = null
-      const request: JoinRoomRequest = { shortCode, roomId }
-      const response = await api.post<JoinRoomResponse>('/rooms/join', request)
+      const response = await RoomApi.join(shortCode, roomId)
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Failed to join room'
@@ -49,7 +47,7 @@ export const useRoomsStore = defineStore('rooms', () => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get<RoomResponse>(`/rooms/${roomId}`)
+      const response = await RoomApi.fetchRoom(roomId)
       currentRoom.value = response.data
       return response.data
     } catch (err: any) {
@@ -60,12 +58,11 @@ export const useRoomsStore = defineStore('rooms', () => {
     }
   }
 
-  async function startGame(roomId: string, location: string | null = null): Promise<void> {
+  async function startGame(roomId: string): Promise<void> {
     try {
       loading.value = true
       error.value = null
-      const request: StartGameRequest = { location }
-      await api.post(`/rooms/${roomId}/start`, request)
+      await RoomApi.startGame(roomId)
       await fetchRoom(roomId)
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Failed to start game'
@@ -79,7 +76,7 @@ export const useRoomsStore = defineStore('rooms', () => {
     try {
       loading.value = true
       error.value = null
-      await api.post(`/rooms/${roomId}/leave`)
+      await RoomApi.leaveRoom(roomId)
       currentRoom.value = null
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Failed to leave room'
