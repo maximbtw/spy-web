@@ -52,10 +52,7 @@ export interface Dota2Hero {
   legs: number
   url: string
   imageUrl: string
-}
-
-export enum GameDataPackType {
-    DotaHeroes = "DotaHeroes"
+  eliminated: boolean
 }
 
 

@@ -4,53 +4,38 @@
       <div class="header-content">
         <button @click="handleLeave" class="back-btn">← Back</button>
         <div class="room-info">
-          <span class="room-code">Room: {{ room?.shortCode }}</span>
-          <span v-if="room?.location" class="location">📍 {{ room.location }}</span>
+          <span class="room-code">Room: {{ game?.shortCode }}</span>
         </div>
       </div>
     </header>
 
     <main class="main-content">
-      <div v-if="roomsStore.loading && !room" class="loading">
+      <div v-if="gameStore.loading && !game" class="loading">
         <p>Loading room...</p>
       </div>
 
-      <div v-else-if="!room" class="error">
+      <div v-else-if="!game" class="error">
         <p>Room not found</p>
         <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
       </div>
 
       <div v-else>
-        <!-- Role Display -->
-        <div v-if="room.currentRole" class="role-card">
-          <div v-if="room.currentRole === 'Spy'" class="spy-role">
-            <h2>🕵️ You are the SPY!</h2>
-            <p>Your mission: Figure out the location without revealing you're the spy.</p>
-          </div>
-          <div v-else class="hero-role">
-            <h2>🎯 You are {{ room.currentRole }}</h2>
-            <p>Your mission: Find the spy among the players.</p>
-          </div>
-        </div>
-
-        <!-- Game State -->
         <div class="game-state">
-          <span class="state-badge" :class="room.state.toLowerCase()">
-            {{ room.state === 'Waiting' ? '⏳ Waiting for players' : '🎮 Game in progress' }}
+          <span class="state-badge" :class="game.state">
+            {{ game.state == GameState.WaitingForPlayers  ? '⏳ Waiting for players' : '🎮 Game in progress' }}
           </span>
         </div>
 
-        <!-- Character Cards (only when game is in progress) -->
-        <div v-if="room.state === 'InProgress'" class="characters-section">
-          <CharacterCards />
+        <div v-if="game.state == GameState.InProgress" class="characters-section">
+          <Dota2HeroList />
         </div>
 
-        <!-- Players List -->
+
         <div class="players-section">
-          <h3>Players ({{ room.players.length }})</h3>
+          <h3>Players ({{ game.players.length }})</h3>
           <div class="players-grid">
             <div 
-              v-for="player in room.players" 
+              v-for="player in game.players"
               :key="player.userId"
               class="player-card"
               :class="{ host: player.isHost, current: player.userId === authStore.user?.discordId }"
@@ -60,8 +45,8 @@
                 <span class="player-name">{{ player.username }}</span>
                 <span v-if="player.isHost" class="host-badge">Host</span>
               </div>
-              <div v-if="player.role && room.state === 'InProgress'" class="player-role">
-                {{ player.role === 'Spy' ? '🕵️' : '🎯' }}
+              <div v-if="player.spyTargetId && game.state == GameState.InProgress" class="player-role">
+                {{ player.spyTargetId != null ? '🕵️' : '🎯' }}
               </div>
             </div>
           </div>
@@ -69,8 +54,8 @@
 
         <!-- Actions -->
         <div class="actions">
-          <div v-if="room.state === 'Waiting'">
-            <div v-if="room.isHost" class="host-actions">
+          <div v-if="game.state == GameState.WaitingForPlayers">
+            <div v-if="player.isHost" class="host-actions">
               <input 
                 v-model="customLocation" 
                 placeholder="Custom location (optional)" 
@@ -79,11 +64,11 @@
               <button 
                 @click="handleStartGame" 
                 class="btn-primary start-btn"
-                :disabled="room.players.length < 3 || roomsStore.loading"
+                :disabled="game.players.length < 3 || gameStore.loading"
               >
                 🎮 Start Game
               </button>
-              <p v-if="room.players.length < 3" class="warning">
+              <p v-if="game.players.length < 3" class="warning">
                 Need at least 3 players to start
               </p>
             </div>
@@ -109,12 +94,12 @@
             />
             <button @click="copyLink" class="btn-secondary">Copy Link</button>
           </div>
-          <p class="share-code">Or share the code: <strong>{{ room.shortCode }}</strong></p>
+          <p class="share-code">Or share the code: <strong>{{ game.shortCode }}</strong></p>
         </div>
       </div>
 
-      <div v-if="roomsStore.error" class="error-message">
-        {{ roomsStore.error }}
+      <div v-if="gameStore.error" class="error-message">
+        {{ gameStore.error }}
       </div>
     </main>
   </div>
@@ -124,71 +109,43 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.ts'
-import { useRoomsStore } from '../stores/roomStore.ts'
 import { useGameStore } from '../stores/gameStore.ts'
-import CharacterCards from '../components/CharacterCards.vue'
+import Dota2HeroList from '../components/Dota2HeroList.vue'
+import {GameState} from "../types/game/gameState.ts";
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const roomsStore = useRoomsStore()
 const gameStore = useGameStore()
 
 const customLocation = ref('')
 const linkInput = ref<HTMLInputElement | null>(null)
 
-const room = computed(() => roomsStore.currentRoom)
+const game = computed(() => gameStore.gameRoom)
+
+const player = computed(() => game.value?.players.find(p => p.userId === authStore.user!.discordId)!)
 
 const roomLink = computed(() => {
-  if (!room.value) return ''
-  return `${window.location.origin}/room/${room.value.id}`
+  if (!game.value) return ''
+  return `${window.location.origin}/room/${game.value.id}`
 })
 
 onMounted(async () => {
-  await loadRoom()
   const roomId = route.params.id as string
-  await gameStore.connectToRoom(roomId)
-  
-  // Подписка на обновления через SignalR
-  if (gameStore.connection) {
-    gameStore.connection.on('RoomUpdated', () => {
-      loadRoom()
-    })
-  }
+  await gameStore.joinRoom(null, roomId)
 })
 
 onUnmounted(async () => {
-  await gameStore.disconnect()
+  await gameStore.leaveRoom()
 })
 
-async function loadRoom(): Promise<void> {
-  try {
-    const roomId = route.params.id as string
-    await roomsStore.fetchRoom(roomId)
-  } catch (error) {
-    console.error('Failed to load room:', error)
-  }
-}
 
 async function handleStartGame(): Promise<void> {
-  try {
-    const roomId = route.params.id as string
-    await roomsStore.startGame(roomId, customLocation.value || null)
-    customLocation.value = ''
-  } catch (error) {
-    console.error('Failed to start game:', error)
-  }
 }
 
 async function handleLeave(): Promise<void> {
-  try {
-    const roomId = route.params.id as string
-    await roomsStore.leaveRoom(roomId)
-    router.push('/rooms')
-  } catch (error) {
-    console.error('Failed to leave room:', error)
-    router.push('/rooms')
-  }
+  await gameStore.leaveRoom()
+  await router.push('/rooms')
 }
 
 function copyLink(): void {
@@ -249,11 +206,6 @@ function copyLink(): void {
   font-weight: 600;
   font-size: 1.1em;
   color: #333;
-}
-
-.location {
-  color: #666;
-  font-size: 0.9em;
 }
 
 .main-content {

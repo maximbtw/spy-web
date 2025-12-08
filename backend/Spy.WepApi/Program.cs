@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Spy.WepApi.Configuration;
 using Spy.WepApi.Services;
 using Spy.WepApi.Hubs;
+using Spy.WepApi.Interfaces;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +50,8 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddSingleton<ISessionService, SessionService>();
 builder.Services.AddSingleton<IRoomService, RoomService>();
+builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
+
 builder.Services.AddSignalR();
 
 WebApplication app = builder.Build();

@@ -1,6 +1,6 @@
 ﻿using Spy.WepApi.Models;
 
-namespace Spy.WepApi.Services;
+namespace Spy.WepApi.Interfaces;
 
 public interface ISessionService
 {

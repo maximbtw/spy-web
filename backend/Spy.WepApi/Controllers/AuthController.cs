@@ -5,7 +5,9 @@ using Spy.WepApi.Services;
 using System.Security.Claims;
 using AspNet.Security.OAuth.Discord;
 using Spy.WepApi.Configuration;
+using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Models.Api;
 
 namespace Spy.WepApi.Controllers;
 

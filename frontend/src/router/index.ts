@@ -2,7 +2,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 import {useAuthStore} from '../stores/authStore.ts'
 import type {RouteLocationNormalized, NavigationGuardNext} from 'vue-router'
 import LoginView from "../views/LoginView.vue";
-import RoomsView from "../views/RoomsView.vue";
+import HomeView from "../views/HomeView.vue";
 import RoomView from "../views/RoomView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 
@@ -24,7 +24,7 @@ const router = createRouter({
         {
             path: '/rooms',
             name: 'Rooms',
-            component: RoomsView,
+            component: HomeView,
             meta: {requiresAuth: true}
         },
         {

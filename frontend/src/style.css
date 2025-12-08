@@ -4,8 +4,33 @@
   font-weight: 400;
 
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+    --primary-color: #cf2e06;
+    --secondary-color: #e67e22;
+
+    --background-color: #1D1D1D;
+    --secondary-background-color: #1F1F1F;
+
+    --text-color: #e6e6e6;
+    --secondary-text-color: #a6a6a6;
+    --muted-text-color: #7c7c7c;
+
+    --border-color: #2a2a2a;
+    --border-light-color: #3e3e3e;
+
+    --link-color: #5dade2;
+
+    --validation-error-color: #d9534f;
+
+    --strength-color: #da2f28;
+    --agility-color: #23c165;
+    --intelligence-color: #2f8ee5;
+    --universal-color: #c7a053;
+
+    --gold-color: #c7a053;
+    --gold-light-color: #e0c48c;
+
+    --accent-color: #b33a2b;
+    --highlight-color: #f39c12;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;

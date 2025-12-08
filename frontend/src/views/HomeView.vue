@@ -2,15 +2,13 @@
   <div class="rooms-container">
     <header class="header">
       <div class="user-info">
-        <img v-if="authStore.user?.avatarUrl" :src="authStore.user.avatarUrl" :alt="authStore.user.username" class="avatar" />
+        <img :src="authStore.user!.avatarUrl" :alt="authStore.user!.username" class="avatar" />
         <span>{{ authStore.user?.username }}</span>
-        <button @click="handleLogout" class="logout-btn">Logout</button>
       </div>
+      <button @click="handleLogout" class="logout-btn">Logout</button>
     </header>
 
     <main class="main-content">
-      <h1>Game Rooms</h1>
-
       <div class="actions">
         <div class="create-room">
           <button @click="showCreateModal = true" class="btn-primary">
@@ -27,29 +25,26 @@
             maxlength="6"
             style="text-transform: uppercase;"
           />
-          <button @click="handleJoin" class="btn-secondary" :disabled="!joinCode || roomsStore.loading">
+          <button @click="handleJoin" class="btn-secondary" :disabled="!joinCode || gameStore.loading">
             Join
           </button>
         </div>
       </div>
 
-      <div v-if="roomsStore.error" class="error-message">
-        {{ roomsStore.error }}
-      </div>
 
-      <!-- Create Room Modal -->
       <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
         <div class="modal" @click.stop>
           <h2>Create New Room</h2>
           <p class="modal-description">A random location will be assigned when the game starts.</p>
           <div class="modal-actions">
-            <button @click="handleCreateRoom" class="btn-primary" :disabled="roomsStore.loading">
+            <button @click="handleCreateRoom" class="btn-primary" :disabled="gameStore.loading">
               Create
             </button>
             <button @click="showCreateModal = false" class="btn-secondary">Cancel</button>
           </div>
         </div>
       </div>
+
     </main>
   </div>
 </template>
@@ -58,35 +53,23 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.ts'
-import { useRoomsStore } from '../stores/roomStore.ts'
+import {useGameStore} from "../stores/gameStore.ts";
 
 const router = useRouter()
 const authStore = useAuthStore()
-const roomsStore = useRoomsStore()
+const gameStore = useGameStore()
 
 const showCreateModal = ref(false)
 const joinCode = ref('')
 
 async function handleCreateRoom(): Promise<void> {
-  try {
-    const response = await roomsStore.createRoom()
-    showCreateModal.value = false
-    router.push(`/room/${response.roomId}`)
-  } catch (error) {
-    console.error('Failed to create room:', error)
-  }
+  await gameStore.createRoom()
+  showCreateModal.value = false
+  await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
 async function handleJoin(): Promise<void> {
-  if (!joinCode.value) return
-  
-  try {
-    const response = await roomsStore.joinRoom(joinCode.value.toUpperCase(), null)
-    joinCode.value = ''
-    router.push(`/room/${response.roomId}`)
-  } catch (error) {
-    console.error('Failed to join room:', error)
-  }
+
 }
 
 function handleLogout(): void {
@@ -97,14 +80,15 @@ function handleLogout(): void {
 <style scoped>
 .rooms-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--muted-text-color) 0%, var(--primary-color) 100%);
   padding: 20px;
 }
 
 .header {
-  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
   margin: 0 auto 32px;
-  background: white;
+  background: rgba(255, 255, 255, 0.5);
   padding: 16px 24px;
   border-radius: 12px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -154,6 +138,7 @@ h1 {
 
 .actions {
   display: flex;
+  flex-direction: column;
   gap: 16px;
   margin-bottom: 24px;
   flex-wrap: wrap;
@@ -228,14 +213,6 @@ h1 {
 .btn-secondary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.error-message {
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 16px;
 }
 
 .modal-overlay {

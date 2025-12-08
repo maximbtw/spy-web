@@ -1,5 +1,6 @@
 <template>
   <div class="login-container">
+
     <div class="login-card">
       <h1>Spy Game</h1>
       <p class="subtitle">A social deduction game</p>

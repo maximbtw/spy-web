@@ -1,0 +1,11 @@
+﻿import {GameRoomPlayer} from "./gameRoomPlayer.ts";
+import {GameRoomSettings} from "./gameRoomSettings.ts";
+import {GameState} from "./gameState.ts";
+
+export interface GameRoom {
+    id: string
+    shortCode: string
+    state: GameState
+    settings: GameRoomSettings
+    players: GameRoomPlayer[]
+}

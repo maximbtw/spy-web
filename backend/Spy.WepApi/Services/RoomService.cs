@@ -1,25 +1,30 @@
 using System.Collections.Concurrent;
+using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Utils;
 
 namespace Spy.WepApi.Services;
 
 public class RoomService : IRoomService
 {
-    private readonly ConcurrentDictionary<Guid, GameRoom> _rooms = new();
-    private readonly ConcurrentDictionary<string, Guid> _shortCodeToId = new();
+    private readonly ConcurrentDictionary<string, GameRoom> _rooms = new();
+    private readonly ConcurrentDictionary<string, string> _shortCodeToId = new();
     private readonly Random _random = new();
 
-    public GameRoom CreateRoom(User host)
+    public GameRoom CreateRoom(User host, GameRoomSettings settings)
     {
         var room = new GameRoom
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.NewGuid().ToString(),
             ShortCode = GenerateShortCode(),
-            State = GameState.Waiting
+            State = GameState.WaitingForPlayers,
+            CreatedAt = DateTime.UtcNow,
+            Settings = settings
         };
 
         var player = new Player
         {
+            IsActive = true,
             UserId = host.DiscordId,
             Username = host.Username,
             AvatarUrl = host.AvatarUrl,
@@ -32,42 +37,43 @@ public class RoomService : IRoomService
 
         return room;
     }
-
-    public bool TryGetRoom(Guid roomId, out GameRoom? room)
+    
+    public Result<GameRoom> GetRoom(string? code = null, string? roomId = null)
     {
-        return _rooms.TryGetValue(roomId, out room);
+        if (!string.IsNullOrEmpty(code))
+        {
+            _shortCodeToId.TryGetValue(code, out roomId);
+        }
+        
+        if (!string.IsNullOrEmpty(roomId))
+        {
+            if (_rooms.TryGetValue(roomId, out GameRoom? room))
+            {
+                return Result<GameRoom>.Ok(CloneHelper.CloneDeep(room));
+            }
+        }
+        
+        return Result<GameRoom>.Fail("Room not found");  
     }
 
-    public bool TryGetRoom(string code, out GameRoom? room)
+    public Result<GameRoom> AddPlayerToRoom(GameRoom room, User user)
     {
-        room = null;
-        if (_shortCodeToId.TryGetValue(code.ToUpper(), out Guid roomId))
+        if (room.State != GameState.WaitingForPlayers)
         {
-            return TryGetRoom(roomId, out room);
+            return Result<GameRoom>.Fail("Game started!");
         }
 
-        return false;
-    }
-
-    public bool TryJoinRoom(Guid roomId, User user)
-    {
-        if (!TryGetRoom(roomId, out GameRoom? room))
+        Player? existPlayer = room.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
+        if (existPlayer != null)
         {
-            return false;
-        }
-
-        if (room!.State != GameState.Waiting)
-        {
-            return false;
-        }
-
-        if (room.Players.Any(p => p.UserId == user.DiscordId))
-        {
-            return true;
+            existPlayer.IsActive = true;
+            
+            return Result<GameRoom>.Ok(room);
         }
 
         var player = new Player
         {
+            IsActive = true,
             UserId = user.DiscordId,
             Username = user.Username,
             AvatarUrl = user.AvatarUrl,
@@ -75,70 +81,123 @@ public class RoomService : IRoomService
         };
 
         room.Players.Add(player);
-        return true;
+        
+        UpdateRoom(room);
+        
+        return Result<GameRoom>.Ok(room);
     }
 
-    public bool TryLeaveRoom(Guid roomId, string userId)
+    public Result<GameRoom> RemovePlayerFromRoom(string roomId, User user)
     {
-        if (!TryGetRoom(roomId, out GameRoom? room))
+        Result<GameRoom> getRoomResult = GetRoom(roomId: roomId);
+        if (!getRoomResult.IsSuccess)
         {
-            return false;
+            return getRoomResult;
         }
 
-        Player? player = room!.Players.FirstOrDefault(p => p.UserId == userId);
-        if (player == null)
+        GameRoom room = getRoomResult.Value!;
+        
+        Player? playerToRemove = room.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
+        if (playerToRemove == null)
         {
-            return false;
+            return Result<GameRoom>.Ok(room);
         }
 
-        room.Players.Remove(player);
-
-        if (room.Players.Count == 0)
+        if (playerToRemove.IsHost)
         {
-            _rooms.TryRemove(roomId, out _);
-            _shortCodeToId.TryRemove(room.ShortCode, out _);
-        }
-        else if (player.IsHost)
-        {
-            room.Players[0].IsHost = true;
-        }
+            Player? newHostPlayer = room.Players.FirstOrDefault(x => x.UserId != user.DiscordId  && x.IsActive);
+            if (newHostPlayer == null)
+            {
+                // TODO: Delete room
+                
+                return Result<GameRoom>.Ok(room);
+            }
 
-        return true;
+            newHostPlayer.IsHost = true;
+        }
+        
+        room.Players.Remove(playerToRemove);
+        
+        UpdateRoom(room);
+        
+        return Result<GameRoom>.Ok(room);
     }
 
-    public bool TryStartGame(Guid roomId, string hostId, string spyTargetId)
+    public void DisconnectPlayer(User user)
     {
-        if (!TryGetRoom(roomId, out GameRoom? room))
+        foreach (GameRoom room in _rooms.Values)
         {
-            return false;
+            Player? player = room.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
+            if (player != null)
+            {
+                player.IsActive = false;
+            }
+            
+            UpdateRoom(room);
         }
+    }
 
-        Player? host = room!.Players.FirstOrDefault(p => p.UserId == hostId && p.IsHost);
+    public Result<GameRoom> StartGame(string roomId, User user)
+    {
+        Result<GameRoom> getRoomResult = GetRoom(roomId: roomId);
+        if (!getRoomResult.IsSuccess)
+        {
+            return getRoomResult;
+        }
+        
+        GameRoom room = getRoomResult.Value!;
+
+        Player? host = room.Players.FirstOrDefault(p => p.UserId == user.DiscordId && p.IsHost);
         if (host == null)
         {
-            return false;
+            return Result<GameRoom>.Fail("You are not host");
         }
 
-        if (room.Players.Count - room.SpyCount < 3)
+        if (room.Players.Count - room.Settings.SpiesCount < 3)
         {
-            return false;
+            return Result<GameRoom>.Fail($"Required minimum {room.Settings.SpiesCount + 2} players");
         }
 
-        if (room.State != GameState.Waiting)
+        if (room.State is GameState.InProgress)
         {
-            return false;
+            return Result<GameRoom>.Fail("Game started!");
+        }
+        
+        if (room.State is GameState.Finished)
+        {
+            return Result<GameRoom>.Fail("Game finished!");
         }
 
-        IEnumerable<Player> spies = room.Players.OrderBy(_ => Guid.NewGuid()).Take(room.SpyCount);
+        int spyCounter = 0;
+        IEnumerable<Player> spies = room.Players.OrderBy(_ => Guid.NewGuid());
         foreach (Player player in spies)
         {
-            player.SpyTargetId = spyTargetId;
-            room.SpyPlayerIds.Add(player.UserId);
+            if (spyCounter == room.Settings.SpiesCount)
+            {
+                player.SpyTargetId = 1.ToString();
+                player.IsSpy = true;
+            
+                spyCounter++;
+            }
+            else
+            {
+                player.IsSpy = false;
+            }
         }
 
         room.State = GameState.InProgress;
+        room.RoundStartedAt = DateTime.UtcNow;
         
-        return true;
+        UpdateRoom(room);
+        
+        return Result<GameRoom>.Ok(room);
+    }
+
+    private void UpdateRoom(GameRoom room)
+    {
+        room.UpdatedAt = DateTime.UtcNow;
+        
+        _rooms[room.Id] = room;
     }
 
     private string GenerateShortCode()
