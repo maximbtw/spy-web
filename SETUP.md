@@ -13,7 +13,7 @@
 
 ## 2. Backend Configuration
 
-Edit `backend/Spy.WepApi/appsettings.Development.json`:
+Edit `backend/Spy.WepApi/appsettings.json`:
 
 ```json
 {
