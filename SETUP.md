@@ -66,34 +66,3 @@ Frontend will start on: `http://localhost:5173`
 ## 4. Access the Application
 
 Open your browser and navigate to: `http://localhost:5173`
-
-The SPA proxy will automatically route API calls to the backend.
-
-## Troubleshooting
-
-### Discord OAuth not working?
-- Verify redirect URI matches exactly: `http://localhost:5144/api/auth/callback`
-- Check that Client ID and Secret are correct in `appsettings.Development.json`
-- Ensure the Discord application is not in "Maintenance Mode"
-
-### CORS errors?
-- Backend CORS is configured for `http://localhost:5173` and `https://localhost:5173`
-- Make sure you're accessing the frontend on the correct port
-
-### API calls failing?
-- Verify backend is running on port 5144
-- Check Vite proxy configuration in `frontend/vite.config.js`
-- Ensure both servers are running
-
-### Room not updating?
-- Room state refreshes every 2 seconds via polling
-- Check browser console for errors
-- Verify you're authenticated (check Network tab for `/api/auth/me`)
-
-## Development Notes
-
-- All data is **in-memory** - restarting the backend clears all rooms and sessions
-- Minimum 3 players required to start a game
-- Room codes are 6 characters, case-insensitive
-- Sessions persist until logout or server restart
-

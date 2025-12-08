@@ -1,19 +1,25 @@
 {
   "name": "spy-web",
-  "version": "1.0.0",
   "private": true,
-  "description": "Spy Game - Full-stack web application",
+  "version": "1.0.0",
+  "description": "Full solution: .NET backend + Vue frontend",
+
   "scripts": {
-    "dev": "concurrently \"npm:dev:backend\" \"npm:dev:frontend\"",
-    "dev:backend": "cd backend/Spy.WepApi && dotnet watch run",
-    "dev:frontend": "cd frontend && npm run dev",
-    "build": "npm run build:frontend",
-    "build:frontend": "cd frontend && npm run build",
-    "install:all": "cd frontend && npm install"
+    "//--- FRONTEND ---": "",
+    "frontend:dev": "npm --prefix ./frontend run dev",
+    "frontend:build": "npm --prefix ./frontend run build",
+    "frontend:preview": "npm --prefix ./frontend run preview",
+
+    "//--- BACKEND ---": "",
+    "backend:dev": "dotnet run --project ./backend/Spy.WepApi/Spy.WepApi.csproj",
+    "backend:watch": "dotnet watch --project ./backend/Spy.WepApi/Spy.WepApi.csproj",
+    "backend:build": "dotnet build ./backend/Spy.WepApi/Spy.WepApi.csproj",
+
+    "//--- BOTH TOGETHER ---": "",
+    "dev": "concurrently \"npm run backend:watch\" \"npm run frontend:dev\""
   },
+
   "devDependencies": {
     "concurrently": "^9.1.0"
   }
 }
-
-
