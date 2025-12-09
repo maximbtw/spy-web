@@ -4,6 +4,8 @@ import * as signalR from '@microsoft/signalr'
 import {GameRoom} from "../types/game/gameRoom.ts";
 import GameApi from "../api/gameApi.ts";
 import {useAuthStore} from "./authStore.ts";
+import {GameVote} from "../types/game/gameVote.ts";
+import {useVoteStore} from "./voteStore.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
@@ -45,16 +47,13 @@ export const useGameStore = defineStore('game', () => {
             .withAutomaticReconnect()
             .build()
 
-        connection.value.on('PlayerJoined', (game: GameRoom) => {
+        connection.value.on('GameChangedNotify', (game: GameRoom) => {
             updateGameRoom(game)
         })
 
-        connection.value.on('PlayerLeft', (game: GameRoom) => {
-            updateGameRoom(game)
-        })
-
-        connection.value.on('UpdateState', (game: GameRoom) => {
-            updateGameRoom(game)
+        connection.value.on('VoteChangedNotify', (vote: GameVote) => {
+            const voteStore = useVoteStore();
+            voteStore.vote = vote;
         })
 
         connection.value.onreconnecting(() => {

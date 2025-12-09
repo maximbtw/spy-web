@@ -5,17 +5,14 @@
   "description": "Full solution: .NET backend + Vue frontend",
 
   "scripts": {
-    "//--- FRONTEND ---": "",
     "frontend:dev": "npm --prefix ./frontend run dev",
     "frontend:build": "npm --prefix ./frontend run build",
     "frontend:preview": "npm --prefix ./frontend run preview",
-
-    "//--- BACKEND ---": "",
+    
     "backend:dev": "dotnet run --project ./backend/Spy.WepApi/Spy.WepApi.csproj",
     "backend:watch": "dotnet watch --project ./backend/Spy.WepApi/Spy.WepApi.csproj",
     "backend:build": "dotnet build ./backend/Spy.WepApi/Spy.WepApi.csproj",
-
-    "//--- BOTH TOGETHER ---": "",
+    
     "dev": "concurrently \"npm run backend:watch\" \"npm run frontend:dev\""
   },
 

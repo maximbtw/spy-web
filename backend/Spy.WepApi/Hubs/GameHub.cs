@@ -12,12 +12,12 @@ public class GameHub : Hub
 {
     private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(10);
     
-    private readonly IRoomService _roomService;
+    private readonly IGameService _gameService;
     private readonly ISessionService _sessionService;
 
-    public GameHub(IRoomService roomService, ISessionService sessionService)
+    public GameHub(IGameService gameService, ISessionService sessionService)
     {
-        _roomService = roomService;
+        _gameService = gameService;
         _sessionService = sessionService;
     }
     
@@ -63,7 +63,7 @@ public class GameHub : Hub
             return;
         }
         
-        Result<GameRoom> getRoomResult = _roomService.GetRoom(shortCode, roomId);
+        Result<GameRoom> getRoomResult = _gameService.GetRoom(shortCode, roomId);
         if (!getRoomResult.IsSuccess)
         {
             await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), getRoomResult.Error);
@@ -72,7 +72,7 @@ public class GameHub : Hub
 
         GameRoom room = getRoomResult.Value!;
         
-        Result<GameRoom> result =_roomService.AddPlayerToRoom(room, user);
+        Result<GameRoom> result =_gameService.AddPlayerToRoom(room, user);
         if (!result.IsSuccess)
         {
             await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), result.Error);
@@ -81,7 +81,7 @@ public class GameHub : Hub
         
         
         await Groups.AddToGroupAsync(Context.ConnectionId, room.Id);
-        await Clients.Group(room.Id).SendAsync(nameof(GameRoomEvent.PlayerJoined), result.Value!);
+        await Clients.Group(room.Id).SendAsync(nameof(GameRoomEvent.GameChangedNotify), result.Value!);
     }
     
     public async Task LeaveRoom(string roomId)
@@ -92,14 +92,14 @@ public class GameHub : Hub
             return;
         }
 
-        Result<GameRoom> result = _roomService.RemovePlayerFromRoom(roomId, user);
+        Result<GameRoom> result = _gameService.RemovePlayerFromRoom(roomId, user);
         if (!result.IsSuccess)
         {
             await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), result.Error);
         }
         
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, roomId);
-        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.PlayerLeft), result.Value!);
+        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.GameChangedNotify), result.Value!);
     }
     
     public async Task StartGame(string roomId)
@@ -110,14 +110,75 @@ public class GameHub : Hub
             return;
         }
 
-        Result<GameRoom> result = _roomService.StartGame(roomId, user);
+        Result<GameRoom> result = _gameService.StartGame(roomId, user);
         if (!result.IsSuccess)
         {
             await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), result.Error);
         }
         
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, roomId);
-        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.UpdateState), result.Value!);
+        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.GameChangedNotify), result.Value!);
+    }
+    
+    public async Task CreateVote(string roomId, string userId)
+    {
+        User? user = await GetUserOrNull();
+        if (user == null)
+        {
+            return;
+        }
+
+        Result<GameVote> voteResult = _gameService.CreateVote(roomId, userId, user);
+        if (!voteResult.IsSuccess)
+        {
+            await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), voteResult.Error);
+        }
+
+        Result<GameRoom> roomResult = _gameService.GetRoom(roomId: roomId);
+        if (!roomResult.IsSuccess)
+        {
+            await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), roomResult.Error);
+        }
+        
+        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.GameChangedNotify), roomResult.Value!);
+        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.VoteChangedNotify), voteResult.Value!);
+    }
+    
+    public async Task Vote(string roomId, bool vote)
+    {
+        User? user = await GetUserOrNull();
+        if (user == null)
+        {
+            return;
+        }
+
+        Result<GameRoom> roomResult = _gameService.GetRoom(roomId: roomId);
+        if (!roomResult.IsSuccess)
+        {
+            await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), roomResult.Error);
+        }
+        
+        Result<GameVote> voteResult = _gameService.Vote(roomId, vote, user);
+        if (!voteResult.IsSuccess)
+        {
+            await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), voteResult.Error);
+        }
+
+        GameVote gameVote = voteResult.Value!;
+        GameRoom room = roomResult.Value!;
+        
+        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.VoteChangedNotify), voteResult.Value!);
+        
+        bool needToEndVote = gameVote.AgreeingUserIds.Count == room.Players.Count - room.Settings.SpiesCount ||
+                             gameVote.DisagreeingUserIds.Count != 0;
+
+        if (needToEndVote)
+        {
+            bool voteIsCorrect = room.Players
+                .Where(x => x.IsSpy)
+                .Any(x => x.UserId == gameVote.AccusedUserId);
+            
+            await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.VoteFinished), voteIsCorrect);   
+        }
     }
 
     private async ValueTask<User?> GetUserOrNull(bool call = true)

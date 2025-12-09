@@ -4,6 +4,8 @@ using Spy.WepApi.Configuration;
 using Spy.WepApi.Services;
 using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
+using Spy.WepApi.Utils;
+using Spy.WepApi.Utils.Lock;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -49,8 +51,10 @@ builder.Services.AddAuthentication(options =>
 
 
 builder.Services.AddSingleton<ISessionService, SessionService>();
-builder.Services.AddSingleton<IRoomService, RoomService>();
+builder.Services.AddSingleton<IGameService, GameService>();
 builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
+
+builder.Services.AddSingleton<IGameLockProvider, GameLockProvider>();
 
 builder.Services.AddSignalR();
 

@@ -13,12 +13,12 @@ namespace Spy.WepApi.Controllers;
 [Authorize]
 public class GameController : ControllerBase
 {
-    private readonly IRoomService _roomService;
+    private readonly IGameService _gameService;
     private readonly ISessionService _sessionService;
 
-    public GameController(IRoomService roomService, ISessionService sessionService)
+    public GameController(IGameService gameService, ISessionService sessionService)
     {
-        _roomService = roomService;
+        _gameService = gameService;
         _sessionService = sessionService;
     }
 
@@ -52,7 +52,7 @@ public class GameController : ControllerBase
             SpiesCount = request.SpiesCount
         };
         
-        GameRoom room = _roomService.CreateRoom(user!, settings);
+        GameRoom room = _gameService.CreateRoom(user!, settings);
 
         return Ok(room);
     }

@@ -16,6 +16,7 @@ public class GameRoomSettings
 {
     public int RoundDurationInSeconds { get; set; }
     public int SpiesCount { get; set; }
+    public int VoteCount { get; set; } = 1;
     public GameDataPuckType DataPuck { get; set; }
 }
 
@@ -28,6 +29,7 @@ public class Player
     public bool IsHost { get; set; }
     public bool IsActive { get; set; }
     public bool IsSpy { get; set; }
+    public int VoteCount { get; set; }
 }
 
 public enum GameState

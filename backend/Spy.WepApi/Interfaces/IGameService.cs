@@ -3,7 +3,7 @@ using Spy.WepApi.Utils;
 
 namespace Spy.WepApi.Interfaces;
 
-public interface IRoomService
+public interface IGameService
 {
     GameRoom CreateRoom(User hostUser, GameRoomSettings settings);
     
@@ -16,4 +16,8 @@ public interface IRoomService
     List<string>  DisconnectPlayer(User user);
 
     Result<GameRoom> StartGame(string roomId, User user);
+
+    Result<GameVote> CreateVote(string roomId, string accusedUserId, User user);
+    
+    Result<GameVote> Vote(string roomId, bool vote, User user);
 }

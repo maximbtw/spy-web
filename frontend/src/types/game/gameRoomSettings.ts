@@ -1,7 +1,7 @@
-﻿import {GameDataPackType} from "./gameDataPack.ts";
+﻿import {GameDataPack} from "./gameDataPack.ts";
 
 export interface GameRoomSettings {
     roundDurationInSeconds: number
     spiesCount: string
-    dataPuck: GameDataPackType
+    dataPuck: GameDataPack
 }

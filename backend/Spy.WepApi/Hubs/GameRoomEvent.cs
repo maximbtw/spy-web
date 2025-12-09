@@ -9,7 +9,7 @@ public enum GameRoomEventError
 
 public enum GameRoomEvent
 {
-    PlayerJoined,
-    PlayerLeft,
-    UpdateState
+    GameChangedNotify,
+    VoteChangedNotify,
+    VoteFinished,
 }
