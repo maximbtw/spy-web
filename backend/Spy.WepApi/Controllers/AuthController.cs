@@ -27,7 +27,7 @@ public class AuthController : ControllerBase
     [HttpGet("dev-login")]
     public async Task<IActionResult> DevLogin()
     {
-        var username = Guid.NewGuid().ToString().Substring(5);
+        var username = "test" + Guid.NewGuid().ToString().Substring(0, 5);
         
         string discordId = Guid.NewGuid().ToString();
         string avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";

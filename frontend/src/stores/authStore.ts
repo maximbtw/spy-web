@@ -1,52 +1,60 @@
 import {defineStore} from 'pinia'
-import {ref, computed} from 'vue'
+import {ref} from 'vue'
 import type {UserInfo} from '../types/api'
 import AuthApi from "../api/authApi.ts";
 
 export const useAuthStore = defineStore('auth', () => {
     const user = ref<UserInfo | null>(null)
-    const isLoading = ref(false)
-    const isAuthenticatedState = ref(false)
 
-    const isAuthenticated = computed(() => isAuthenticatedState.value && user.value != null)
+    const loading = ref(false)
+    const error = ref<string | null>(null)
+
+
+    async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
+        loading.value = true;
+        error.value = null
+        try {
+            return await action();
+        }catch (err: any) {
+            error.value = err.response?.data?.message
+            throw err
+        }
+        finally {
+            loading.value = false;
+        }
+    }
 
     async function checkAuth(): Promise<boolean> {
         try {
-            isLoading.value = true
-            const response = await AuthApi.GetCurrentUser()
-            user.value = response.data
-            isAuthenticatedState.value = true
+            await callExternalOperation(async (): Promise<void> => {
+                const response = await AuthApi.GetCurrentUser()
+                user.value = response.data
+
+            });
+
             return true
-        } catch (error) {
-            user.value = null
-            isAuthenticatedState.value = false
+        }
+        catch (err: any) {
             return false
-        } finally {
-            isLoading.value = false
         }
     }
 
     async function login(): Promise<void> {
+        console.log("login")
         window.location.href = '/api/auth/dev-login'
     }
 
     async function logout(): Promise<void> {
-        try {
-           await AuthApi.Logout()
-           user.value = null
-           isAuthenticatedState.value = false
-           window.location.href = '/'
-         } catch (error) {
-           console.error('Logout error:', error)
-           user.value = null
-           isAuthenticatedState.value = false
-         }
+        await callExternalOperation(async (): Promise<void> => {
+            await AuthApi.Logout()
+            user.value = null
+            window.location.href = '/'
+        });
     }
 
     return {
         user,
-        loading: isLoading,
-        isAuthenticated,
+        loading,
         checkAuth,
         login,
         logout

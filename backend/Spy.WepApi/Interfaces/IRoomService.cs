@@ -13,7 +13,7 @@ public interface IRoomService
     
     Result<GameRoom> RemovePlayerFromRoom(string roomId, User user);
     
-    void DisconnectPlayer(User user);
+    List<string>  DisconnectPlayer(User user);
 
     Result<GameRoom> StartGame(string roomId, User user);
 }

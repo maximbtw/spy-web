@@ -19,13 +19,13 @@
         <div class="join-room">
           <input 
             v-model="joinCode" 
-            @keyup.enter="handleJoin"
+            @keyup.enter="handleJoin(joinCode)"
             placeholder="Enter room code" 
             class="code-input"
             maxlength="6"
             style="text-transform: uppercase;"
           />
-          <button @click="handleJoin" class="btn-secondary" :disabled="!joinCode || gameStore.loading">
+          <button @click="handleJoin(joinCode)" class="btn-secondary" :disabled="!joinCode || gameStore.loading">
             Join
           </button>
         </div>
@@ -68,8 +68,9 @@ async function handleCreateRoom(): Promise<void> {
   await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
-async function handleJoin(): Promise<void> {
-
+async function handleJoin(shortCode: string): Promise<void> {
+  await gameStore.joinRoom(shortCode)
+  await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
 function handleLogout(): void {

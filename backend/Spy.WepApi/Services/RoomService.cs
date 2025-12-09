@@ -123,18 +123,22 @@ public class RoomService : IRoomService
         return Result<GameRoom>.Ok(room);
     }
 
-    public void DisconnectPlayer(User user)
+    public List<string> DisconnectPlayer(User user)
     {
+        var roomIds = new List<string>();
         foreach (GameRoom room in _rooms.Values)
         {
             Player? player = room.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
             if (player != null)
             {
                 player.IsActive = false;
+                roomIds.Add(room.Id);
             }
             
             UpdateRoom(room);
         }
+        
+        return roomIds;
     }
 
     public Result<GameRoom> StartGame(string roomId, User user)

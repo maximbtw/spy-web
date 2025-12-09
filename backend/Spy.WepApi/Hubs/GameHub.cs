@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.SignalR;
 using Spy.WepApi.Configuration;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
-using Spy.WepApi.Services;
 using Spy.WepApi.Utils;
 
 namespace Spy.WepApi.Hubs;
@@ -11,7 +10,7 @@ namespace Spy.WepApi.Hubs;
 [Authorize]
 public class GameHub : Hub
 {
-    private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(10);
     
     private readonly IRoomService _roomService;
     private readonly ISessionService _sessionService;
@@ -23,17 +22,40 @@ public class GameHub : Hub
     }
     
     public override async Task OnDisconnectedAsync(Exception? exception)
-    {
-        User? user = await GetUserOrNull(call: false);
+    { 
+        // TODO
+        /*User? user = await GetUserOrNull(call: false);
         if (user != null)
         {
-            _roomService.DisconnectPlayer(user);
-        }
+            List<string> roomIds = _roomService.DisconnectPlayer(user);
+            
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(DisconnectDelay);
+                
+                foreach (string roomId in roomIds)
+                {
+                    _roomService.DisconnectPlayer(user);
+                    Result<GameRoom> result = _roomService.GetRoom(roomId);
+                    
+                    if (!result.IsSuccess)
+                    {
+                        continue;
+                    }
+                    
+                    Player? player = result.Value!.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
+                    if (player is not { IsActive: true })
+                    {
+                        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.UpdateState), result.Value!);   
+                    }
+                }
+            });
+        }*/
 
         await base.OnDisconnectedAsync(exception);
     }
 
-    public async Task JoinRoom(string? code = null, string? roomId = null)
+    public async Task JoinRoom(string? shortCode = null, string? roomId = null)
     {
         User? user = await GetUserOrNull();
         if (user == null)
@@ -41,7 +63,7 @@ public class GameHub : Hub
             return;
         }
         
-        Result<GameRoom> getRoomResult = _roomService.GetRoom(code, roomId);
+        Result<GameRoom> getRoomResult = _roomService.GetRoom(shortCode, roomId);
         if (!getRoomResult.IsSuccess)
         {
             await Clients.Caller.SendAsync(nameof(GameRoomEventError.InternalError), getRoomResult.Error);

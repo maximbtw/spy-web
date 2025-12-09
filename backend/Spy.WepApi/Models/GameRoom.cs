@@ -9,7 +9,7 @@ public class GameRoom
     public List<Player> Players { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
-    public DateTime RoundStartedAt { get; set; } 
+    public DateTime? RoundStartedAt { get; set; } 
 }
 
 public class GameRoomSettings
