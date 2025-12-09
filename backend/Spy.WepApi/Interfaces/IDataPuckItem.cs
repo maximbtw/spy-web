@@ -2,5 +2,5 @@
 
 public interface IDataPuckItem
 {
-    string Id { get; set; }
+    int Id { get; set; }
 }

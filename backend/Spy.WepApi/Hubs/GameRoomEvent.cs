@@ -2,14 +2,13 @@
 
 public enum GameRoomEventError
 {
-    InternalError,
+    UnexpectedError,
+    ExpectedError,
     UnauthorizedError,
 }
 
 
 public enum GameRoomEvent
 {
-    GameChangedNotify,
-    VoteChangedNotify,
-    VoteFinished,
+    GameChangedNotify
 }

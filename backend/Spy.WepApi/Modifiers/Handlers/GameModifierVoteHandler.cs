@@ -1,0 +1,79 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using Spy.WepApi.Interfaces;
+using Spy.WepApi.Models;
+using Spy.WepApi.Utils;
+using Spy.WepApi.Utils.Lock;
+
+namespace Spy.WepApi.Modifiers.Handlers;
+
+internal class GameModifierVoteHandler : GameModifierHandlerBase
+{
+    internal GameModifierVoteHandler(
+        Hub hub,
+        ISessionService sessionService, 
+        IGameRoomService gameRoomService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+    {
+    }
+
+    internal async Task Vote(string roomId, bool agreeWithVote)
+    {
+        User? user = await GetUserOrNull();
+        if (user == null)
+        {
+            return;
+        }
+
+        bool needToCompleteRound;
+        
+        using (this.GameLockProvider.AcquireLock(roomId))
+        {
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(roomId: roomId);
+            if (!getRoomResult.IsSuccess)
+            {
+                await SendUnexpectedErrorToCaller("Room not found!");
+                return;
+            }
+            
+            GameRoom gameRoom = getRoomResult.Value!;
+            if (gameRoom.Vote == null)
+            {
+                await SendUnexpectedErrorToCaller("No vote found!");
+                return;
+            }
+
+            if (agreeWithVote)
+            {
+                gameRoom.Vote.AgreeingUserIds.Add(user.DiscordId);   
+            }
+            else
+            {
+                gameRoom.Vote.DisagreeingUserIds.Add(user.DiscordId);  
+            }
+            
+            needToCompleteRound = VoteShouldBeCompleted(gameRoom);
+
+            bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
+            if (!updated)
+            {
+                needToCompleteRound = false;
+            }
+        }
+
+        if (needToCompleteRound)
+        {
+            await Task.Delay(100);
+            // TODO: Complete game
+        }
+
+        await Task.Delay(100);
+    }
+
+    private bool VoteShouldBeCompleted(GameRoom gameRoom)
+    {
+        return gameRoom.Vote != null &&
+               (gameRoom.Vote.AgreeingUserIds.Count ==
+                gameRoom.Players.Count - gameRoom.Settings.SpiesCount ||
+                gameRoom.Vote.DisagreeingUserIds.Count != 0);
+    }
+}

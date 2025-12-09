@@ -7,6 +7,8 @@ public class GameRoom
     public GameState State { get; set; }
     public GameRoomSettings Settings { get; set; } = null!;
     public List<Player> Players { get; set; } = new();
+
+    public GameVote? Vote { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
     public DateTime? RoundStartedAt { get; set; } 
@@ -30,6 +32,15 @@ public class Player
     public bool IsActive { get; set; }
     public bool IsSpy { get; set; }
     public int VoteCount { get; set; }
+}
+
+public class GameVote
+{
+    public string TargetUserId { get; set; } = string.Empty;
+
+    public List<string> AgreeingUserIds { get; set; } = new();
+    
+    public List<string> DisagreeingUserIds { get; set; } = new();
 }
 
 public enum GameState

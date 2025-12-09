@@ -1,0 +1,78 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using Spy.WepApi.Interfaces;
+using Spy.WepApi.Models;
+using Spy.WepApi.Utils;
+using Spy.WepApi.Utils.Lock;
+
+namespace Spy.WepApi.Modifiers.Handlers;
+
+internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
+{
+    public GameModifierJoinRoomHandler(
+        Hub hub,
+        ISessionService sessionService, 
+        IGameRoomService gameRoomService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+    {
+    }
+
+    internal async Task JoinRoom(string? shortCode = null, string? roomId = null)
+    {
+        User? user = await GetUserOrNull();
+        if (user == null)
+        {
+            return;
+        }
+
+        Result<GameRoom> getRoomResult = !string.IsNullOrEmpty(shortCode)
+            ? this.GameRoomService.GetByShortCode(shortCode)
+            : this.GameRoomService.Get(roomId!);
+        
+        if (!getRoomResult.IsSuccess)
+        {
+            await SendExpectedErrorToCaller(getRoomResult.Error!);
+            return; 
+        }
+
+        GameRoom gameRoom = getRoomResult.Value!;
+        
+        using (GameLockProvider.AcquireLock(gameRoom.Id))
+        {
+            if (gameRoom.State != GameState.WaitingForPlayers)
+            {
+                await SendExpectedErrorToCaller("Game started!");
+                return;
+            }
+
+            Player? existPlayer = gameRoom.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
+            if (existPlayer != null)
+            {
+                existPlayer.IsActive = true;
+            }
+            else
+            {
+                var player = new Player
+                {
+                    IsActive = true,
+                    UserId = user.DiscordId,
+                    Username = user.Username,
+                    AvatarUrl = user.AvatarUrl,
+                    IsHost = false
+                };
+
+                gameRoom.Players.Add(player);   
+            }
+
+            Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
+            if (gameUpdate.IsSuccess)
+            {
+                await AddUserToGroup(gameRoom);
+                await NotifyGameUpdated(gameRoom);
+                
+                return;
+            }
+
+            await SendUnexpectedErrorToCaller(gameUpdate.Error!);
+        }
+    }
+}

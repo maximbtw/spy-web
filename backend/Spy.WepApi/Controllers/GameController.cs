@@ -4,7 +4,7 @@ using Spy.WepApi.Configuration;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Models.Api;
-using Spy.WepApi.Services;
+using Spy.WepApi.Utils;
 
 namespace Spy.WepApi.Controllers;
 
@@ -13,12 +13,12 @@ namespace Spy.WepApi.Controllers;
 [Authorize]
 public class GameController : ControllerBase
 {
-    private readonly IGameService _gameService;
+    private readonly IGameRoomService _gameRoomService;
     private readonly ISessionService _sessionService;
 
-    public GameController(IGameService gameService, ISessionService sessionService)
+    public GameController(IGameRoomService gameRoomService, ISessionService sessionService)
     {
-        _gameService = gameService;
+        _gameRoomService = gameRoomService;
         _sessionService = sessionService;
     }
 
@@ -52,8 +52,12 @@ public class GameController : ControllerBase
             SpiesCount = request.SpiesCount
         };
         
-        GameRoom room = _gameService.CreateRoom(user!, settings);
-
-        return Ok(room);
+        Result<GameRoom> result = _gameRoomService.Create(user!, settings);
+        if (result.IsSuccess)
+        {
+            return Ok(result.Value);   
+        }
+        
+        return BadRequest();
     }
 }

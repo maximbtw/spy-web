@@ -6,7 +6,7 @@ namespace Spy.WepApi.Models;
 public class Dota2Hero : IDataPuckItem
 {
     [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty;
+    public int Id { get; set; } 
 
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
