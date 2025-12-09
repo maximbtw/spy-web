@@ -11,16 +11,6 @@
       </div>
 
       <div v-else>
-        <div class="room-code-display">
-          {{ game?.shortCode }}
-          <button @click="copyRoomCode" class="copy-btn" title="Copy room code">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-            </svg>
-          </button>
-        </div>
-
         <div v-if="game.state == GameState.WaitingForPlayers">
           <GameRoomWaiting></GameRoomWaiting>
         </div>
@@ -88,13 +78,6 @@ async function handleLeave(): Promise<void> {
   await router.push('/rooms')
 }
 
-function copyRoomCode(): void {
-  const roomCode = game.value?.shortCode
-  if (roomCode) {
-    navigator.clipboard.writeText(roomCode)
-  }
-}
-
 </script>
 
 <style scoped>
@@ -135,48 +118,6 @@ function copyRoomCode(): void {
   border-radius: 50%;
   border: 1px solid var(--dota-scroll-border);
   display: none;
-}
-
-.room-code-display {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.5em;
-  font-weight: 700;
-  color: var(--dota-title-color);
-  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
-  letter-spacing: 4px;
-  margin-bottom: 32px;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 2px solid var(--dota-scroll-border);
-  border-radius: 8px;
-  font-family: 'Courier New', monospace;
-  position: relative;
-}
-
-.copy-btn {
-  position: absolute;
-  right: 16px;
-  background: none;
-  color: var(--dota-subtitle-color);
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-}
-
-.copy-btn:hover {
-  color: var(--dota-title-color);
-  transform: scale(1.1);
-}
-
-.copy-btn:active {
-  transform: scale(0.95);
 }
 
 .logout-btn {

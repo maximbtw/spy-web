@@ -38,12 +38,6 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
         
         using (GameLockProvider.AcquireLock(gameRoom.Id))
         {
-            if (gameRoom.State != GameState.WaitingForPlayers)
-            {
-                await SendExpectedErrorToCaller("Game started!");
-                return;
-            }
-
             Player? existPlayer = gameRoom.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
             if (existPlayer != null)
             {
@@ -51,6 +45,12 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
             }
             else
             {
+                if (gameRoom.State != GameState.WaitingForPlayers)
+                {
+                    await SendExpectedErrorToCaller("Game started!");
+                    return;
+                }
+                
                 var player = new Player
                 {
                     IsActive = true,

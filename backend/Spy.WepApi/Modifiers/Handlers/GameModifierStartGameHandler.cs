@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
@@ -86,7 +85,7 @@ internal class GameModifierStartGameHandler : GameModifierHandlerBase
             return false;
         }
             
-        if (gameRoom.Players.Count - gameRoom.Settings.SpiesCount < 3)
+        if (gameRoom.Players.Count - gameRoom.Settings.SpiesCount < 2)
         {
             await SendExpectedErrorToCaller($"Required minimum {gameRoom.Settings.SpiesCount + 2} players");
             return false;

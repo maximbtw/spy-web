@@ -49,6 +49,11 @@ export const useGameStore = defineStore('game', () => {
             updateGameRoom(game)
         })
 
+        connection.value.on('ExpectedError', (message: string) => {
+            error.value = message
+            console.error(message)
+        })
+
         connection.value.onreconnecting(() => {
             isConnected.value = false
         })
@@ -94,6 +99,12 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
+    async function startGame(): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('StartGame', gameRoom.value!.id)
+        });
+    }
+
     return {
         loading,
         error,
@@ -103,6 +114,7 @@ export const useGameStore = defineStore('game', () => {
         createRoom,
         joinRoom,
         leaveRoom,
+        startGame,
     }
 })
 
