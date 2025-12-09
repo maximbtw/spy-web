@@ -6,10 +6,11 @@
       </div>
     </div>
     <div class="login-card">
+      <div class="scroll-pointer">▼</div>
       <div class="scroll-container">
         <div class="icon-scroll">
           <div class="icon-scroll-track">
-            <span v-for="(hero, index) in heroes" :key="index" :class="`d2mh d2mh-${hero}`"></span>
+            <span v-for="(hero, index) in [...heroes, ...heroes]" :key="index" :class="`d2mh d2mh-${hero}`"></span>
           </div>
         </div>
       </div>
@@ -28,8 +29,15 @@
           Login with Discord
         </button>
 
+        <button @click="handleLogin" class="telegram-button" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.328-.373-.115l-6.869 4.332-2.97-.924c-.644-.213-.658-.644.135-.954l11.593-4.47c.537-.196 1.006.128.832.941z"/>
+          </svg>
+          Login to Telegram
+        </button>
+
         <p class="info-text">
-          You need to log in with Discord
+          You need to log in to play Spy.
         </p>
       </div>
     </div>
@@ -66,16 +74,16 @@ function handleLogin(): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 50%, #16213e 100%);
+  background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
   padding: 20px;
 }
 
 .login-card {
-  background: linear-gradient(145deg, #1a1d2e 0%, #0f1419 100%);
-  border: 2px solid #8b3a2a;
+  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
+  border: 2px solid var(--dota-card-border);
   border-radius: 16px;
-  padding: 48px;
-  box-shadow: 0 20px 60px rgba(139, 58, 42, 0.2), 0 0 40px rgba(139, 58, 42, 0.08);
+  padding: 24px 48px 48px 48px;
+  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
   text-align: center;
   max-width: 400px;
   width: 100%;
@@ -84,8 +92,8 @@ function handleLogin(): void {
 h1 {
   font-size: 2.9em;
   margin: 0 0 4px 0;
-  color: #d9573b;
-  text-shadow: 0 0 15px rgba(217, 87, 59, 0.3), 0 2px 4px rgba(0, 0, 0, 0.6);
+  color: var(--dota-title-color);
+  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   font-weight: 700;
   letter-spacing: 2px;
   display: flex;
@@ -98,7 +106,7 @@ h1 {
   height: 1em;
   width: auto;
   display: inline-block;
-  filter: brightness(10%) saturate(100%) invert(60%) sepia(40%) saturate(400%) hue-rotate(330deg);
+  filter: brightness(60%) saturate(100%) invert(100%) sepia(50%) saturate(100%) hue-rotate(330deg);
   user-select: none;
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -107,15 +115,15 @@ h1 {
 }
 
 .subtitle {
-  color: #a8b2c1;
+  color: var(--dota-subtitle-color);
   margin: 0 0 54px 0;
   font-size: 1.1em;
 }
 
 .discord-button {
-  background: linear-gradient(135deg, #9b3a28 0%, #6b2818 100%);
-  color: #e8e8e8;
-  border: 2px solid #b84a35;
+  background: linear-gradient(135deg, var(--dota-discord-gradient-start) 0%, var(--dota-discord-gradient-end) 100%);
+  color: #ffffff; 
+  border: 2px solid var(--dota-discord-border);
   padding: 16px 32px;
   font-size: 1.1em;
   font-weight: 600;
@@ -127,42 +135,99 @@ h1 {
   gap: 12px;
   width: 100%;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(155, 58, 40, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 15px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 .discord-button:hover {
-  background: linear-gradient(135deg, #b04430 0%, #7d2f1e 100%);
-  border-color: #c95a42;
+  background: linear-gradient(135deg, var(--dota-discord-hover-start) 0%, var(--dota-discord-hover-end) 100%);
+  border-color: var(--dota-discord-hover-border);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(155, 58, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .discord-button:active {
   transform: translateY(0);
-  box-shadow: 0 2px 10px rgba(155, 58, 40, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 10px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.telegram-button {
+  background: linear-gradient(135deg, var(--dota-telegram-gradient-start) 0%, var(--dota-telegram-gradient-end) 100%);
+  color: #e8e8e8;
+  border: 2px solid var(--dota-telegram-border);
+  padding: 16px 32px;
+  font-size: 1.1em;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px var(--dota-telegram-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  margin-top: 12px;
+}
+
+.telegram-button:hover {
+  background: linear-gradient(135deg, var(--dota-telegram-hover-start) 0%, var(--dota-telegram-hover-end) 100%);
+  border-color: var(--dota-telegram-hover-border);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--dota-telegram-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.telegram-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px var(--dota-telegram-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.telegram-button:disabled {
+  background: linear-gradient(135deg, #555555 0%, #3a3a3a 100%);
+  border-color: #666666;
+  color: #888888;
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.telegram-button:disabled:hover {
+  background: linear-gradient(135deg, #555555 0%, #3a3a3a 100%);
+  border-color: #666666;
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0
 }
 
 .info-text {
   margin: 6px 0 0 0;
-  color: #5a6a79;
+  color: var(--dota-info-text-color);
   font-size: 0.9em;
 }
 
 .loading {
   padding: 20px;
-  color: #a8b2c1;
+  color: var(--dota-subtitle-color);
+}
+
+.scroll-pointer {
+  text-align: center;
+  color: var(--dota-info-text-color);
+  font-size: 0.8em;
+  margin-bottom: 4px;
+  opacity: 0.6;
+  letter-spacing: 2px;
 }
 
 .scroll-container {
-  border: 2px solid #8b7a3a;
+  border: 2px solid var(--dota-scroll-border);
   border-radius: 12px;
   padding: 8px;
   margin-bottom: 12px;
-  box-shadow: 0 4px 15px rgba(166, 138, 58, 0.08), inset 0 1px 0 rgba(166, 138, 58, 0.1), inset 0 0 20px rgba(166, 138, 58, 0.02);
+  box-shadow: 0 4px 15px var(--dota-scroll-shadow), inset 0 1px 0 var(--dota-scroll-shadow-inner), inset 0 0 20px var(--dota-scroll-shadow-inset);
   overflow: hidden;
   position: relative;
-  background: linear-gradient(145deg, #0a0d15 0%, #0f1419 100%);
+  background: linear-gradient(145deg, var(--dota-scroll-bg-gradient-start) 0%, var(--dota-scroll-bg-gradient-end) 100%);
 }
 
 .icon-scroll {
@@ -191,12 +256,12 @@ h1 {
 
 .icon-scroll::before {
   left: 0;
-  background: linear-gradient(to right, rgba(15, 20, 25, 1), transparent);
+  background: linear-gradient(to right, var(--dota-scroll-fade-color), transparent);
 }
 
 .icon-scroll::after {
   right: 0;
-  background: linear-gradient(to left, rgba(15, 20, 25, 1), transparent);
+  background: linear-gradient(to left, var(--dota-scroll-fade-color), transparent);
 }
 
 .icon-scroll-track {
@@ -223,6 +288,9 @@ h1 {
   100% {
     transform: translateX(calc(-32px * 139 - 8px * 139));
   }
+  100.1% {
+    transform: translateX(0);
+  }
 }
 
 .matrix-waterfall {
@@ -248,8 +316,8 @@ h1 {
 .waterfall-column .d2mh {
   width: 32px;
   height: 32px;
-  opacity: 0.35;
-  filter: brightness(0.9);
+  opacity: var(--dota-waterfall-opacity);
+  filter: brightness(var(--dota-waterfall-brightness));
 }
 
 @keyframes waterfall {
@@ -258,10 +326,10 @@ h1 {
     opacity: 0;
   }
   5% {
-    opacity: 0.35;
+    opacity: var(--dota-waterfall-opacity);
   }
   95% {
-    opacity: 0.35;
+    opacity: var(--dota-waterfall-opacity);
   }
   100% {
     transform: translateY(100vh);
