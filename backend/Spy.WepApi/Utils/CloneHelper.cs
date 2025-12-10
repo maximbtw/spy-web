@@ -86,6 +86,13 @@ public static class CloneHelper
 
     private static bool IsSimpleType(Type type)
     {
-        return type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal);
+        return type.IsPrimitive || 
+               type.IsEnum || 
+               type == typeof(string) || 
+               type == typeof(decimal) || 
+               type == typeof(DateTime) || 
+               type == typeof(DateTime?) || 
+               type == typeof(DateTimeOffset) || 
+               type == typeof(DateTimeOffset?);
     }
 }

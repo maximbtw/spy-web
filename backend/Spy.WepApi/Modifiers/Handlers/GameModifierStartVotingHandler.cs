@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Interfaces;
+﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
@@ -9,10 +8,11 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierStartVotingHandler : GameModifierHandlerBase
 {
     public GameModifierStartVotingHandler(
-        Hub hub,
+        GameModifier gameModifier,
+        GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 

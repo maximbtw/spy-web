@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Interfaces;
+﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Modifiers.Handlers;
 using Spy.WepApi.Utils.Lock;
 
@@ -12,21 +11,23 @@ internal class GameModifier
     private readonly GameModifierLeaveRoomHandler _leaveRoomHandler;
     private readonly GameModifierStartGameHandler _startGameHandler;
     private readonly GameModifierStartVotingHandler _startVotingHandler;
+    private readonly GameModifierFinishGameHandler _finishGameHandler;
     private readonly GameModifierVoteHandler _voteHandler;
 
 
     internal GameModifier(
-        Hub hub,
+        GameModifierHub hub,
         ISessionService sessionService,
         IGameRoomService gameRoomService,
         IGameLockProvider gameLockProvider)
     {
         //_startGameHandler = new GameModifierStartGameHandler(hub, sessionService, gameService, gameLockProvider);
-        _joinRoomHandler =  new GameModifierJoinRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _leaveRoomHandler =  new GameModifierLeaveRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _startGameHandler =  new GameModifierStartGameHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _startVotingHandler =  new GameModifierStartVotingHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _voteHandler =  new GameModifierVoteHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _joinRoomHandler =  new GameModifierJoinRoomHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
+        _leaveRoomHandler =  new GameModifierLeaveRoomHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
+        _startGameHandler =  new GameModifierStartGameHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
+        _startVotingHandler =  new GameModifierStartVotingHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
+        _finishGameHandler =  new GameModifierFinishGameHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
+        _voteHandler =  new GameModifierVoteHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
     }
 
     //internal Task StartGame() => _startGameHandler.StartGame();
@@ -39,6 +40,8 @@ internal class GameModifier
     internal Task StartGame(string roomId) => _startGameHandler.StartGame(roomId);
     
     internal Task StartVoting(string roomId, string targetUserId) => _startVotingHandler.StartVoting(roomId, targetUserId);
+    
+    internal Task FinishGame(string roomId) => _finishGameHandler.FinishGame(roomId);
     
     internal Task Vote(string roomId, bool agreeWithVote) => _voteHandler.Vote(roomId, agreeWithVote);
 }

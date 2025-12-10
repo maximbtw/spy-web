@@ -16,17 +16,21 @@ public class GameHub : Hub
     
     private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(10);
     
-    private readonly IGameRoomService _gameRoomService;
     private readonly ISessionService _sessionService;
 
-    public GameHub(IGameRoomService gameRoomService, ISessionService sessionService, IGameLockProvider  gameLockProvider)
+    public GameHub(
+        IHubContext<GameHub> hubContext, 
+        IGameRoomService gameRoomService, 
+        ISessionService sessionService,
+        IGameLockProvider gameLockProvider)
     {
-        _gameModifier = new GameModifier(this, sessionService, gameRoomService, gameLockProvider);
+        var gameModifierHub = new GameModifierHub(hubContext, () => this.Context, () => this.Clients.Caller);
         
-        _gameRoomService = gameRoomService;
+        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider);
+        
         _sessionService = sessionService;
     }
-    
+
     public override async Task OnDisconnectedAsync(Exception? exception)
     { 
         // TODO

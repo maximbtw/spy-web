@@ -56,6 +56,11 @@ public class GameRoomRoomService : IGameRoomService
             : Result<GameRoom>.Fail("Room not found");
     }
 
+    public IEnumerable<GameRoom> GetAll()
+    {
+        return _roomIdToRoomIndex.Values;
+    }
+
     public Result<GameRoom> Update(GameRoom gameRoom)
     {
         gameRoom.UpdatedAt = DateTime.UtcNow;

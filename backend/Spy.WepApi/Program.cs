@@ -4,6 +4,7 @@ using Spy.WepApi.Configuration;
 using Spy.WepApi.Services;
 using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
+using Spy.WepApi.Jobs;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -56,6 +57,7 @@ builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
 
 builder.Services.AddSingleton<IGameLockProvider, GameLockProvider>();
 
+builder.Services.RegisterJobs();
 builder.Services.AddSignalR();
 
 WebApplication app = builder.Build();

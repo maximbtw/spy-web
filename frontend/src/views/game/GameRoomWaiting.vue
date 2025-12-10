@@ -1,8 +1,21 @@
 ﻿<template>
-  <p class="status-text">Waiting for players<span class="dots">{{ dots }}</span></p>
+  <div class="room-code-display">
+    {{ gameViewModel.game?.shortCode }}
+    <button @click="copyRoomCode" class="copy-btn" title="Copy room code">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+      </svg>
+    </button>
+  </div>
+
+  <p class="status-text">Waiting for players
+    <span class="dots">{{ dots }}</span>
+  </p>
+
   <div class="players-container">
     <div
-        v-for="player in game.players"
+        v-for="player in gameViewModel.players"
         :key="player.userId"
         :class="['player-card', { inactive: !player.isActive }]"
     >
@@ -20,43 +33,43 @@
       </svg>
     </div>
   </div>
+
+  <div v-if="gameStore.error" class="error">
+    {{ gameStore.error }}
+  </div>
+
   <div class="button-group">
     <button class="btn-secondary" @click="handleCancel">Cancel</button>
-    <button class="btn-primary" @click="handleStartGame">Start Game</button>
+    <button class="btn-primary" @click="handleStartGame" :disabled="!gameViewModel.me!.isHost">Start Game</button>
   </div>
 </template>
 
 <script setup lang="ts">
 import {useGameStore} from "../../stores/gameStore.ts";
-import {useAuthStore} from "../../stores/authStore.ts";
 import {useRouter} from "vue-router";
 import {computed, ref, onMounted, onUnmounted} from "vue";
+import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 
 const router = useRouter()
-const authStore = useAuthStore()
-const gameStore = useGameStore()
-const dotCount = ref(0)
-let dotInterval: NodeJS.Timeout | null = null
 
-const game = computed(() => gameStore.gameRoom!)
+const gameStore = useGameStore()
+const gameViewModel = useGameViewModel();
+
+const dotCount = ref(0)
+let dotInterval: number
 
 const dots = computed(() => '.'.repeat(dotCount.value))
 
 onMounted(() => {
-  dotInterval = setInterval(() => {
+  dotInterval = window.setInterval(() => {
     dotCount.value = dotCount.value === 3 ? 0 : dotCount.value + 1
-  }, 500)
+  }, 1000)
 })
 
-onUnmounted(() => {
-  if (dotInterval) {
-    clearInterval(dotInterval)
-  }
-})
+onUnmounted(() => clearInterval(dotInterval))
 
-function handleStartGame(): void {
-  // TODO: Implement start game logic
-  console.log('Start game')
+async function handleStartGame(): Promise<void> {
+  await gameStore.startGame()
 }
 
 async function handleCancel(): Promise<void> {
@@ -64,19 +77,28 @@ async function handleCancel(): Promise<void> {
   await router.push('/rooms')
 }
 
-function handleLogout(): void {
-  authStore.logout()
+function copyRoomCode(): void {
+  const roomCode = gameViewModel.game?.shortCode
+  if (roomCode) {
+    navigator.clipboard.writeText(roomCode)
+  }
 }
 
 </script>
 
 <style scoped>
+
+.error{
+  color: red;
+}
+
 .status-text {
   font-size: 1.2rem;
   margin-bottom: 24px;
   font-weight: 500;
   color: var(--dota-subtitle-color);
   text-align: center;
+  user-select: none;
 }
 
 .dots {
@@ -102,6 +124,7 @@ function handleLogout(): void {
   width: 100px;
   transition: all 0.15s ease;
   position: relative;
+  user-select: none;
 }
 
 .player-card:hover {
@@ -162,34 +185,6 @@ function handleLogout(): void {
   opacity: 1;
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--dota-discord-gradient-start) 0%, var(--dota-discord-gradient-end) 100%);
-  color: white;
-  border: 2px solid var(--dota-discord-border);
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
-  width: 100%;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  margin-top: 16px;
-}
-
-.btn-primary:hover {
-  background: linear-gradient(135deg, var(--dota-discord-hover-start) 0%, var(--dota-discord-hover-end) 100%);
-  border-color: var(--dota-discord-hover-border);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 10px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
 .button-group {
   display: flex;
   gap: 12px;
@@ -197,34 +192,53 @@ function handleLogout(): void {
 }
 
 .btn-secondary {
-  background: linear-gradient(135deg, #555555 0%, #3a3a3a 100%);
-  color: #d0d0d0;
-  border: 2px solid #666666;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
   flex: 1;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.btn-secondary:hover {
-  background: linear-gradient(135deg, #666666 0%, #4a4a4a 100%);
-  border-color: #777777;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.btn-secondary:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .button-group .btn-primary {
   flex: 1;
   margin-top: 0;
+}
+
+.room-code-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5em;
+  font-weight: 700;
+  color: var(--dota-title-color);
+  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  letter-spacing: 4px;
+  margin-bottom: 32px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px solid var(--dota-scroll-border);
+  border-radius: 8px;
+  font-family: 'Courier New', monospace;
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  right: 16px;
+  background: none;
+  color: var(--dota-subtitle-color);
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.copy-btn:hover {
+  color: var(--dota-title-color);
+  transform: scale(1.1);
+}
+
+.copy-btn:active {
+  transform: scale(0.95);
 }
 </style>

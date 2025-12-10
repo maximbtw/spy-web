@@ -28,7 +28,6 @@
       <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
         <div class="modal" @click.stop>
           <h2>Create New Room</h2>
-          <p class="modal-description">A random location will be assigned when the game starts.</p>
           <div class="modal-actions">
             <button @click="handleCreateRoom" class="btn-primary" :disabled="gameStore.loading">
               Create
@@ -70,7 +69,6 @@ const gameStore = useGameStore()
 
 const showCreateModal = ref(false)
 const joinCode = ref('')
-const heroes = Array.from({ length: 120 }, (_, i) => i)
 
 async function handleCreateRoom(): Promise<void> {
   await gameStore.createRoom()
@@ -237,67 +235,7 @@ h1 {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--dota-discord-gradient-start) 0%, var(--dota-discord-gradient-end) 100%);
-  color: white;
-  border: 2px solid var(--dota-discord-border);
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
   width: 100%;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--dota-discord-hover-start) 0%, var(--dota-discord-hover-end) 100%);
-  border-color: var(--dota-discord-hover-border);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 2px 10px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: linear-gradient(135deg, #555555 0%, #3a3a3a 100%);
-  color: #d0d0d0;
-  border: 2px solid #666666;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #666666 0%, #4a4a4a 100%);
-  border-color: #777777;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.btn-secondary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.btn-secondary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .modal-overlay {

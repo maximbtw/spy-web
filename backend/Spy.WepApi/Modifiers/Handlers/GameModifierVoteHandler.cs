@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Interfaces;
+﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
@@ -9,10 +8,11 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierVoteHandler : GameModifierHandlerBase
 {
     internal GameModifierVoteHandler(
-        Hub hub,
+        GameModifier gameModifier,
+        GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -63,10 +63,9 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
         if (needToCompleteRound)
         {
             await Task.Delay(100);
-            // TODO: Complete game
-        }
 
-        await Task.Delay(100);
+            await this.GameModifier.FinishGame(roomId);
+        }
     }
 
     private bool VoteShouldBeCompleted(GameRoom gameRoom)

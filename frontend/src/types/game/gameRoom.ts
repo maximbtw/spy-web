@@ -8,4 +8,5 @@ export interface GameRoom {
     state: GameState
     settings: GameRoomSettings
     players: GameRoomPlayer[]
+    roundStartedAt: string | null
 }

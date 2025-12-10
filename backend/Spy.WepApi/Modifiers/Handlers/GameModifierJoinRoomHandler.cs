@@ -9,10 +9,11 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
 {
     public GameModifierJoinRoomHandler(
-        Hub hub,
+        GameModifier gameModifier,
+        GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -38,12 +39,6 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
         
         using (GameLockProvider.AcquireLock(gameRoom.Id))
         {
-            if (gameRoom.State != GameState.WaitingForPlayers)
-            {
-                await SendExpectedErrorToCaller("Game started!");
-                return;
-            }
-
             Player? existPlayer = gameRoom.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
             if (existPlayer != null)
             {
@@ -51,6 +46,12 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
             }
             else
             {
+                if (gameRoom.State != GameState.WaitingForPlayers)
+                {
+                    await SendExpectedErrorToCaller("Game started!");
+                    return;
+                }
+                
                 var player = new Player
                 {
                     IsActive = true,
