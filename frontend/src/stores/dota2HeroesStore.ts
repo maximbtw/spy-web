@@ -30,6 +30,12 @@ export const useDota2HeroesStore = defineStore('game', () => {
             error.value = null
             const response = await DataApi.getDota2Heroes()
             heroes.value = response.data
+            
+            // Выбираем случайного героя как current
+            if (heroes.value.length > 0) {
+                const randomIndex = Math.floor(Math.random() * heroes.value.length)
+                heroes.value[randomIndex].current = true
+            }
         } catch (err: any) {
             error.value = err.response?.data?.message || 'Failed to load characters'
             console.error('Failed to load characters:', err)
@@ -38,9 +44,27 @@ export const useDota2HeroesStore = defineStore('game', () => {
         }
     }
 
-    function cardEliminated(id: number): void {
+    function cardEliminated(id: number, isSpy: boolean = false): void {
         const hero = heroes.value.find(elem => elem.id === id)
-        hero!.eliminated = !hero!.eliminated;
+        // Защита: нельзя изменять статус героя с current = true
+        // Для шпиона: вообще не показываем current статус
+        if (hero && (!hero.current || isSpy)) {
+            // Сбрасываем подозрение при изменении eliminated
+            hero.spySuspicion = false;
+            hero.eliminated = !hero.eliminated;
+        }
+    }
+
+    function toggleSpySuspicion(id: number): void {
+        const hero = heroes.value.find(elem => elem.id === id)
+        // Для шпиона current герои выглядят как обычные
+        if (hero) {
+            // Сбрасываем eliminated при установке подозрения
+            if (!hero.spySuspicion) {
+                hero.eliminated = false;
+            }
+            hero.spySuspicion = !hero.spySuspicion;
+        }
     }
 
     return {
@@ -50,6 +74,7 @@ export const useDota2HeroesStore = defineStore('game', () => {
         loading,
         error,
         cardEliminated: cardEliminated,
+        toggleSpySuspicion,
         load,
     }
 })

@@ -1,5 +1,8 @@
 ﻿<template>
   <div class="characters-container">
+    <button @click="toggleSpy" style="margin-bottom: 16px; padding: 8px 16px; background: #cf2e06; color: white; border: none; border-radius: 4px; cursor: pointer; align-self: center;">
+      Toggle Spy ({{ gameStore?.playerIsSpy?.value ? 'Spy' : 'Normal' }})
+    </button>
     <div v-if="store.loading" class="loading">
       <p>Loading characters...</p>
     </div>
@@ -14,50 +17,58 @@
 
     <div v-else class="heroes-container">
       <div class="attr-column">
-        <div class="attr-header attr-str">Strength</div>
+        <div class="attr-header attr-str" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Strength')">Strength</div>
         <div id="container-Strength" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in store.gropedHeroes['Strength']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
+              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
+              @right-click="cardRightClick"
           />
         </div>
       </div>
       <div class="attr-column">
-        <div class="attr-header attr-agi">Agility</div>
+        <div class="attr-header attr-agi" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Agility')">Agility</div>
         <div id="container-Agility" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in store.gropedHeroes['Agility']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
+              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
+              @right-click="cardRightClick"
           />
         </div>
       </div>
       <div class="attr-column">
-        <div class="attr-header attr-int">Intelligence</div>
+        <div class="attr-header attr-int" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Intelligence')">Intelligence</div>
         <div id="container-Intelligence" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in store.gropedHeroes['Intelligence']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
+              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
+              @right-click="cardRightClick"
           />
         </div>
       </div>
       <div class="attr-column">
-        <div class="attr-header attr-uni">Universal</div>
+        <div class="attr-header attr-uni" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Universal')">Universal</div>
         <div id="container-Universal" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in store.gropedHeroes['Universal']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
+              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
+              @right-click="cardRightClick"
           />
         </div>
       </div>
@@ -66,28 +77,69 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted} from 'vue'
+import {onMounted, ref} from 'vue'
 import {useDota2HeroesStore} from "../stores/dota2HeroesStore.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 
 const store = useDota2HeroesStore()
+const isSpy = ref(true)
 
 onMounted(async () => {
   if (store.heroes.length === 0) {
+    console.log('Loading heroes...')
     await store.load()
+    console.log('Heroes loaded:', store.heroes.length)
   }
 })
 
 function cardClick(id: number) {
-  store.cardEliminated(id);
+  if (isSpy.value) {
+    store.cardEliminated(id, isSpy.value);
+  }
+}
+
+function cardRightClick(id: number) {
+  if (isSpy.value) {
+    store.toggleSpySuspicion(id);
+  }
+}
+
+function toggleSpy(): void {
+  isSpy.value = !isSpy.value
+}
+
+function eliminateAllInAttribute(attribute: string) {
+  // Только шпионы могут отключать карточки
+  if (!isSpy.value) return;
+  
+  const heroes = store.gropedHeroes[attribute];
+  if (heroes) {
+    // Для шпиона: проверяем активных героев без учета current
+    const hasActiveHeroes = heroes.some(hero => !hero.eliminated && !hero.spySuspicion);
+    
+    heroes.forEach(hero => {
+      // Сбрасываем все статусы
+      hero.spySuspicion = false;
+      
+      // Если есть активные герои - отключаем всех, иначе включаем всех
+      if (hasActiveHeroes && !hero.eliminated) {
+        hero.eliminated = true;
+      } else if (!hasActiveHeroes && hero.eliminated) {
+        hero.eliminated = false;
+      }
+    });
+  }
 }
 
 </script>
 
 <style scoped>
 .characters-container {
-  padding: 24px;
+  padding: 12px 6px;
   margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  background: #1f1f1f;
 }
 
 .loading,
@@ -103,16 +155,20 @@ function cardClick(id: number) {
 }
 
 .heroes-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  grid-auto-flow: dense;
 }
 
 .attr-header{
   font-size: 24px;
   font-weight: bold;
   padding-bottom: 16px;
+}
+
+.attr-header.spy-mode {
+  cursor: pointer;
 }
 
 .attr-str{
@@ -132,11 +188,9 @@ function cardClick(id: number) {
 }
 
 .hero-card {
-  border-radius: 6px;
-  width: 140px;
-  height: 180px;
+  border-radius: 4px;
   overflow: hidden;
-  transition: all 0.2s ease;
+
   cursor: pointer;
   position: relative;
   display: flex;
@@ -150,23 +204,20 @@ function cardClick(id: number) {
 .heroes-container {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 0;
+  margin: 0 auto;
+  max-width: 100%;
 }
 
-@media (max-width: 1200px) { .heroes-container { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 768px) { .heroes-container { grid-template-columns: 1fr; } }
+@media (max-width: 1600px) { .heroes-container { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1200px) { .heroes-container { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .heroes-container { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .heroes-container { grid-template-columns: 1fr; } }
 
 .attr-column {
-  background: black;
-  padding: 10px;
-  border-radius: 8px;
-}
-
-.heroes-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
+  flex-direction: column;
+  padding: 4px;
 }
 
 </style>

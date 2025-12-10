@@ -116,7 +116,7 @@ h1 {
 
 .subtitle {
   color: var(--dota-subtitle-color);
-  margin: 0 0 54px 0;
+  margin: 0 0 128px 0;
   font-size: 1.1em;
 }
 
@@ -228,12 +228,13 @@ h1 {
   overflow: hidden;
   position: relative;
   background: linear-gradient(145deg, var(--dota-scroll-bg-gradient-start) 0%, var(--dota-scroll-bg-gradient-end) 100%);
+  width: 100%;
 }
 
 .icon-scroll {
   width: 100%;
   overflow: hidden;
-  height: 36px;
+  height: 32px;
   position: relative;
   user-select: none;
   -webkit-user-select: none;
@@ -267,7 +268,7 @@ h1 {
 .icon-scroll-track {
   display: flex;
   gap: 8px;
-  animation: scroll 40s linear infinite;
+  animation: scroll 52s linear infinite;
   will-change: transform;
   transform: translateZ(0);
   backface-visibility: hidden;
