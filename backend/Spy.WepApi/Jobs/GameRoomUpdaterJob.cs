@@ -20,11 +20,21 @@ public class GameRoomUpdaterJob : IJob
         IHubContext<GameHub> hubContext, 
         IGameRoomService gameRoomService,
         ISessionService sessionService, 
-        IGameLockProvider gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        IDataPuckService dataPuckService)
     {
-        var gameModifierHub = new GameModifierHub(hubContext, () => null, () => null);
-        
-        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider);
+        var gameModifierHub = new GameModifierHub(
+            hubContext,
+            getUser: () => null,
+            getCallerContext: () => null,
+            getCaller: () => null);
+
+        _gameModifier = new GameModifier(
+            gameModifierHub, 
+            sessionService, 
+            gameRoomService, 
+            gameLockProvider,
+            dataPuckService);
         
         _gameRoomService = gameRoomService;
         _gameLockProvider = gameLockProvider;

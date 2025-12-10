@@ -36,13 +36,13 @@ internal abstract class GameModifierHandlerBase
 
     protected async ValueTask<User?> GetUserOrNull(bool call = true)
     {
-        ClaimsPrincipal? claims = _gameModifierHub.GetCallerContext()?.User;
+        ClaimsPrincipal? claims = _gameModifierHub.GetUser();
         if (claims != null)
         {
             string? sessionId = claims.FindFirst(Constants.SessionId)?.Value;
             if (!string.IsNullOrEmpty(sessionId))
             {
-                if (SessionService.TryGetUserBySessionId(Guid.Parse(sessionId), out User? user))
+                if (this.SessionService.TryGetUserBySessionId(sessionId, out User? user))
                 {
                     return user;
                 }

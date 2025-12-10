@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
-using Spy.WepApi.Services;
 using System.Security.Claims;
 using AspNet.Security.OAuth.Discord;
 using Spy.WepApi.Configuration;
@@ -32,7 +31,7 @@ public class AuthController : ControllerBase
         string discordId = Guid.NewGuid().ToString();
         string avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";
 
-        Guid sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
+        string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
         
         return await Login(discordId, username, sessionId, "http://localhost:5173/rooms");
     }
@@ -64,7 +63,7 @@ public class AuthController : ControllerBase
         string? avatarHash = result.Principal?.FindFirstValue("urn:discord:avatar");
 
         string avatarUrl = GetDiscordAvatarUrl(discordId, avatarHash);
-        Guid sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
+        string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
 
         return await Login(discordId, username, sessionId, returnUrl);
     }
@@ -78,7 +77,7 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
         
-        if (!_sessionService.TryGetUserBySessionId(Guid.Parse(sessionId), out User? user))
+        if (!_sessionService.TryGetUserBySessionId(sessionId, out User? user))
         {
             return Unauthorized();
         }
@@ -94,20 +93,20 @@ public class AuthController : ControllerBase
         string? sessionId = User.FindFirst(Constants.SessionId)?.Value;
         if (!string.IsNullOrEmpty(sessionId))
         {
-            _sessionService.RemoveSession(Guid.Parse(sessionId));
+            _sessionService.RemoveSession(sessionId);
         }
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Ok();
     }
 
-    private async Task<IActionResult> Login(string discordId, string username, Guid sessionId, string returnUrl)
+    private async Task<IActionResult> Login(string discordId, string username, string sessionId, string returnUrl)
     {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, discordId),
             new(ClaimTypes.Name, username),
-            new(Constants.SessionId, sessionId.ToString())
+            new(Constants.SessionId, sessionId)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

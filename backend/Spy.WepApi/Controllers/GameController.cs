@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Spy.WepApi.Configuration;
+using Microsoft.AspNetCore.SignalR;
+using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Models.Api;
+using Spy.WepApi.Modifiers;
 using Spy.WepApi.Utils;
+using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Controllers;
 
@@ -13,51 +16,46 @@ namespace Spy.WepApi.Controllers;
 [Authorize]
 public class GameController : ControllerBase
 {
-    private readonly IGameRoomService _gameRoomService;
-    private readonly ISessionService _sessionService;
+    private readonly GameModifier _gameModifier;
 
-    public GameController(IGameRoomService gameRoomService, ISessionService sessionService)
+    public GameController(
+        IHubContext<GameHub> hubContext, 
+        IGameRoomService gameRoomService, 
+        ISessionService sessionService,
+        IGameLockProvider gameLockProvider,
+        IDataPuckService dataPuckService)
     {
-        _gameRoomService = gameRoomService;
-        _sessionService = sessionService;
+        var gameModifierHub = new GameModifierHub(
+            hubContext,
+            getUser: () => this.User,
+            getCallerContext: () => null,
+            getCaller: () => null);
+
+        _gameModifier = new GameModifier(
+            gameModifierHub,
+            sessionService,
+            gameRoomService,
+            gameLockProvider,
+            dataPuckService);
     }
 
-    private bool TryGetCurrentUser(out User? user)
+    [HttpPost("create-room")]
+    public async Task<IActionResult> CreateRoom([FromBody] CreateRoomRequest request)
     {
-        string? sessionId = User.FindFirst(Constants.SessionId)?.Value;
-        if (string.IsNullOrEmpty(sessionId))
+        Result<GameRoom> createResult = await _gameModifier.CreateRoom(
+            request.RoundDurationInSeconds, 
+            request.SpiesCount, 
+            request.VoteCount,
+            request.TotalDataPuckItems, 
+            request.DataPuck);
+        
+        if (createResult.IsSuccess)
         {
-            user = null;
-            
-            return false;
+            return Ok(createResult.Value);   
         }
-
-        return _sessionService.TryGetUserBySessionId(Guid.Parse(sessionId), out user);
+        
+        return BadRequest(createResult.Error);
     }
-
-    [HttpPost("create")]
-    public IActionResult CreateRoom([FromBody] CreateRoomRequest request)
-    {
-        if (!TryGetCurrentUser(out User? user))
-        {
-            return Unauthorized();
-        }
-        
-        request = CreateRoomRequest.Default;
-
-        var settings = new GameRoomSettings
-        {
-            DataPuck = request.DataPuck,
-            RoundDurationInSeconds = request.RoundDurationInSeconds,
-            SpiesCount = request.SpiesCount
-        };
-        
-        Result<GameRoom> result = _gameRoomService.Create(user!, settings);
-        if (result.IsSuccess)
-        {
-            return Ok(result.Value);   
-        }
-        
-        return BadRequest();
-    }
+    
+    // get-rooms
 }

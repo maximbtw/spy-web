@@ -16,7 +16,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
     {
     }
     
-    internal async Task LeaveRoom(string roomId)
+    internal async Task LeaveRoom(string gameId)
     {
         User? user = await GetUserOrNull();
         if (user == null)
@@ -24,9 +24,9 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
             return;
         }
         
-        using (this.GameLockProvider.AcquireLock(roomId))
+        using (this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(roomId: roomId);
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)
             {
                 await SendUnexpectedErrorToCaller("Room not found!");

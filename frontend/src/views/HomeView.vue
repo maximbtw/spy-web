@@ -2,7 +2,7 @@
   <div class="rooms-container">
     <main class="main-content">
       <h1>SPY <img :src="spyLogo" alt="spy logo" class="spy-logo"> GAME</h1>
-      
+
       <div class="actions">
         <div class="create-room">
           <button @click="showCreateModal = true" class="btn-primary">
@@ -13,13 +13,13 @@
         <div class="divider">or</div>
 
         <div class="join-room">
-          <input 
-            v-model="joinCode" 
-            @keyup.enter="handleJoin(joinCode)"
-            placeholder="Room code" 
-            class="code-input"
-            maxlength="6"
-            style="text-transform: uppercase;"
+          <input
+              v-model="joinCode"
+              @keyup.enter="handleJoin(joinCode)"
+              placeholder="Room code"
+              class="code-input"
+              maxlength="6"
+              style="text-transform: uppercase;"
           />
         </div>
       </div>
@@ -41,11 +41,12 @@
 
     <header class="header">
       <div class="user-info">
-        <img :src="authStore.user!.avatarUrl" :alt="authStore.user!.username" class="avatar" />
+        <img :src="authStore.user!.avatarUrl" :alt="authStore.user!.username" class="avatar"/>
         <span>{{ authStore.user?.username }}</span>
       </div>
       <button @click="handleLogout" class="logout-btn" title="Logout">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
           <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -56,12 +57,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '../stores/authStore.ts'
+import {ref} from 'vue'
+import {useRouter} from 'vue-router'
+import {useAuthStore} from '../stores/authStore.ts'
 import {useGameStore} from "../stores/gameStore.ts";
 import '../assets/dota2heroes.css'
 import spyLogo from '../assets/spy-logo.png'
+import {CreateRoomRequest} from "../types/api.ts";
+import {GameDataPack} from "../types/game/gameDataPack.ts";
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -71,7 +74,15 @@ const showCreateModal = ref(false)
 const joinCode = ref('')
 
 async function handleCreateRoom(): Promise<void> {
-  await gameStore.createRoom()
+  const request: CreateRoomRequest = {
+    roundDurationInSeconds: 10 * 60,
+    spiesCount: 1,
+    voteCount: 1,
+    totalDataPuckItems: null,
+    dataPuck: GameDataPack.DotaHeroes
+  };
+
+  await gameStore.createRoom(request)
   showCreateModal.value = false
   await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
@@ -267,12 +278,6 @@ h1 {
   text-shadow: 0 0 10px var(--dota-title-shadow);
   font-size: 1.8em;
   font-weight: 700;
-}
-
-.modal-description {
-  color: var(--dota-subtitle-color);
-  margin: 0 0 24px 0;
-  font-size: 0.95em;
 }
 
 .modal-actions {

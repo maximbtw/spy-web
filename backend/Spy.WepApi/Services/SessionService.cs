@@ -6,16 +6,16 @@ namespace Spy.WepApi.Services;
 
 public class SessionService : ISessionService
 {
-    private readonly ConcurrentDictionary<Guid, User> _sessions = new();
+    private readonly ConcurrentDictionary<string, User> _sessions = new();
 
-    public bool TryGetUserBySessionId(Guid sessionId, out User? user)
+    public bool TryGetUserBySessionId(string sessionId, out User? user)
     {
         return _sessions.TryGetValue(sessionId, out  user);
     }
 
-    public Guid CreateSession(string discordId, string username, string avatarUrl)
+    public string CreateSession(string discordId, string username, string avatarUrl)
     {
-        var sessionId = Guid.NewGuid();
+        var sessionId = Guid.NewGuid().ToString();
         var user = new User
         {
             DiscordId = discordId,
@@ -29,7 +29,7 @@ public class SessionService : ISessionService
         return sessionId;
     }
 
-    public void RemoveSession(Guid sessionId)
+    public void RemoveSession(string sessionId)
     {
         _sessions.TryRemove(sessionId, out _);
     }

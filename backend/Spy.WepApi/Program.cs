@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Spy.WepApi.Configuration;
@@ -5,7 +6,6 @@ using Spy.WepApi.Services;
 using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Jobs;
-using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -17,6 +17,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
 builder.Services.AddOpenApi();
@@ -52,7 +53,7 @@ builder.Services.AddAuthentication(options =>
 
 
 builder.Services.AddSingleton<ISessionService, SessionService>();
-builder.Services.AddSingleton<IGameRoomService, GameRoomRoomService>();
+builder.Services.AddSingleton<IGameRoomService, GameRoomService>();
 builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
 
 builder.Services.AddSingleton<IGameLockProvider, GameLockProvider>();
