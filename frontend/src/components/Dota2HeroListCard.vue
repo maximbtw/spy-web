@@ -20,8 +20,6 @@
 
 <script setup lang="ts">
 import {Dota2Hero} from "../types/api.ts";
-import {computed} from "vue";
-import {useGameStore} from "../stores/gameStore.ts";
 
 interface Props {
   item: Dota2Hero
@@ -32,7 +30,6 @@ const props = withDefaults(defineProps<Props>(), {
   playerIsSpy: false
 })
 
-const gameStore = useGameStore()
 
 const emit = defineEmits<{
   rightClick: [id: number]
