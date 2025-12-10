@@ -3,7 +3,7 @@
     <button @click="toggleSpy" style="margin-bottom: 16px; padding: 8px 16px; background: #cf2e06; color: white; border: none; border-radius: 4px; cursor: pointer; align-self: center;">
       Toggle Spy ({{ gameStore?.playerIsSpy?.value ? 'Spy' : 'Normal' }})
     </button>
-    <div v-if="store.loading" class="loading">
+    <div v-if="!store || store.loading" class="loading">
       <p>Loading characters...</p>
     </div>
 
@@ -11,7 +11,7 @@
       <p>{{ store.error }}</p>
     </div>
 
-    <div v-else-if="store.heroes.length === 0" class="empty">
+    <div v-else-if="!store.heroes || store.heroes.length === 0" class="empty">
       <p>No heroes found</p>
     </div>
 
@@ -85,7 +85,7 @@ const store = useDota2HeroesStore()
 const isSpy = ref(true)
 
 onMounted(async () => {
-  if (store.heroes.length === 0) {
+  if (!store.heroes || store.heroes.length === 0) {
     console.log('Loading heroes...')
     await store.load()
     console.log('Heroes loaded:', store.heroes.length)
@@ -138,8 +138,10 @@ function eliminateAllInAttribute(attribute: string) {
   padding: 12px 6px;
   margin: 0 auto;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   background: #1f1f1f;
+  width: 100%;
 }
 
 .loading,
@@ -162,9 +164,14 @@ function eliminateAllInAttribute(attribute: string) {
 }
 
 .attr-header{
-  font-size: 24px;
-  font-weight: bold;
-  padding-bottom: 16px;
+  font-size: 1.2em;
+  font-weight: 700;
+  padding: 6px 10px;
+  margin: 0 0 6px 0;
+  color: var(--dota-title-color);
+  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, rgba(199, 160, 83, 0.1) 0%, rgba(199, 160, 83, 0.05) 100%);
+  text-align: center;
 }
 
 .attr-header.spy-mode {
@@ -172,19 +179,20 @@ function eliminateAllInAttribute(attribute: string) {
 }
 
 .attr-str{
-  color: var(--strength-color);
+  color: #ff4444;
 }
 
 .attr-agi{
-  color: var(--agility-color);
+  color: #44ff44;
 }
 
 .attr-int{
-  color: var(--intelligence-color);
+  color: #4488ff;
 }
 
 .attr-uni{
-  color: var(--universal-color);
+  color: #ffffff;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
 .hero-card {

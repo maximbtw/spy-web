@@ -3,7 +3,7 @@ import {computed, ref} from "vue";
 import {Dota2Hero} from "../types/api.ts";
 import DataApi from "../api/dataApi.ts";
 
-export const useDota2HeroesStore = defineStore('game', () => {
+export const useDota2HeroesStore = defineStore('dota2Heroes', () => {
     const heroes = ref<Dota2Hero[]>([])
     const loading = ref(false)
     const error = ref<string | null>(null)

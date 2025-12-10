@@ -1,6 +1,6 @@
 <template>
   <div class="room-container">
-    <main class="main-content">
+    <main class="main-content" :class="{ 'in-progress': gameViewModel?.isInProgress }">
       <div v-if="gameStore.loading" class="loading">
         <p>Loading...</p>
       </div>
@@ -150,6 +150,16 @@ async function handleLeave(): Promise<void> {
   box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
   position: relative;
   z-index: 1;
+}
+
+.main-content.in-progress {
+  max-width: none;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .loading, .error {

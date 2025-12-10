@@ -34,6 +34,11 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
         const duration = game.value.settings.roundDurationInSeconds
         timeLeft.value = Math.max(duration - passed, 0)
+
+        // TODO: Временно отключена функция завершения игры по таймеру
+        // if (timeLeft.value <= 0) {
+        //   // Логика завершения раунда
+        // }
     }
 
     function format(sec: number) {
