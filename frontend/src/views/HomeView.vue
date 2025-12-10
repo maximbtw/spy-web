@@ -77,7 +77,7 @@ const joinCode = ref('')
 
 async function handleCreateRoom(): Promise<void> {
   const request: CreateRoomRequest = {
-    roundDurationInSeconds: 10 * 60,
+    roundDurationInSeconds: 10 * 6000,
     spiesCount: 1,
     voteCount: 1,
     totalDataPuckItems: null,
