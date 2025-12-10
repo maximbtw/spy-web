@@ -25,9 +25,6 @@ export interface Dota2Hero {
   legs: number
   url: string
   imageUrl: string
-  eliminated: boolean
-  current: boolean
-  spySuspicion: boolean
 }
 
 

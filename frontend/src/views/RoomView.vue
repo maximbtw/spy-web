@@ -2,26 +2,26 @@
   <div class="container">
     <CustomHeader/>
 
-    <div v-if="gameStore.loading" class="loading">
+    <div v-if="loading" class="loading">
       <p>Loading...</p>
     </div>
 
-    <div v-else-if="!gameViewModel?.game" class="error">
+    <div v-else-if="!viewModel?.game" class="error">
       <p>Room not found</p>
       <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
     </div>
 
     <div v-else>
-      <div v-if="gameViewModel.isWaiting">
+      <div v-if="viewModel.isWaiting">
         <GameRoomWaiting></GameRoomWaiting>
       </div>
-      <div v-else-if="gameViewModel.isInProgress">
+      <div v-else-if="viewModel.isInProgress">
         <GameRoomPlay></GameRoomPlay>
       </div>
-      <div v-else-if="gameViewModel.isRoundFinished">
+      <div v-else-if="viewModel.isRoundFinished">
         <GameRoomFinishRound></GameRoomFinishRound>
       </div>
-      <div v-else-if="gameViewModel.isGameFinished">
+      <div v-else-if="viewModel.isGameFinished">
         <GameRoomFinish></GameRoomFinish>
       </div>
     </div>
@@ -30,8 +30,8 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, onUnmounted} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import {computed, onMounted, onUnmounted} from 'vue'
+import {useRoute} from 'vue-router'
 import {useGameStore} from '../stores/gameStore.ts'
 import GameRoomWaiting from "./game/GameRoomWaiting.vue";
 import GameRoomFinishRound from "./game/GameRoomFinishRound.vue";
@@ -40,25 +40,25 @@ import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
 import CustomHeader from "../components/CustomHeader.vue";
+import {useDataPuckStore} from "../stores/dataPuckStore.ts";
 
 const route = useRoute()
-const router = useRouter()
+
+const dataPuckStore = useDataPuckStore()
 const gameStore = useGameStore()
-const gameViewModel = useGameViewModel();
+const viewModel = useGameViewModel();
+
+const loading = computed(() => dataPuckStore.loading || gameStore.loading);
 
 onMounted(async () => {
   const roomId = route.params.id as string
   await gameStore.joinRoom(null, roomId)
 })
 
+
 onUnmounted(async () => {
   await gameStore.leaveRoom()
 })
-
-async function handleLeave(): Promise<void> {
-  await gameStore.leaveRoom()
-  await router.push('/rooms')
-}
 
 </script>
 

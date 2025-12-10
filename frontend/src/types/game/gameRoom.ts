@@ -8,5 +8,6 @@ export interface GameRoom {
     state: GameState
     settings: GameRoomSettings
     players: GameRoomPlayer[]
+    spyTargetId: number | null
     roundStartedAt: string | null
 }

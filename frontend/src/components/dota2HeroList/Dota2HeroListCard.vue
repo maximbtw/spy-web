@@ -1,5 +1,12 @@
 ﻿<template>
-  <div class="hero-card" :class="getCardClasses()" @contextmenu.prevent="handleRightClick">
+  <div
+      class="hero-card"
+      :class="{
+      eliminated: item.eliminated,
+      spySuspicion: item.spySuspicion,
+    }"
+      @contextmenu.prevent="handleRightClick"
+  >
     <div class="hero-image">
       <img
           :src="item.imageUrl"
@@ -11,25 +18,20 @@
       <h3 class="hero-name">{{ item.localized_name }}</h3>
       <p class="hero-attack">{{ item.attack_type }}</p>
       <div class="character-roles">
-        <span>{{item.roles.join(', ') }}</span>
+        <span>{{ item.roles.join(', ') }}</span>
       </div>
     </div>
   </div>
 </template>
 
-
 <script setup lang="ts">
-import {Dota2Hero} from "../types/api.ts";
+import {dota2HeroListItem} from "./dota2HeroListItem.ts";
 
 interface Props {
-  item: Dota2Hero
-  playerIsSpy?: boolean
+  item: dota2HeroListItem
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  playerIsSpy: false
-})
-
+const props = withDefaults(defineProps<Props>(), {})
 
 const emit = defineEmits<{
   rightClick: [id: number]
@@ -41,36 +43,8 @@ function handleImageError(event: Event): void {
 }
 
 function handleRightClick(): void {
-  if (props.playerIsSpy) {
-    emit('rightClick', props.item.id)
-  }
+  emit('rightClick', props.item.id)
 }
-
-function getCardClasses() {
-  const isSpy = props.playerIsSpy
-  const classes: Record<string, boolean> = {
-    spy: isSpy
-  }
-  
-  if (isSpy) {
-    // Для шпиона: только eliminated или spySuspicion
-    if (props.item.eliminated) {
-      classes.eliminated = true
-    } else if (props.item.spySuspicion) {
-      classes.spySuspicion = true
-    }
-  } else {
-    // Для обычного игрока: current > eliminated
-    if (props.item.current) {
-      classes.current = true
-    } else if (props.item.eliminated) {
-      classes.eliminated = true
-    }
-  }
-  
-  return classes
-}
-
 </script>
 
 <style scoped>
@@ -82,13 +56,10 @@ function getCardClasses() {
   box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
   margin: 2px;
   min-height: 140px;
+  user-select: none;
 }
 
-.hero-card.spy {
-  cursor: pointer;
-}
-
-.hero-card:not(.spy):hover {
+.hero-card:hover {
   transform: translateY(-2px);
   border-color: var(--dota-discord-hover-border);
   box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -102,43 +73,8 @@ function getCardClasses() {
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-.current {
-  border-color: #00ff00 !important;
-  box-shadow: 0 0 20px rgba(0, 255, 0, 0.6), 0 0 40px rgba(0, 255, 0, 0.3) !important;
-  filter: brightness(1.2) saturate(1.3);
-  transform: scale(1.02);
-}
-
-.current:hover {
-  transform: scale(1.02) !important;
-  border-color: #00ff00 !important;
-  box-shadow: 0 0 20px rgba(0, 255, 0, 0.6), 0 0 40px rgba(0, 255, 0, 0.3) !important;
-}
-
-/* Стили для шпиона */
-.spy.current {
-  border-color: #ff0000 !important;
-  box-shadow: 0 0 20px rgba(255, 0, 0, 0.6), 0 0 40px rgba(255, 0, 0, 0.3) !important;
-  filter: brightness(1.2) saturate(1.3);
-  transform: scale(1.02);
-}
-
-.spy.current:hover {
-  transform: scale(1.02) !important;
-  border-color: #ff0000 !important;
-  box-shadow: 0 0 20px rgba(255, 0, 0, 0.6), 0 0 40px rgba(255, 0, 0, 0.3) !important;
-}
-
-/* Эффект наведения для шпиона */
-.hero-card.spy:hover {
-  transform: translateY(-2px);
-  border-color: #ff0000 !important;
-  box-shadow: 0 6px 20px rgba(255, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-}
-
-/* Стиль подозрения для шпиона */
 .spySuspicion {
-  border-color: #ffe !important;
+  border-color: red !important;
   box-shadow: 0 0 10px rgba(255, 255, 231, 0.22), 0 0 10px rgba(255, 255, 232, 0.12) !important;
   filter: brightness(1.1);
 }

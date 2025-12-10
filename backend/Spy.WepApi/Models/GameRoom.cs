@@ -9,6 +9,8 @@ public class GameRoom
     public List<Player> Players { get; set; } = new();
     public List<int> DataPuckItemIds { get; set; } = new();
     public GameVote? Vote { get; set; } = null!;
+    
+    public int? SpyTargetId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
     public DateTime? RoundStartedAt { get; set; } 
@@ -28,7 +30,6 @@ public class Player
     public string UserId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
     public string AvatarUrl { get; set; } = string.Empty;
-    public int? SpyTargetId { get; set; }
     public bool IsHost { get; set; }
     public bool IsActive { get; set; }
     public bool IsSpy { get; set; }

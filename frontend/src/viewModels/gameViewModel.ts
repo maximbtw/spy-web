@@ -3,10 +3,13 @@ import {useGameStore} from "../stores/gameStore.ts";
 import {computed, ref, watch} from "vue";
 import {GameState} from "../types/game/gameState.ts";
 import {useAuthStore} from "../stores/authStore.ts";
+import {useDataPuckStore} from "../stores/dataPuckStore.ts";
+import {Dota2HeroListHelper} from "../components/dota2HeroList/dota2HeroListHelper.ts";
 
 export const useGameViewModel = defineStore('gameViewModel', () => {
     const gameStore = useGameStore()
     const authStore = useAuthStore()
+    const dataPuckStore = useDataPuckStore()
 
     const game = computed(() => gameStore.gameRoom)
 
@@ -34,11 +37,6 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
         const duration = game.value.settings.roundDurationInSeconds
         timeLeft.value = Math.max(duration - passed, 0)
-
-        // TODO: Временно отключена функция завершения игры по таймеру
-        // if (timeLeft.value <= 0) {
-        //   // Логика завершения раунда
-        // }
     }
 
     function format(sec: number) {
@@ -54,14 +52,10 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     watch(
         game,
         (newGame, _, onCleanup) => {
-            // сбрасываем старый интервал
             if (interval) clearInterval(interval)
-
             if (newGame?.roundStartedAt) {
                 updateTimer()
                 interval = window.setInterval(updateTimer, 1000)
-
-                // очистка интервала при смене комнаты/игры
                 onCleanup(() => {
                     if (interval) clearInterval(interval)
                 })
@@ -79,11 +73,19 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user!.discordId)!)
 
     const players = computed(() => game.value?.players ?? [])
-
-    // сортировка удобная для UI
     const activePlayers = computed(() => players.value.filter(p => p.isActive))
     const spies = computed(() => players.value.filter(p => p.isSpy))
     const civilians = computed(() => players.value.filter(p => !p.isSpy))
+
+    // -----------------------------
+    // Шпион
+    // -----------------------------
+    const spyTargetDota2Hero = computed(() => {
+        const target = dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)
+        return Dota2HeroListHelper.mapToListItem(target!);
+    })
+
+    const dataPuck = computed(() => game.value?.settings.dataPuck)
 
     return {
         // raw
@@ -105,5 +107,8 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         spies,
         civilians,
         me,
+
+        dataPuck,
+        spyTargetDota2Hero
     }
 })
