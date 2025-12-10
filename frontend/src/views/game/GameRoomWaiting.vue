@@ -12,6 +12,7 @@
   <p class="status-text">Waiting for players
     <span class="dots">{{ dots }}</span>
   </p>
+
   <div class="players-container">
     <div
         v-for="player in game.players"
@@ -51,23 +52,18 @@ import {computed, ref, onMounted, onUnmounted} from "vue";
 const router = useRouter()
 const gameStore = useGameStore()
 const dotCount = ref(0)
-let dotInterval: NodeJS.Timeout | null = null
+let dotInterval: number
 
 const game = computed(() => gameStore.gameRoom!)
-
 const dots = computed(() => '.'.repeat(dotCount.value))
 
 onMounted(() => {
-  dotInterval = setInterval(() => {
+  dotInterval = window.setInterval(() => {
     dotCount.value = dotCount.value === 3 ? 0 : dotCount.value + 1
-  }, 500)
+  }, 1000)
 })
 
-onUnmounted(() => {
-  if (dotInterval) {
-    clearInterval(dotInterval)
-  }
-})
+onUnmounted(() => clearInterval(dotInterval))
 
 async function handleStartGame(): Promise<void> {
   await gameStore.startGame()

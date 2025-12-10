@@ -11,20 +11,24 @@ namespace Spy.WepApi.Modifiers;
 
 internal abstract class GameModifierHandlerBase
 {
-    private readonly Hub _hub;
+    private readonly GameModifierHub _gameModifierHub;
+    
+    protected readonly GameModifier GameModifier;
     protected readonly ISessionService SessionService;
     protected readonly IGameRoomService GameRoomService;
     protected readonly IGameLockProvider GameLockProvider;
 
 
     public GameModifierHandlerBase(
-        Hub hub,
-        ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
+        GameModifier gameModifier,
+        GameModifierHub gameModifierHub,
+        ISessionService sessionService,
+        IGameRoomService gameRoomService,
         IGameLockProvider gameLockProvider)
     {
-        _hub = hub;
+        _gameModifierHub = gameModifierHub;
 
+        GameModifier = gameModifier;
         SessionService = sessionService;
         GameRoomService = gameRoomService;
         GameLockProvider = gameLockProvider;
@@ -32,7 +36,7 @@ internal abstract class GameModifierHandlerBase
 
     protected async ValueTask<User?> GetUserOrNull(bool call = true)
     {
-        ClaimsPrincipal? claims = _hub.Context.User;
+        ClaimsPrincipal? claims = _gameModifierHub.GetCallerContext()?.User;
         if (claims != null)
         {
             string? sessionId = claims.FindFirst(Constants.SessionId)?.Value;
@@ -47,7 +51,7 @@ internal abstract class GameModifierHandlerBase
 
         if (call)
         {
-            await _hub.Clients.Caller.SendAsync(nameof(GameRoomEventError.UnauthorizedError));   
+            await TrySendMessageToCaller(nameof(GameRoomEventError.UnauthorizedError));
         }
 
         return null;
@@ -55,20 +59,26 @@ internal abstract class GameModifierHandlerBase
 
     protected async Task AddUserToGroup(GameRoom gameRoom)
     {
-        await _hub.Groups.AddToGroupAsync(_hub.Context.ConnectionId, gameRoom.Id);
+        HubCallerContext context = _gameModifierHub.GetCallerContext()!;
+
+        await _gameModifierHub.HubContext.Groups.AddToGroupAsync(context.ConnectionId, gameRoom.Id);
     }
-    
+
     protected async Task RemoveUserToGroup(GameRoom gameRoom)
     {
-         await _hub.Groups.RemoveFromGroupAsync(_hub.Context.ConnectionId, gameRoom.Id);
+        HubCallerContext context = _gameModifierHub.GetCallerContext()!;
+
+        await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId, gameRoom.Id);
     }
-    
+
     protected async Task<bool> UpdateAndNotifyGameUpdated(GameRoom gameRoom)
     {
         Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
         if (gameUpdate.IsSuccess)
         {
-            await _hub.Clients.Group(gameRoom.Id).SendAsync(nameof(GameRoomEvent.GameChangedNotify), gameRoom);   
+            await _gameModifierHub.HubContext.Clients.Group(gameRoom.Id)
+                .SendAsync(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
+            
             return true;
         }
 
@@ -79,16 +89,26 @@ internal abstract class GameModifierHandlerBase
 
     protected async Task NotifyGameUpdated(GameRoom gameRoom)
     {
-        await _hub.Clients.Group(gameRoom.Id).SendAsync(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
+        await _gameModifierHub.HubContext.Clients.Group(gameRoom.Id)
+            .SendAsync(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
     }
-    
+
     protected async Task SendUnexpectedErrorToCaller(string error)
     {
-        await _hub.Clients.Caller.SendAsync(nameof(GameRoomEventError.UnexpectedError), error);
+        await TrySendMessageToCaller(nameof(GameRoomEventError.UnexpectedError), error);
     }
-    
+
     protected async Task SendExpectedErrorToCaller(string error)
     {
-        await _hub.Clients.Caller.SendAsync(nameof(GameRoomEventError.ExpectedError), error);
+        await TrySendMessageToCaller(nameof(GameRoomEventError.ExpectedError), error);
+    }
+
+    private async Task TrySendMessageToCaller(string name, string? message = null)
+    {
+        ISingleClientProxy? caller = _gameModifierHub.GetCaller();
+        if (caller != null)
+        {
+            await caller.SendAsync(name, message);
+        }
     }
 }

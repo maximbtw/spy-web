@@ -67,6 +67,8 @@ const game = computed(() => gameStore.gameRoom)
 onMounted(async () => {
   const roomId = route.params.id as string
   await gameStore.joinRoom(null, roomId)
+
+  console.log(game.value?.state)
 })
 
 onUnmounted(async () => {

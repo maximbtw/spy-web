@@ -11,6 +11,8 @@ public interface IGameRoomService
     
     Result<GameRoom> Get(string roomId);
     
+    IEnumerable<GameRoom> GetAll();
+    
     Result<GameRoom> Update(GameRoom gameRoom);
     
     Result<GameRoom> Delete(string roomId);
