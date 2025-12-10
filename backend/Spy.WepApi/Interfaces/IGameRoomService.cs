@@ -5,15 +5,15 @@ namespace Spy.WepApi.Interfaces;
 
 public interface IGameRoomService
 {
-    Result<GameRoom> Create(User hostUser, GameRoomSettings settings);
+    Result<GameRoom> Add(GameRoom gameRoom);
     
     Result<GameRoom> GetByShortCode(string shortCode);
     
-    Result<GameRoom> Get(string roomId);
+    Result<GameRoom> Get(string gameId);
     
     IEnumerable<GameRoom> GetAll();
     
     Result<GameRoom> Update(GameRoom gameRoom);
     
-    Result<GameRoom> Delete(string roomId);
+    Result<GameRoom> Delete(string gameId);
 }

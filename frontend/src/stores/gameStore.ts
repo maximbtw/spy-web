@@ -3,6 +3,7 @@ import { ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
 import {GameRoom} from "../types/game/gameRoom.ts";
 import GameApi from "../api/gameApi.ts";
+import {CreateRoomRequest} from "../types/api.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
@@ -69,9 +70,9 @@ export const useGameStore = defineStore('game', () => {
         gameRoom.value = room
     }
 
-    async function createRoom() {
+    async function createRoom(request: CreateRoomRequest) {
         await callExternalOperation(async (): Promise<void> => {
-            const response = await GameApi.create()
+            const response = await GameApi.create(request)
             updateGameRoom(response.data)
         });
     }

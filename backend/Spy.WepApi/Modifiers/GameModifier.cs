@@ -1,12 +1,14 @@
 ﻿using Spy.WepApi.Interfaces;
+using Spy.WepApi.Models;
 using Spy.WepApi.Modifiers.Handlers;
+using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers;
 
 internal class GameModifier
 {
-  //  private readonly GameModifierStartGameHandler _startGameHandler;
+    private readonly GameModifierCreateRoomHandler _createRoomHandler;
     private readonly GameModifierJoinRoomHandler _joinRoomHandler;
     private readonly GameModifierLeaveRoomHandler _leaveRoomHandler;
     private readonly GameModifierStartGameHandler _startGameHandler;
@@ -19,29 +21,40 @@ internal class GameModifier
         GameModifierHub hub,
         ISessionService sessionService,
         IGameRoomService gameRoomService,
-        IGameLockProvider gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        IDataPuckService dataPuckService)
     {
-        //_startGameHandler = new GameModifierStartGameHandler(hub, sessionService, gameService, gameLockProvider);
+        _createRoomHandler = new GameModifierCreateRoomHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
         _joinRoomHandler =  new GameModifierJoinRoomHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
         _leaveRoomHandler =  new GameModifierLeaveRoomHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
-        _startGameHandler =  new GameModifierStartGameHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
+        _startGameHandler =  new GameModifierStartGameHandler(this,hub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
         _startVotingHandler =  new GameModifierStartVotingHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
         _finishGameHandler =  new GameModifierFinishGameHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
         _voteHandler =  new GameModifierVoteHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
     }
 
-    //internal Task StartGame() => _startGameHandler.StartGame();
-
-    internal Task JoinRoom(string? shortCode = null, string? roomId = null) =>
-        _joinRoomHandler.JoinRoom(shortCode, roomId);
+    internal Task<Result<GameRoom>> CreateRoom(
+        int roundDurationInSeconds,
+        int spiesCount,
+        int voteCount,
+        int? totalDataPuckItems,
+        GameDataPuck dataPuck) => _createRoomHandler.CreateRoom(
+        roundDurationInSeconds,
+        spiesCount,
+        voteCount,
+        totalDataPuckItems,
+        dataPuck);
     
-    internal Task LeaveRoom(string roomId) => _leaveRoomHandler.LeaveRoom(roomId);
+    internal Task JoinRoom(string? shortCode = null, string? gameId = null) =>
+        _joinRoomHandler.JoinRoom(shortCode, gameId);
     
-    internal Task StartGame(string roomId) => _startGameHandler.StartGame(roomId);
+    internal Task LeaveRoom(string gameId) => _leaveRoomHandler.LeaveRoom(gameId);
     
-    internal Task StartVoting(string roomId, string targetUserId) => _startVotingHandler.StartVoting(roomId, targetUserId);
+    internal Task StartGame(string gameId) => _startGameHandler.StartGame(gameId);
     
-    internal Task FinishGame(string roomId) => _finishGameHandler.FinishGame(roomId);
+    internal Task StartVoting(string gameId, string targetUserId) => _startVotingHandler.StartVoting(gameId, targetUserId);
     
-    internal Task Vote(string roomId, bool agreeWithVote) => _voteHandler.Vote(roomId, agreeWithVote);
+    internal Task FinishGame(string gameId) => _finishGameHandler.FinishGame(gameId);
+    
+    internal Task Vote(string gameId, bool agreeWithVote) => _voteHandler.Vote(gameId, agreeWithVote);
 }

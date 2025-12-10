@@ -18,7 +18,7 @@ public class DataController : ControllerBase
     [HttpGet("dota2-heroes")]
     public IActionResult GetDota2Data()
     {
-        List<Dota2Hero> data = _dataPuckService.GetData<Dota2Hero>(GameDataPuckType.DotaHeroes);
+        List<Dota2Hero> data = _dataPuckService.GetData<Dota2Hero>(GameDataPuck.DotaHeroes);
         
         return Ok(data);
     }

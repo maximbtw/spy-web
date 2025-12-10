@@ -7,13 +7,17 @@ namespace Spy.WepApi.Modifiers.Handlers;
 
 internal class GameModifierStartGameHandler : GameModifierHandlerBase
 {
+    private readonly IDataPuckService _dataPuckService;
+    
     public GameModifierStartGameHandler(
         GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        IDataPuckService dataPuckService) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
     {
+        _dataPuckService = dataPuckService;
     }
     
     internal async Task StartGame(string roomId)
@@ -26,7 +30,7 @@ internal class GameModifierStartGameHandler : GameModifierHandlerBase
         
         using (this.GameLockProvider.AcquireLock(roomId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(roomId: roomId);
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: roomId);
             if (!getRoomResult.IsSuccess)
             {
                 await SendUnexpectedErrorToCaller("Room not found!");
@@ -40,28 +44,55 @@ internal class GameModifierStartGameHandler : GameModifierHandlerBase
                 return;
             }
 
-            int spyCounter = 0;
-            IEnumerable<Player> spies = gameRoom.Players.OrderBy(_ => Guid.NewGuid());
-            foreach (Player player in spies)
+            int[] dataPuckItemIds = GetDataPuckItemIds(gameRoom.Settings);
+            int spyTargetId = dataPuckItemIds[Random.Shared.Next(dataPuckItemIds.Length)];
+            
+            Player[] players = gameRoom.Players.ToArray();
+            Random.Shared.Shuffle(players);
+            
+            for (int i = 0; i < players.Length; i++)
             {
-                if (spyCounter == gameRoom.Settings.SpiesCount)
+                Player player = players[i];
+                if (i < gameRoom.Settings.SpiesCount)
                 {
-                    player.SpyTargetId = 1.ToString();
                     player.IsSpy = true;
-
-                    spyCounter++;
+                    player.SpyTargetId = spyTargetId; 
                 }
                 else
                 {
                     player.IsSpy = false;
+                    player.SpyTargetId = null;
                 }
             }
 
             gameRoom.State = GameState.InProgress;
             gameRoom.RoundStartedAt = DateTime.UtcNow;
+            gameRoom.DataPuckItemIds = dataPuckItemIds.ToList();
 
             await UpdateAndNotifyGameUpdated(gameRoom);
         }
+    }
+
+    private int[] GetDataPuckItemIds(GameRoomSettings settings)
+    {
+        if (settings.DataPuck == GameDataPuck.DotaHeroes)
+        {
+            int[] ids = _dataPuckService
+                .GetData<Dota2Hero>(GameDataPuck.DotaHeroes)
+                .Select(x => x.Id)
+                .ToArray();
+            
+            if (settings.TotalDataPuckItems == null)
+            {
+                return ids;
+            }
+            
+            Random.Shared.Shuffle(ids);
+
+            return ids.Take((int)settings.TotalDataPuckItems!).ToArray();
+        }
+
+        throw new NotSupportedException($"{settings.DataPuck} is not supported.");
     }
     
     private async Task<bool> Validate(GameRoom gameRoom, string userId)

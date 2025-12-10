@@ -16,19 +16,21 @@ public class GameHub : Hub
     
     private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(10);
     
-    private readonly ISessionService _sessionService;
 
     public GameHub(
         IHubContext<GameHub> hubContext, 
         IGameRoomService gameRoomService, 
         ISessionService sessionService,
-        IGameLockProvider gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        IDataPuckService dataPuckService)
     {
-        var gameModifierHub = new GameModifierHub(hubContext, () => this.Context, () => this.Clients.Caller);
+        var gameModifierHub = new GameModifierHub(
+            hubContext,
+            getUser: () => this.Context.User,
+            getCallerContext: () => this.Context,
+            getCaller: () => this.Clients.Caller);
         
-        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider);
-        
-        _sessionService = sessionService;
+        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
@@ -76,24 +78,5 @@ public class GameHub : Hub
         await _gameModifier.StartVoting(roomId, targetUserId);
     
     public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
-
-    private async ValueTask<User?> GetUserOrNull(bool call = true)
-    {
-        string? sessionId = Context.User!.FindFirst(Constants.SessionId)?.Value;
-        if (!string.IsNullOrEmpty(sessionId))
-        {
-            if (_sessionService.TryGetUserBySessionId(Guid.Parse(sessionId), out User? user))
-            {
-                return user;
-            }
-        }
-
-        if (call)
-        {
-            await Clients.Caller.SendAsync(nameof(GameRoomEventError.UnauthorizedError));   
-        }
-
-        return null;
-    }
 }
 

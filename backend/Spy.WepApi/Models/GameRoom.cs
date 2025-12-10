@@ -7,7 +7,7 @@ public class GameRoom
     public GameState State { get; set; }
     public GameRoomSettings Settings { get; set; } = null!;
     public List<Player> Players { get; set; } = new();
-
+    public List<int> DataPuckItemIds { get; set; } = new();
     public GameVote? Vote { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
@@ -19,7 +19,8 @@ public class GameRoomSettings
     public int RoundDurationInSeconds { get; set; }
     public int SpiesCount { get; set; }
     public int VoteCount { get; set; } = 1;
-    public GameDataPuckType DataPuck { get; set; }
+    public int? TotalDataPuckItems { get; set; } 
+    public GameDataPuck DataPuck { get; set; }
 }
 
 public class Player
@@ -27,7 +28,7 @@ public class Player
     public string UserId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;
     public string AvatarUrl { get; set; } = string.Empty;
-    public string? SpyTargetId { get; set; }
+    public int? SpyTargetId { get; set; }
     public bool IsHost { get; set; }
     public bool IsActive { get; set; }
     public bool IsSpy { get; set; }
@@ -51,7 +52,7 @@ public enum GameState
     Finished
 }
 
-public enum GameDataPuckType
+public enum GameDataPuck
 {
     DotaHeroes
 }

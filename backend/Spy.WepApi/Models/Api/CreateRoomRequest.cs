@@ -1,6 +1,10 @@
 namespace Spy.WepApi.Models.Api;
 
-public record CreateRoomRequest(int RoundDurationInSeconds, int SpiesCount, GameDataPuckType DataPuck)
+public class CreateRoomRequest
 {
-    public static CreateRoomRequest Default => new(10 * 60, 1, GameDataPuckType.DotaHeroes);
+    public int RoundDurationInSeconds { get; set; } = 60 * 10;
+    public int SpiesCount { get; set; } = 1;
+    public int VoteCount { get; set; } = 1;
+    public int? TotalDataPuckItems { get; set; }
+    public GameDataPuck DataPuck { get; set; } = GameDataPuck.DotaHeroes;
 }

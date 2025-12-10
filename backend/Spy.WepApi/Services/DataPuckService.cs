@@ -13,15 +13,15 @@ public class DataPuckService : IDataPuckService
 
     private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    private readonly ConcurrentDictionary<GameDataPuckType, List<IDataPuckItem>> _index = new();
+    private readonly ConcurrentDictionary<GameDataPuck, List<IDataPuckItem>> _index = new();
 
-    private readonly FrozenDictionary<GameDataPuckType, string> _dataPuckTypeToResourceName =
-        new Dictionary<GameDataPuckType, string>
+    private readonly FrozenDictionary<GameDataPuck, string> _dataPuckTypeToResourceName =
+        new Dictionary<GameDataPuck, string>
         {
-            { GameDataPuckType.DotaHeroes, "Spy.WepApi.Data.dota2_heroes.json" },
+            { GameDataPuck.DotaHeroes, "Spy.WepApi.Data.dota2_heroes.json" },
         }.ToFrozenDictionary();
 
-    public List<T> GetData<T>(GameDataPuckType type) where T : IDataPuckItem
+    public List<T> GetData<T>(GameDataPuck type) where T : IDataPuckItem
     {
         if (_index.TryGetValue(type, out List<IDataPuckItem>? list))
         {

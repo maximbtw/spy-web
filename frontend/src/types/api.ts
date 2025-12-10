@@ -1,3 +1,5 @@
+import {GameDataPack} from "./game/gameDataPack.ts";
+
 export interface UserInfo {
   discordId: string
   username: string
@@ -5,42 +7,13 @@ export interface UserInfo {
 }
 
 export interface CreateRoomRequest {
+    roundDurationInSeconds: number,
+    spiesCount: number,
+    voteCount: number,
+    totalDataPuckItems: number | null,
+    dataPuck: GameDataPack
 }
 
-export interface CreateRoomResponse {
-  roomId: string
-  shortCode: string
-  link: string
-}
-
-export interface JoinRoomRequest {
-  shortCode?: string | null
-  roomId?: string | null
-}
-
-export interface JoinRoomResponse {
-  roomId: string
-}
-
-export interface PlayerDto {
-  userId: string
-  username: string
-  avatarUrl: string
-  spyTargetId: string | null
-  isHost: boolean
-}
-
-export interface RoomResponse {
-  id: string
-  shortCode: string
-  players: PlayerDto[]
-  state: string
-  spyTargetId: string | null
-  isHost: boolean
-}
-
-export interface StartGameRequest {
-}
 
 export interface Dota2Hero {
   id: number

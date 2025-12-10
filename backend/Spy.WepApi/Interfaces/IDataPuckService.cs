@@ -4,5 +4,5 @@ namespace Spy.WepApi.Interfaces;
 
 public interface IDataPuckService
 {
-    List<T> GetData<T>(GameDataPuckType type) where T : IDataPuckItem;
+    List<T> GetData<T>(GameDataPuck type) where T : IDataPuckItem;
 }

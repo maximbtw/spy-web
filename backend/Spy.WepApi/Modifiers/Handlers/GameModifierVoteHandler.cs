@@ -28,7 +28,7 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
         
         using (this.GameLockProvider.AcquireLock(roomId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(roomId: roomId);
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: roomId);
             if (!getRoomResult.IsSuccess)
             {
                 await SendUnexpectedErrorToCaller("Room not found!");
