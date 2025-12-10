@@ -19,7 +19,6 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Раунд — таймер
     // -----------------------------
-    const timePassed = ref(0)
     const timeLeft = ref(0)
     let interval: number | null = null
 
@@ -30,8 +29,6 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         const now = Date.now()
 
         const passed = (now - start) / 1000
-        timePassed.value = passed
-
         const duration = game.value.settings.roundDurationInSeconds
         timeLeft.value = Math.max(duration - passed, 0)
 
@@ -52,21 +49,20 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const formattedRoundTimeTotal = computed(() => format(game.value?.settings.roundDurationInSeconds ?? 0))
 
     watch(
-        game,
-        (newGame, _, onCleanup) => {
+        () => game.value?.roundStartedAt,
+        (roundStartedAt, _, onCleanup) => {
             // сбрасываем старый интервал
             if (interval) clearInterval(interval)
 
-            if (newGame?.roundStartedAt) {
+            if (roundStartedAt) {
                 updateTimer()
-                interval = window.setInterval(updateTimer, 1000)
+                interval = window.setInterval(updateTimer, 100)
 
                 // очистка интервала при смене комнаты/игры
                 onCleanup(() => {
                     if (interval) clearInterval(interval)
                 })
             } else {
-                timePassed.value = 0
                 timeLeft.value = 0
             }
         },
@@ -96,6 +92,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         isGameFinished,
 
         // round
+        timeLeft,
         formattedRoundTimeLeft,
         formattedRoundTimeTotal,
 
