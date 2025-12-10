@@ -1,9 +1,8 @@
 import {defineStore} from 'pinia'
-import {computed, ref} from 'vue'
+import { ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
 import {GameRoom} from "../types/game/gameRoom.ts";
 import GameApi from "../api/gameApi.ts";
-import {useAuthStore} from "./authStore.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
@@ -14,15 +13,6 @@ export const useGameStore = defineStore('game', () => {
     const error = ref<string | null>(null)
     const connection = ref<signalR.HubConnection | null>(null)
     const isConnected = ref(false)
-
-    const currentPlayer = computed(() => {
-        const authStore = useAuthStore();
-        if (!authStore.user) {
-            return undefined;
-        }
-
-        return gameRoom.value?.players.find(p => p.userId === authStore.user!.discordId)!
-    })
 
     async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
         loading.value = true;
@@ -109,7 +99,6 @@ export const useGameStore = defineStore('game', () => {
         loading,
         error,
         gameRoom,
-        currentPlayer,
         isConnected,
         createRoom,
         joinRoom,

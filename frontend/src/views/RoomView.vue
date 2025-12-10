@@ -5,22 +5,22 @@
         <p>Loading...</p>
       </div>
 
-      <div v-else-if="!game" class="error">
+      <div v-else-if="!gameViewModel?.game" class="error">
         <p>Room not found</p>
         <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
       </div>
 
       <div v-else>
-        <div v-if="game.state == GameState.WaitingForPlayers">
+        <div v-if="gameViewModel.isWaiting">
           <GameRoomWaiting></GameRoomWaiting>
         </div>
-        <div v-else-if="game.state == GameState.InProgress">
+        <div v-else-if="gameViewModel.isInProgress">
           <GameRoomPlay></GameRoomPlay>
         </div>
-        <div v-else-if="game.state == GameState.RoundFinished">
+        <div v-else-if="gameViewModel.isRoundFinished">
           <GameRoomFinishRound></GameRoomFinishRound>
         </div>
-        <div v-else-if="game.state == GameState.Finished">
+        <div v-else-if="gameViewModel.isGameFinished">
           <GameRoomFinish></GameRoomFinish>
         </div>
       </div>
@@ -45,30 +45,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import {  onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.ts'
 import { useGameStore } from '../stores/gameStore.ts'
-import {GameState} from "../types/game/gameState.ts";
 import GameRoomWaiting from "./game/GameRoomWaiting.vue";
 import GameRoomFinishRound from "./game/GameRoomFinishRound.vue";
 import GameRoomPlay from "./game/GameRoomPlay.vue";
 import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
+import {useGameViewModel} from "../viewModels/gameViewModel.ts";
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const gameStore = useGameStore()
-
-const game = computed(() => gameStore.gameRoom)
-
+const gameViewModel = useGameViewModel();
 
 onMounted(async () => {
   const roomId = route.params.id as string
   await gameStore.joinRoom(null, roomId)
-
-  console.log(game.value?.state)
 })
 
 onUnmounted(async () => {

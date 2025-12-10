@@ -1,6 +1,6 @@
 ﻿<template>
   <div class="room-code-display">
-    {{ game?.shortCode }}
+    {{ gameViewModel.game?.shortCode }}
     <button @click="copyRoomCode" class="copy-btn" title="Copy room code">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
@@ -15,7 +15,7 @@
 
   <div class="players-container">
     <div
-        v-for="player in game.players"
+        v-for="player in gameViewModel.players"
         :key="player.userId"
         :class="['player-card', { inactive: !player.isActive }]"
     >
@@ -40,7 +40,7 @@
 
   <div class="button-group">
     <button class="btn-secondary" @click="handleCancel">Cancel</button>
-    <button class="btn-primary" @click="handleStartGame" :disabled="!gameStore.currentPlayer!.isHost">Start Game</button>
+    <button class="btn-primary" @click="handleStartGame" :disabled="!gameViewModel.me!.isHost">Start Game</button>
   </div>
 </template>
 
@@ -48,13 +48,16 @@
 import {useGameStore} from "../../stores/gameStore.ts";
 import {useRouter} from "vue-router";
 import {computed, ref, onMounted, onUnmounted} from "vue";
+import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 
 const router = useRouter()
+
 const gameStore = useGameStore()
+const gameViewModel = useGameViewModel();
+
 const dotCount = ref(0)
 let dotInterval: number
 
-const game = computed(() => gameStore.gameRoom!)
 const dots = computed(() => '.'.repeat(dotCount.value))
 
 onMounted(() => {
@@ -75,7 +78,7 @@ async function handleCancel(): Promise<void> {
 }
 
 function copyRoomCode(): void {
-  const roomCode = game.value?.shortCode
+  const roomCode = gameViewModel.game?.shortCode
   if (roomCode) {
     navigator.clipboard.writeText(roomCode)
   }
