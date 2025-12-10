@@ -1,5 +1,6 @@
 <template>
-  <div class="rooms-container">
+  <div class="container">
+
     <main class="main-content">
       <h1>SPY <img :src="spyLogo" alt="spy logo" class="spy-logo"> GAME</h1>
 
@@ -53,6 +54,7 @@
         </svg>
       </button>
     </header>
+
   </div>
 </template>
 
@@ -98,15 +100,12 @@ function handleLogout(): void {
 </script>
 
 <style scoped>
-.rooms-container {
-  min-height: 100vh;
+
+.container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
-  padding: 20px;
-  position: relative;
 }
 
 .header {

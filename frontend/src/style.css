@@ -96,6 +96,16 @@
 }
 
 /* ============================================
+   Background STYLES
+   ============================================ */
+
+.container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
+    padding: 20px;
+}
+
+/* ============================================
    BUTTON STYLES - Dota Theme
    ============================================ */
 .btn-primary {
@@ -161,19 +171,6 @@
 .btn-secondary:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
 }
 
 #app {
