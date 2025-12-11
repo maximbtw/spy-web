@@ -1,10 +1,10 @@
-﻿<script setup lang="ts">
+﻿<template>
+  <div>Game over!</div>
+</template>
+
+<script setup lang="ts">
 
 </script>
-
-<template>
-
-</template>
 
 <style scoped>
 
