@@ -57,7 +57,6 @@ function handleRightClick(): void {
   border: 2px solid #8a8a8a00;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
   margin: 2px;
   min-height: 140px;
   user-select: none;
@@ -78,9 +77,12 @@ function handleRightClick(): void {
 }
 
 .spySuspicion {
-  border-color: red !important;
-  box-shadow: 0 0 10px rgba(255, 255, 231, 0.22), 0 0 10px rgba(255, 255, 232, 0.12) !important;
-  filter: brightness(1.1);
+  border-color: #ff2a2a !important;
+  box-shadow:
+      0 0 10px rgba(255, 42, 42, 0.7),
+      0 0 20px rgba(255, 42, 42, 0.5),
+      0 0 30px rgba(255, 42, 42, 0.35) !important;
+  filter: brightness(1.15);
 }
 
 .hero-image {
