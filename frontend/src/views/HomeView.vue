@@ -53,7 +53,6 @@
       </div>
 
     </main>
-    </div>
 
     <header class="header">
       <div class="user-info">

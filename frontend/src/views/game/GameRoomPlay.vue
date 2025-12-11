@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import {computed} from "vue";
 import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 import Dota2HeroList from "../../components/dota2HeroList/Dota2HeroList.vue";
 import PlayerCard from "../../components/PlayerCard.vue";
