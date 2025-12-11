@@ -113,10 +113,11 @@ internal class GameModifierStartGameHandler : GameModifierHandlerBase
             await SendUnexpectedErrorToCaller("Game finished!");
             return false;
         }
-            
-        if (gameRoom.Players.Count - gameRoom.Settings.SpiesCount < 2)
+
+        int minRequiredPlayers = gameRoom.Settings.SpiesCount * 2 + 1;
+        if (gameRoom.Players.Count < minRequiredPlayers)
         {
-            await SendExpectedErrorToCaller($"Required minimum {gameRoom.Settings.SpiesCount + 2} players");
+            await SendExpectedErrorToCaller($"Required minimum {minRequiredPlayers} players");
             return false;
         }
 

@@ -1,6 +1,5 @@
 <template>
   <div class="container">
-    <Chat />
     <div class="matrix-waterfall">
       <div v-for="col in 12" :key="col" class="waterfall-column" :style="{ '--duration': (4 + Math.random() * 3) + 's', '--delay': -(Math.random() * 5) + 's' }">
         <span :class="`d2mh d2mh-${heroes[Math.floor(Math.random() * heroes.length)]}`"></span>

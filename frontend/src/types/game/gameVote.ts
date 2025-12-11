@@ -1,5 +1,5 @@
 ﻿export interface GameVote {
-    roomId: string
-    accusedUserId: string
+    targetUserId: string
     agreeingUserIds: string[]
+    disagreeingUserIds: string[]
 }

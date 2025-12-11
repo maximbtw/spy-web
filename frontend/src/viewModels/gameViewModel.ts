@@ -75,6 +75,8 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const spies = computed(() => players.value.filter(p => p.isSpy))
     const civilians = computed(() => players.value.filter(p => !p.isSpy))
 
+    const accusedPlayer = computed(() => players.value.find(p => p.userId === game.value?.vote?.targetUserId))
+
     // -----------------------------
     // Шпион
     // -----------------------------
@@ -114,6 +116,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         spies,
         civilians,
         me,
+        accusedPlayer,
 
         dataPuck,
         spyTargetDota2Hero,
