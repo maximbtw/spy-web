@@ -86,7 +86,7 @@ export const useGameStore = defineStore('game', () => {
             await connectToRoom();
             await connection.value!.invoke('JoinRoom', shortCode, roomId)
 
-            if(gameRoom.value!.settings.dataPuck == GameDataPack.DotaHeroes ){
+            if(gameRoom.value!.settings.dataPuck == GameDataPack.DotaHeroes){
                 await dataPuckStore.loadDota2Heroes()
             }
         });

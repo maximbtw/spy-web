@@ -86,11 +86,11 @@ function copyRoomCode(): void {
 .from{
   max-width: 600px;
   width: 100%;
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
+  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
+  border: 2px solid var(--card-border);
   padding: 24px 48px 48px 48px;
   border-radius: 12px;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
   position: relative;
   z-index: 1;
 }
@@ -103,7 +103,7 @@ function copyRoomCode(): void {
   font-size: 1.2rem;
   margin-bottom: 24px;
   font-weight: 500;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   text-align: center;
   user-select: none;
 }
@@ -144,13 +144,13 @@ function copyRoomCode(): void {
   justify-content: center;
   font-size: 2.5em;
   font-weight: 700;
-  color: var(--dota-title-color);
-  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  color: var(--title-color);
+  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   letter-spacing: 4px;
   margin-bottom: 32px;
   padding: 16px;
   background: rgba(0, 0, 0, 0.2);
-  border: 2px solid var(--dota-scroll-border);
+  border: 2px solid var(--card-border);
   border-radius: 8px;
   font-family: 'Courier New', monospace;
   position: relative;
@@ -160,7 +160,7 @@ function copyRoomCode(): void {
   position: absolute;
   right: 16px;
   background: none;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   border: none;
   padding: 4px;
   cursor: pointer;
@@ -172,7 +172,7 @@ function copyRoomCode(): void {
 }
 
 .copy-btn:hover {
-  color: var(--dota-title-color);
+  color: var(--title-color);
   transform: scale(1.1);
 }
 

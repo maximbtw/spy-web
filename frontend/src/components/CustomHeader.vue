@@ -38,14 +38,14 @@ function handleLogout(): void {
 }
 
 .header-title {
-  color: var(--dota-title-color);
+  color: var(--title-color);
 }
 
 .user-info {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   font-size: 0.9em;
 }
 

@@ -153,7 +153,7 @@ function handleLogout(): void {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   font-size: 0.9em;
 }
 
@@ -161,13 +161,13 @@ function handleLogout(): void {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--dota-scroll-border);
+  border: 1px solid var(--card-border);
   display: none;
 }
 
 .logout-btn {
   background: none;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   border: none;
   padding: 4px;
   border-radius: 4px;
@@ -189,11 +189,11 @@ function handleLogout(): void {
 
 .main-content {
   width: 400px;
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
+  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
+  border: 2px solid var(--card-border);
   padding: 24px 48px 48px 48px;
   border-radius: 12px;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
   position: relative;
   z-index: 1;
   text-align: center;
@@ -202,10 +202,10 @@ function handleLogout(): void {
 
 h1 {
   margin: 0 0 32px 0;
-  color: var(--dota-title-color);
+  color: var(--title-color);
   text-align: center;
   font-size: 2.5em;
-  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   font-weight: 700;
   letter-spacing: 2px;
   display: flex;
@@ -244,7 +244,7 @@ h1 {
 
 .divider {
   font-size: 1.1em;
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
   font-weight: 700;
   opacity: 0.3;
 }
@@ -252,14 +252,14 @@ h1 {
 .code-input {
   flex: 1;
   padding: 12px;
-  background: var(--dota-scroll-bg-gradient-start);
-  border: 2px solid var(--dota-scroll-border);
+  background: var(--bg-gradient-start);
+  border: 2px solid var(--card-border);
   border-radius: 8px;
   font-size: 14px;
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   transition: all 0.3s ease;
 }
 
@@ -270,7 +270,7 @@ h1 {
 }
 
 .code-input::placeholder {
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
 }
 
 .btn-primary {
@@ -291,12 +291,12 @@ h1 {
 }
 
 .modal {
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
+  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
+  border: 2px solid var(--card-border);
   padding: 32px;
   border-radius: 12px;
   width: 500px;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
 }
 
 .settings-content {
@@ -305,8 +305,8 @@ h1 {
 
 .modal h2 {
   margin: 0px;
-  color: var(--dota-title-color);
-  text-shadow: 0 0 10px var(--dota-title-shadow);
+  color: var(--title-color);
+  text-shadow: 0 0 10px var(--title-shadow);
   font-size: 1.8em;
   font-weight: 700;
 }
@@ -329,7 +329,7 @@ h1 {
 }
 
 .setting-group label {
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   font-size: 0.9em;
   font-weight: 600;
   text-align: left;
@@ -338,10 +338,10 @@ h1 {
 
 .setting-group input {
   padding: 8px 12px;
-  background: var(--dota-scroll-bg-gradient-start);
-  border: 2px solid var(--dota-scroll-border);
+  background: var(--bg-gradient-start);
+  border: 2px solid var(--card-border);
   border-radius: 6px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   font-size: 0.9em;
   transition: all 0.3s ease;
 }

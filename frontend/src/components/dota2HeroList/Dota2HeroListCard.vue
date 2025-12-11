@@ -15,7 +15,11 @@
       />
     </div>
     <div class="hero-info">
-      <h3 class="hero-name">{{ item.localized_name }}</h3>
+      <h3 class="hero-name">
+        <a :href="item.url" target="_blank" class="hero-link">
+          {{ item.localized_name }}
+        </a>
+      </h3>
       <p class="hero-attack">{{ item.attack_type }}</p>
       <div class="character-roles">
         <span>{{ item.roles.join(', ') }}</span>
@@ -49,11 +53,11 @@ function handleRightClick(): void {
 
 <style scoped>
 .hero-card {
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
+  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
   border: 2px solid #8a8a8a00;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
   margin: 2px;
   min-height: 140px;
   user-select: none;
@@ -101,9 +105,19 @@ function handleRightClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--dota-title-color);
+  color: var(--title-color);
   font-weight: 700;
-  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.hero-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hero-link:hover {
+  text-decoration: underline;
 }
 
 .hero-attack {
@@ -113,7 +127,7 @@ function handleRightClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
 }
 
 .character-roles {
@@ -126,7 +140,7 @@ function handleRightClick(): void {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
 }
 
 </style>

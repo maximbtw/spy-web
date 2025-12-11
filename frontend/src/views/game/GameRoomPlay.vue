@@ -1,26 +1,30 @@
 ﻿<template>
-
   <main class="main-content">
-    <GameTimer></GameTimer>
-    <div class="info-container">
-      <div class="players-container">
-        <PlayerCard
-            v-for="player in viewModel.players"
-            :key="player.userId"
-            :player="player"/>
+    <div class="top-container">
+      <div class="game-info">
+        <GameTimer></GameTimer>
+        <div v-if="viewModel.me.isSpy">
+          Ты шпион!
+        </div>
+        <div v-else>
+          <Dota2HeroListCard
+              v-if="viewModel.dataPuck == GameDataPack.DotaHeroes"
+              class="target-hero"
+              :key="viewModel.spyTargetDota2Hero.id"
+              :item="viewModel.spyTargetDota2Hero"
+          />
+        </div>
       </div>
 
-      <div v-if="viewModel.me.isSpy">
-        Ты шпион!
-      </div>
-      <div v-else>
-        <Dota2HeroListCard
-            class="hero-card"
-            :key="viewModel.spyTargetDota2Hero.id"
-            :item="viewModel.spyTargetDota2Hero"
-        />
-      </div>
+      <div class="info-container">
+        <div class="players-container">
+          <PlayerCard
+              v-for="player in viewModel.players"
+              :key="player.userId"
+              :player="player"/>
+        </div>
 
+      </div>
     </div>
     <Dota2HeroList :spy-mode="!viewModel.me.isSpy"></Dota2HeroList>
   </main>
@@ -32,9 +36,9 @@ import Dota2HeroList from "../../components/dota2HeroList/Dota2HeroList.vue";
 import PlayerCard from "../../components/PlayerCard.vue";
 import Dota2HeroListCard from "../../components/dota2HeroList/Dota2HeroListCard.vue";
 import GameTimer from "../../components/GameTimer.vue";
+import {GameDataPack} from "../../types/game/gameDataPack.ts";
 
 const viewModel = useGameViewModel();
-
 
 </script>
 
@@ -47,6 +51,22 @@ const viewModel = useGameViewModel();
   min-height: 100vh;
 }
 
+.top-container{
+  display: flex;
+  justify-content: left;
+}
+
+.game-info{
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.target-hero{
+  width: 120px;
+  height: 60px;
+}
 
 .info-container{
   display: flex;
@@ -61,6 +81,7 @@ const viewModel = useGameViewModel();
   justify-content: center;
   flex-wrap: wrap;
   margin-bottom: 16px;
+  padding-top: 30px;
 }
 
 </style>

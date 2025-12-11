@@ -56,7 +56,7 @@ withDefaults(defineProps<Props>(), {})
   border-radius: 50%;
   margin-bottom: 8px;
   object-fit: cover;
-  border: 2px solid var(--dota-scroll-border);
+  border: 2px solid var(--card-border);
 }
 .avatar.inactive {
   filter: grayscale(100%);
@@ -72,7 +72,7 @@ withDefaults(defineProps<Props>(), {})
 
 .username {
   font-weight: 600;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   font-size: 0.85em;
   text-align: center;
   word-break: break-word;

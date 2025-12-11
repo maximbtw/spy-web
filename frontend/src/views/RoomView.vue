@@ -66,7 +66,7 @@ onUnmounted(async () => {
 .loading, .error {
   text-align: center;
   padding: 48px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
 }
 
 .error .btn-primary {
