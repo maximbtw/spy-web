@@ -6,4 +6,5 @@
     isHost: boolean
     isActive: boolean
     isSpy: boolean
+    voteCount: number
 }

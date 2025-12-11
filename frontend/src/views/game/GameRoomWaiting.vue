@@ -86,11 +86,11 @@ function copyRoomCode(): void {
 .from{
   max-width: 600px;
   width: 100%;
-  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
-  border: 2px solid var(--card-border);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   padding: 24px 48px 48px 48px;
   border-radius: 12px;
-  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
   position: relative;
   z-index: 1;
 }
@@ -150,7 +150,7 @@ function copyRoomCode(): void {
   margin-bottom: 32px;
   padding: 16px;
   background: rgba(0, 0, 0, 0.2);
-  border: 2px solid var(--card-border);
+  border: 2px solid var(--modal-border);
   border-radius: 8px;
   font-family: 'Courier New', monospace;
   position: relative;

@@ -56,7 +56,7 @@ withDefaults(defineProps<Props>(), {})
   border-radius: 50%;
   margin-bottom: 8px;
   object-fit: cover;
-  border: 2px solid var(--card-border);
+  border: 2px solid var(--modal-border);
 }
 .avatar.inactive {
   filter: grayscale(100%);

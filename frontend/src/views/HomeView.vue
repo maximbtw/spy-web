@@ -161,7 +161,7 @@ function handleLogout(): void {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--card-border);
+  border: 1px solid var(--modal-border);
   display: none;
 }
 
@@ -189,11 +189,11 @@ function handleLogout(): void {
 
 .main-content {
   width: 400px;
-  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
-  border: 2px solid var(--card-border);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   padding: 24px 48px 48px 48px;
   border-radius: 12px;
-  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
   position: relative;
   z-index: 1;
   text-align: center;
@@ -253,7 +253,7 @@ h1 {
   flex: 1;
   padding: 12px;
   background: var(--bg-gradient-start);
-  border: 2px solid var(--card-border);
+  border: 2px solid var(--modal-border);
   border-radius: 8px;
   font-size: 14px;
   text-align: center;
@@ -277,26 +277,13 @@ h1 {
   width: 100%;
 }
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-}
-
 .modal {
-  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
-  border: 2px solid var(--card-border);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   padding: 32px;
   border-radius: 12px;
   width: 500px;
-  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
 }
 
 .settings-content {
@@ -339,7 +326,7 @@ h1 {
 .setting-group input {
   padding: 8px 12px;
   background: var(--bg-gradient-start);
-  border: 2px solid var(--card-border);
+  border: 2px solid var(--modal-border);
   border-radius: 6px;
   color: var(--subtitle-color);
   font-size: 0.9em;

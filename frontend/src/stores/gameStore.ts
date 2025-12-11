@@ -104,6 +104,18 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
+    async function startVoting(targetUserId: string): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('StartVoting', gameRoom.value!.id, targetUserId)
+        });
+    }
+
+    async function vote(agreeWithVote: boolean): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('Vote', gameRoom.value!.id, agreeWithVote)
+        });
+    }
+
     return {
         loading,
         error,
@@ -113,6 +125,8 @@ export const useGameStore = defineStore('game', () => {
         joinRoom,
         leaveRoom,
         startGame,
+        startVoting,
+        vote
     }
 })
 

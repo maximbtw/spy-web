@@ -1,4 +1,6 @@
 ﻿<template>
+  <GameVoteModal/>
+
   <main class="main-content">
     <div class="top-container">
       <div class="game-info">
@@ -18,10 +20,13 @@
 
       <div class="info-container">
         <div class="players-container">
-          <PlayerCard
-              v-for="player in viewModel.players"
-              :key="player.userId"
-              :player="player"/>
+          <div class="player" v-for="player in viewModel.players" :key="player.userId">
+            <PlayerCard :player="player" />
+            <button
+                v-if="player.userId != viewModel.me.userId"
+                :disabled="!viewModel.canVote"
+                @click="gameStore.startVoting(player.userId)">Accuse</button>
+          </div>
         </div>
 
       </div>
@@ -37,7 +42,10 @@ import PlayerCard from "../../components/PlayerCard.vue";
 import Dota2HeroListCard from "../../components/dota2HeroList/Dota2HeroListCard.vue";
 import GameTimer from "../../components/GameTimer.vue";
 import {GameDataPack} from "../../types/game/gameDataPack.ts";
+import {useGameStore} from "../../stores/gameStore.ts";
+import GameVoteModal from "./vote/GameVoteModal.vue";
 
+const gameStore = useGameStore();
 const viewModel = useGameViewModel();
 
 </script>
@@ -82,6 +90,13 @@ const viewModel = useGameViewModel();
   flex-wrap: wrap;
   margin-bottom: 16px;
   padding-top: 30px;
+}
+
+.player{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 </style>

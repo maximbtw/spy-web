@@ -19,6 +19,8 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const isRoundFinished = computed(() => game.value?.state === GameState.RoundFinished)
     const isGameFinished = computed(() => game.value?.state === GameState.Finished)
 
+    const isVoting = computed(() => isInProgress && game.value?.vote !== null)
+
     // -----------------------------
     // Раунд — таймер
     // -----------------------------
@@ -81,7 +83,14 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         return Dota2HeroListHelper.mapToListItem(target!);
     })
 
+    // -----------------------------
+    // Голосование
+    // -----------------------------
+    const canVote = computed(() => me.value!.voteCount < settings.value!.voteCount! && !isVoting.value)
+    const meVoted = computed(() => isVoting && game.value?.vote?.agreeingUserIds.includes(me.value.userId))
+
     const dataPuck = computed(() => game.value?.settings.dataPuck)
+    const settings = computed(() => game.value?.settings)
 
     return {
         // raw
@@ -92,6 +101,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         isInProgress,
         isRoundFinished,
         isGameFinished,
+        isVoting,
 
         // round
         timeLeft,
@@ -106,6 +116,9 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         me,
 
         dataPuck,
-        spyTargetDota2Hero
+        spyTargetDota2Hero,
+
+        canVote,
+        meVoted
     }
 })

@@ -18,11 +18,11 @@
     --bg-gradient-end: #2a2a2a;
 
     /* Card Colors */
-    --card-gradient-start: #2d2d2d;
-    --card-gradient-end: #1f1f1f;
-    --card-border: #4a4a4a;
-    --card-shadow: rgba(0, 0, 0, 0.3);
-    --card-shadow-inner: rgba(0, 0, 0, 0.15);
+    --modal-gradient-start: #2d2d2d;
+    --modal-gradient-end: #1f1f1f;
+    --modal-border: #4a4a4a;
+    --modal-shadow: rgba(0, 0, 0, 0.3);
+    --modal-shadow-inner: rgba(0, 0, 0, 0.15);
 
     /* Text Colors */
     --title-color: #d0d0d0;
@@ -69,6 +69,22 @@
     min-height: 100vh;
     background: linear-gradient(135deg, var(--bg-gradient-start) 0%, #1f1f1f 25%, var(--bg-gradient-mid) 50%, #262626 75%, var(--bg-gradient-end) 100%);
     padding: 20px;
+}
+
+/* ============================================
+   Modal STYLES
+   ============================================ */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
 }
 
 /* ============================================

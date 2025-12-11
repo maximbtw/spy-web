@@ -53,7 +53,7 @@ function handleRightClick(): void {
 
 <style scoped>
 .hero-card {
-  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
   border: 2px solid #8a8a8a00;
   border-radius: 16px;
   overflow: hidden;

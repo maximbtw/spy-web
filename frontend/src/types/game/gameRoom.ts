@@ -1,6 +1,7 @@
 ﻿import {GameRoomPlayer} from "./gameRoomPlayer.ts";
 import {GameRoomSettings} from "./gameRoomSettings.ts";
 import {GameState} from "./gameState.ts";
+import {GameVote} from "./gameVote.ts";
 
 export interface GameRoom {
     id: string
@@ -10,4 +11,5 @@ export interface GameRoom {
     players: GameRoomPlayer[]
     spyTargetId: number | null
     roundStartedAt: string | null
+    vote: GameVote | null
 }

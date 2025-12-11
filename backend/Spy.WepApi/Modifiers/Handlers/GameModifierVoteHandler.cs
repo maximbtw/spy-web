@@ -51,7 +51,15 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 gameRoom.Vote.DisagreeingUserIds.Add(user.DiscordId);  
             }
             
-            needToCompleteRound = VoteShouldBeCompleted(gameRoom);
+            needToCompleteRound = RoundShouldBeCompletedByVote(gameRoom);
+
+            if (!needToCompleteRound)
+            {
+                if (gameRoom.Vote.DisagreeingUserIds.Count != 0)
+                {
+                    gameRoom.Vote = null;
+                }
+            }
 
             bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
             if (!updated)
@@ -67,12 +75,13 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             await this.GameModifier.FinishGame(roomId);
         }
     }
-
-    private bool VoteShouldBeCompleted(GameRoom gameRoom)
+    
+    private bool RoundShouldBeCompletedByVote(GameRoom gameRoom)
     {
         return gameRoom.Vote != null &&
-               (gameRoom.Vote.AgreeingUserIds.Count ==
-                gameRoom.Players.Count - gameRoom.Settings.SpiesCount ||
-                gameRoom.Vote.DisagreeingUserIds.Count != 0);
+               // Все проголосовали за
+               (gameRoom.Vote.AgreeingUserIds.Count == gameRoom.Players.Count - gameRoom.Settings.SpiesCount ||
+                // Не осталось голосов
+                gameRoom.Players.All(x=>x.VoteCount == gameRoom.Settings.VoteCount));
     }
 }

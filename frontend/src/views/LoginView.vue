@@ -49,7 +49,6 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/authStore.ts'
-import Chat from '../views/game/Chat.vue'
 import '../assets/dota2heroes.css'
 import spyLogo from '../assets/spy-logo.png'
 
@@ -78,11 +77,11 @@ function handleLogin(): void {
 }
 
 .login-card {
-  background: linear-gradient(145deg, var(--card-gradient-start) 0%, var(--card-gradient-end) 100%);
-  border: 2px solid var(--card-border);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   border-radius: 16px;
   padding: 24px 48px 48px 48px;
-  box-shadow: 0 20px 60px var(--card-shadow), 0 0 40px var(--card-shadow-inner);
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
   text-align: center;
   max-width: 400px;
   width: 100%;
@@ -219,7 +218,7 @@ h1 {
 }
 
 .scroll-container {
-  border: 2px solid var(--card-border);
+  border: 2px solid var(--modal-border);
   border-radius: 12px;
   padding: 8px;
   margin-bottom: 12px;

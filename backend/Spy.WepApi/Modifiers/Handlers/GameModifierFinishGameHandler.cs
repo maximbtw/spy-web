@@ -33,7 +33,7 @@ internal class GameModifierFinishGameHandler : GameModifierHandlerBase
                 return;
             }
 
-            bool finishedByVote = VoteShouldBeCompleted(gameRoom);
+            bool finishedByVote = RoundShouldBeCompletedByVote(gameRoom);
             if (finishedByVote)
             {
                 //TODO: Add points to player
@@ -48,11 +48,12 @@ internal class GameModifierFinishGameHandler : GameModifierHandlerBase
     }
 
     
-    private bool VoteShouldBeCompleted(GameRoom gameRoom)
+    private bool RoundShouldBeCompletedByVote(GameRoom gameRoom)
     {
         return gameRoom.Vote != null &&
-               (gameRoom.Vote.AgreeingUserIds.Count ==
-                gameRoom.Players.Count - gameRoom.Settings.SpiesCount ||
-                gameRoom.Vote.DisagreeingUserIds.Count != 0);
+               // Все проголосовали за
+               (gameRoom.Vote.AgreeingUserIds.Count == gameRoom.Players.Count - gameRoom.Settings.SpiesCount ||
+                // Не осталось голосов
+                gameRoom.Players.All(x=>x.VoteCount == gameRoom.Settings.VoteCount));
     }
 }
