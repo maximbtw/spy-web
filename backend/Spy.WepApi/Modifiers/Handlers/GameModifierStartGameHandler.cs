@@ -45,7 +45,6 @@ internal class GameModifierStartGameHandler : GameModifierHandlerBase
             }
 
             int[] dataPuckItemIds = GetDataPuckItemIds(gameRoom.Settings);
-            int spyTargetId = dataPuckItemIds[Random.Shared.Next(dataPuckItemIds.Length)];
             
             Player[] players = gameRoom.Players.ToArray();
             Random.Shared.Shuffle(players);
@@ -56,15 +55,14 @@ internal class GameModifierStartGameHandler : GameModifierHandlerBase
                 if (i < gameRoom.Settings.SpiesCount)
                 {
                     player.IsSpy = true;
-                    player.SpyTargetId = spyTargetId; 
                 }
                 else
                 {
                     player.IsSpy = false;
-                    player.SpyTargetId = null;
                 }
             }
 
+            gameRoom.SpyTargetId = dataPuckItemIds[Random.Shared.Next(dataPuckItemIds.Length)];
             gameRoom.State = GameState.InProgress;
             gameRoom.RoundStartedAt = DateTime.UtcNow;
             gameRoom.DataPuckItemIds = dataPuckItemIds.ToList();

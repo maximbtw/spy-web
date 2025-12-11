@@ -4,9 +4,13 @@ import * as signalR from '@microsoft/signalr'
 import {GameRoom} from "../types/game/gameRoom.ts";
 import GameApi from "../api/gameApi.ts";
 import {CreateRoomRequest} from "../types/api.ts";
+import {useDataPuckStore} from "./dataPuckStore.ts";
+import {GameDataPack} from "../types/game/gameDataPack.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
+
+    const dataPuckStore = useDataPuckStore()
 
     const gameRoom = ref<GameRoom>()
 
@@ -81,6 +85,10 @@ export const useGameStore = defineStore('game', () => {
         await callExternalOperation(async (): Promise<void> => {
             await connectToRoom();
             await connection.value!.invoke('JoinRoom', shortCode, roomId)
+
+            if(gameRoom.value!.settings.dataPuck == GameDataPack.DotaHeroes ){
+                await dataPuckStore.loadDota2Heroes()
+            }
         });
     }
 

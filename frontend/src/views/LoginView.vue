@@ -1,5 +1,5 @@
 <template>
-  <div class="login-container">
+  <div class="container">
     <div class="matrix-waterfall">
       <div v-for="col in 12" :key="col" class="waterfall-column" :style="{ '--duration': (4 + Math.random() * 3) + 's', '--delay': -(Math.random() * 5) + 's' }">
         <span :class="`d2mh d2mh-${heroes[Math.floor(Math.random() * heroes.length)]}`"></span>
@@ -69,13 +69,10 @@ function handleLogin(): void {
 </script>
 
 <style scoped>
-.login-container {
-  min-height: 100vh;
+.container {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
-  padding: 20px;
 }
 
 .login-card {

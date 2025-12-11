@@ -1,30 +1,34 @@
 ﻿<template>
-  <div class="room-code-display">
-    {{ gameViewModel.game?.shortCode }}
-    <button @click="copyRoomCode" class="copy-btn">
-      <img class="copy-img" :src="copy" alt="Copy Img"/>
-    </button>
-  </div>
+  <main class="main-content">
+    <div class="from">
+      <div class="room-code-display">
+        {{ gameViewModel.game?.shortCode }}
+        <button @click="copyRoomCode" class="copy-btn">
+          <img class="copy-img" :src="copy" alt="Copy Img"/>
+        </button>
+      </div>
 
-  <p class="status-text">Waiting for players
-    <span class="dots">{{ dots }}</span>
-  </p>
+      <p class="status-text">Waiting for players
+        <span class="dots">{{ dots }}</span>
+      </p>
 
-  <div class="players-container">
-    <PlayerCard
-        v-for="player in gameViewModel.players"
-        :key="player.userId"
-        :player="player" />
-  </div>
+      <div class="players-container">
+        <PlayerCard
+            v-for="player in gameViewModel.players"
+            :key="player.userId"
+            :player="player"/>
+      </div>
 
-  <div v-if="gameStore.error" class="error">
-    {{ gameStore.error }}
-  </div>
+      <div v-if="gameStore.error" class="error">
+        {{ gameStore.error }}
+      </div>
 
-  <div class="button-group">
-    <button class="btn-secondary" @click="handleCancel">Cancel</button>
-    <button class="btn-primary" @click="handleStartGame" :disabled="!gameViewModel.me!.isHost">Start Game</button>
-  </div>
+      <div class="button-group">
+        <button class="btn-secondary" @click="handleCancel">Cancel</button>
+        <button class="btn-primary" @click="handleStartGame" :disabled="!gameViewModel.me!.isHost">Start Game</button>
+      </div>
+    </div>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -72,8 +76,26 @@ function copyRoomCode(): void {
 </script>
 
 <style scoped>
+.main-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
 
-.error{
+.from{
+  max-width: 600px;
+  width: 100%;
+  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
+  border: 2px solid var(--dota-card-border);
+  padding: 24px 48px 48px 48px;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  position: relative;
+  z-index: 1;
+}
+
+.error {
   color: var(--validation-error-color);
 }
 

@@ -1,72 +1,65 @@
 ﻿<template>
   <div class="characters-container">
-    <button @click="toggleSpy" style="margin-bottom: 16px; padding: 8px 16px; background: #cf2e06; color: white; border: none; border-radius: 4px; cursor: pointer; align-self: center;">
-      Toggle Spy ({{ gameStore?.playerIsSpy?.value ? 'Spy' : 'Normal' }})
-    </button>
-    <div v-if="!store || store.loading" class="loading">
-      <p>Loading characters...</p>
+    <div v-if="store.loading" class="loading">
+      <p>Loading рукщуы...</p>
     </div>
 
     <div v-else-if="store.error" class="error">
       <p>{{ store.error }}</p>
     </div>
 
-    <div v-else-if="!store.heroes || store.heroes.length === 0" class="empty">
+    <div v-else-if="store.heroes.length === 0" class="empty">
       <p>No heroes found</p>
     </div>
 
     <div v-else class="heroes-container">
       <div class="attr-column">
-        <div class="attr-header attr-str" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Strength')">Strength</div>
+        <div class="attr-header attr-str" >Strength</div>
         <div id="container-Strength" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.gropedHeroes['Strength']"
+              v-for="hero in store.groupedHeroes['Strength']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
-              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
           />
         </div>
       </div>
       <div class="attr-column">
-        <div class="attr-header attr-agi" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Agility')">Agility</div>
+        <div class="attr-header attr-agi">Agility</div>
         <div id="container-Agility" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.gropedHeroes['Agility']"
+              v-for="hero in store.groupedHeroes['Agility']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
-              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
           />
         </div>
       </div>
       <div class="attr-column">
-        <div class="attr-header attr-int" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Intelligence')">Intelligence</div>
+        <div class="attr-header attr-int">Intelligence</div>
         <div id="container-Intelligence" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.gropedHeroes['Intelligence']"
+              v-for="hero in store.groupedHeroes['Intelligence']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
-              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
           />
         </div>
       </div>
       <div class="attr-column">
-        <div class="attr-header attr-uni" :class="{ 'spy-mode': isSpy }" @click="eliminateAllInAttribute('Universal')">Universal</div>
+        <div class="attr-header attr-uni" >Universal</div>
         <div id="container-Universal" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.gropedHeroes['Universal']"
+              v-for="hero in store.groupedHeroes['Universal']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
-              :player-is-spy="isSpy"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
           />
@@ -77,57 +70,32 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref} from 'vue'
-import {useDota2HeroesStore} from "../stores/dota2HeroesStore.ts";
+import {onMounted} from 'vue'
+import {useDota2HeroListStore} from "./dota2HeroListStore.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
+import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 
-const store = useDota2HeroesStore()
-const isSpy = ref(true)
+const store = useDota2HeroListStore()
+const dataPuckStore = useDataPuckStore()
+
+interface Props {
+  spyMode: boolean
+}
+const props = withDefaults(defineProps<Props>(), {spyMode: false})
 
 onMounted(async () => {
-  if (!store.heroes || store.heroes.length === 0) {
-    console.log('Loading heroes...')
-    await store.load()
-    console.log('Heroes loaded:', store.heroes.length)
-  }
+  await dataPuckStore.loadDota2Heroes()
 })
 
 function cardClick(id: number) {
-  if (isSpy.value) {
-    store.cardEliminated(id, isSpy.value);
+  if(props.spyMode){
+    store.toggleEliminated(id);
   }
 }
 
 function cardRightClick(id: number) {
-  if (isSpy.value) {
+  if(props.spyMode){
     store.toggleSpySuspicion(id);
-  }
-}
-
-function toggleSpy(): void {
-  isSpy.value = !isSpy.value
-}
-
-function eliminateAllInAttribute(attribute: string) {
-  // Только шпионы могут отключать карточки
-  if (!isSpy.value) return;
-  
-  const heroes = store.gropedHeroes[attribute];
-  if (heroes) {
-    // Для шпиона: проверяем активных героев без учета current
-    const hasActiveHeroes = heroes.some(hero => !hero.eliminated && !hero.spySuspicion);
-    
-    heroes.forEach(hero => {
-      // Сбрасываем все статусы
-      hero.spySuspicion = false;
-      
-      // Если есть активные герои - отключаем всех, иначе включаем всех
-      if (hasActiveHeroes && !hero.eliminated) {
-        hero.eliminated = true;
-      } else if (!hasActiveHeroes && hero.eliminated) {
-        hero.eliminated = false;
-      }
-    });
   }
 }
 
@@ -172,10 +140,6 @@ function eliminateAllInAttribute(attribute: string) {
   text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   background: linear-gradient(180deg, rgba(199, 160, 83, 0.1) 0%, rgba(199, 160, 83, 0.05) 100%);
   text-align: center;
-}
-
-.attr-header.spy-mode {
-  cursor: pointer;
 }
 
 .attr-str{
