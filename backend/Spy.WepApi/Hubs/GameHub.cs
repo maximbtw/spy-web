@@ -78,5 +78,6 @@ public class GameHub : Hub
         await _gameModifier.StartVoting(roomId, targetUserId);
     
     public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
+    public async Task SelectTarget(string roomId, int targetId) =>  await _gameModifier.SelectTarget(roomId, targetId);
 }
 

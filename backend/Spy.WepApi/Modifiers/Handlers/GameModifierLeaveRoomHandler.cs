@@ -29,7 +29,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller(getRoomResult.Error!);
                 return;
             }
 

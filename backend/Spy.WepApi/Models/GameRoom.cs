@@ -34,6 +34,9 @@ public class Player
     public bool IsActive { get; set; }
     public bool IsSpy { get; set; }
     public int VoteCount { get; set; }
+    public bool IsCaught { get; set; }
+    public int Points { get; set; }
+    public int? SpyTargetId { get; set; }
 }
 
 public class GameVote
