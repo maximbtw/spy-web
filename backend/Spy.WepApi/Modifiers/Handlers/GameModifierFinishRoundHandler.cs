@@ -34,7 +34,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
                 return;
             }
 
-            var details = new GameResultDetails();
+            gameRoom.RoundDetails = new GameRoundResultDetails();
             
             foreach (Player player in gameRoom.Players)
             {
@@ -48,21 +48,14 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
                     Difference = player.Points - pointBefore,
                 };
                     
-                details.Items.Add(item);
+                gameRoom.RoundDetails.Items.Add(item);
             }
 
             gameRoom.State = GameState.RoundFinished;
             gameRoom.RoundStartedAt = null;
             gameRoom.Vote = null;
 
-            Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
-            if (!gameUpdate.IsSuccess)
-            {
-                await SendUnexpectedErrorToCaller(gameUpdate.Error!);
-                return;
-            }
-            
-            await NotifySubscribers(GameRoomEvent.GameRoundFinishedNotify, gameRoom, details);
+            await UpdateAndNotifyGameUpdated(gameRoom);
         }
     }
 
@@ -79,7 +72,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
         double timeMultiplier = 1.0 + (double)elapsedSeconds / totalSeconds; // 1.0–2.0
         double difficultyMultiplier = 1.0 + playersCount / 15.0; // 1.0–1.8
 
-        bool notSpiesWin = gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsCaught);
+        bool notSpiesWin = gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsEliminated);
 
         // --- ШТРАФЫ ---
         const int baseSpyCaughtPenalty = 40; 
@@ -104,7 +97,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
             int reward = (int)(baseWinPoints * timeMultiplier * difficultyMultiplier);
 
             // Наказание, если его ошибочно поймали
-            if (player.IsCaught)
+            if (player.IsEliminated)
             {
                 int penalty = (int)(baseCivilCaughtPenalty * timeMultiplier);
                 player.Points -= penalty;
@@ -119,7 +112,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
             const int baseCivilLosePoints = 35;
 
             bool spiesWonByGuessedTarget =
-                gameRoom.Players.Any(x => x is { IsSpy: true, IsCaught: false, SpyTargetId: not null });
+                gameRoom.Players.Any(x => x is { IsSpy: true, IsEliminated: false, SpyTargetId: not null });
 
             double spyOutcomeMultiplier = spiesWonByGuessedTarget ? 1.3 : 1.0;
 
@@ -127,7 +120,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
             {
                 // Мирный проиграл
                 int penalty = (int)(baseCivilCaughtPenalty * timeMultiplier);
-                if (player.IsCaught)
+                if (player.IsEliminated)
                 {
                     player.Points -= penalty;
                 }
@@ -145,7 +138,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
             );
 
             // Если поймали (такое возможно, если несколько шпионов)
-            if (player.IsCaught)
+            if (player.IsEliminated)
             {
                 int penalty = (int)(baseSpyCaughtPenalty * timeMultiplier);
                 player.Points -= penalty;

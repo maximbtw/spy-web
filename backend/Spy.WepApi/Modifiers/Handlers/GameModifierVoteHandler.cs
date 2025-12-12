@@ -51,7 +51,7 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 gameRoom.Vote.DisagreeingUserIds.Add(user.DiscordId);  
             }
             
-            int activePlayers = gameRoom.Players.Count(x => !x.IsCaught);
+            int activePlayers = gameRoom.Players.Count(x => !x.IsEliminated);
             int spiesInGame = gameRoom.Settings.SpiesCount - (gameRoom.Players.Count - activePlayers);
             
             int agreeingPlayersCountToCaught = activePlayers - spiesInGame;
@@ -60,7 +60,7 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             Player targetPlayer = gameRoom.Players.First(x => x.UserId == gameRoom.Vote.TargetUserId);
             if (gameRoom.Vote.AgreeingUserIds.Count == agreeingPlayersCountToCaught)
             {
-                targetPlayer.IsCaught = true;
+                targetPlayer.IsEliminated = true;
             }
             else if (gameRoom.Vote.DisagreeingUserIds.Count == disagreeingPlayersCountToReject)
             {
@@ -69,11 +69,11 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
 
             needToCompleteRound = 
                 // Голосование закончилось отрицательно, у игроков не осталось голосов.
-                (gameRoom.Vote == null && gameRoom.Players.Where(x => !x.IsCaught).All(x => x.VoteCount == gameRoom.Settings.VoteCount)) || 
+                (gameRoom.Vote == null && gameRoom.Players.Where(x => !x.IsEliminated).All(x => x.VoteCount == gameRoom.Settings.VoteCount)) || 
                 // Голосование закончилось положительно, поймали не шпиона.
-                (gameRoom.Vote != null && targetPlayer is { IsCaught: true, IsSpy: false }) ||
+                (gameRoom.Vote != null && targetPlayer is { IsEliminated: true, IsSpy: false }) ||
                 // Голосование закончилось положительно, все шпионы пойманы.
-                (gameRoom.Vote != null && gameRoom.Players.Count(x => x.IsCaught) ==  gameRoom.Settings.SpiesCount);
+                (gameRoom.Vote != null && gameRoom.Players.Count(x => x.IsEliminated) ==  gameRoom.Settings.SpiesCount);
 
             bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
             if (!updated)

@@ -10,6 +10,5 @@ public enum GameRoomEventError
 
 public enum GameRoomEvent
 {
-    GameChangedNotify,
-    GameRoundFinishedNotify,
+    GameChangedNotify
 }

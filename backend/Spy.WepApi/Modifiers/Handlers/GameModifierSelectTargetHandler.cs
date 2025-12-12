@@ -50,8 +50,8 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
             }
             else
             {
-                player.IsCaught = true;
-                if (gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsCaught))
+                player.IsEliminated = true;
+                if (gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsEliminated))
                 {
                     needToCompleteRound = true;
                 }
@@ -75,7 +75,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
     private async Task<bool> Validate(GameRoom gameRoom, string userId)
     {
         Player? player = gameRoom.Players.FirstOrDefault(p => p.UserId == userId );
-        if (player is not { IsSpy: true } || player.IsCaught)
+        if (player is not { IsSpy: true } || player.IsEliminated)
         {
             await SendUnexpectedErrorToCaller("You cannot perform this action because you are not the spy or caught");
             return false;

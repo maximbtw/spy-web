@@ -58,7 +58,7 @@ export const useGameStore = defineStore('game', () => {
 
             const roomId = gameRoom.value?.id;
 
-            connection.value!.invoke<GameRoom>('JoinRoom', null, roomId)
+            await connection.value!.invoke<GameRoom>('JoinRoom', null, roomId)
         })
 
         connection.value.onclose(() => {
@@ -98,9 +98,9 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
-    async function startGame(): Promise<void> {
+    async function startRound(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('StartGame', gameRoom.value!.id)
+            await connection.value!.invoke('StartRound', gameRoom.value!.id)
         });
     }
 
@@ -116,6 +116,12 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
+    async function selectTarget(targetId: number): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('SelectTarget', gameRoom.value!.id, targetId)
+        });
+    }
+
     return {
         loading,
         error,
@@ -124,9 +130,10 @@ export const useGameStore = defineStore('game', () => {
         createRoom,
         joinRoom,
         leaveRoom,
-        startGame,
+        startRound,
         startVoting,
-        vote
+        vote,
+        selectTarget
     }
 })
 

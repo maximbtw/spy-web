@@ -25,7 +25,7 @@
 
       <div class="button-group">
         <button class="btn-secondary" @click="handleCancel">Cancel</button>
-        <button class="btn-primary" @click="handleStartGame" :disabled="!gameViewModel.me!.isHost">Start Game</button>
+        <button class="btn-primary" @click="handleStartRound" :disabled="!gameViewModel.me!.isHost">Start Game</button>
       </div>
     </div>
   </main>
@@ -57,8 +57,8 @@ onMounted(() => {
 
 onUnmounted(() => clearInterval(dotInterval))
 
-async function handleStartGame(): Promise<void> {
-  await gameStore.startGame()
+async function handleStartRound(): Promise<void> {
+  await gameStore.startRound()
 }
 
 async function handleCancel(): Promise<void> {

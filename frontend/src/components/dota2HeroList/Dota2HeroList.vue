@@ -11,6 +11,29 @@
     <p>No heroes found</p>
   </div>
   <div v-else class="list-container">
+    <div class="filters">
+      <h1>Filters</h1>
+      <input
+          v-model="store.searchText"
+          type="text"
+          class="hero-search-input"
+          placeholder="Search hero..."
+      />
+
+      <h2>Attack</h2>
+      <CustomFilterCheckBox v-model="store.rangedFilter" id="RangedFilter" label="Ranged" />
+      <CustomFilterCheckBox v-model="store.meleeFilter" id="meleeFilter" label="Melee" />
+      <h2>Roles</h2>
+      <CustomFilterCheckBox v-model="store.carryFilter" id="carryFilter" label="Carry" />
+      <CustomFilterCheckBox v-model="store.supportFilter" id="supportFilter" label="Support" />
+      <CustomFilterCheckBox v-model="store.nukerFilter" id="nukerFilter" label="Nuker" />
+      <CustomFilterCheckBox v-model="store.disablerFilter" id="disablerFilter" label="Disabler" />
+      <CustomFilterCheckBox v-model="store.escapeFilter" id="escapeFilter" label="Escape" />
+      <CustomFilterCheckBox v-model="store.durableFilter" id="durableFilter" label="Durable" />
+      <CustomFilterCheckBox v-model="store.pusherFilter" id="pusherFilter" label="Pusher" />
+      <CustomFilterCheckBox v-model="store.initiatorFilter" id="initiatorFilter" label="Initiator" />
+    </div>
+
     <div class="heroes-container">
       <div class="attr-row">
         <div class="attr-header attr-str">Strength</div>
@@ -78,6 +101,7 @@ import {onMounted} from 'vue'
 import {useDota2HeroListStore} from "./dota2HeroListStore.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
+import CustomFilterCheckBox from "../CustomFilterCheckBox.vue";
 
 const store = useDota2HeroListStore()
 const dataPuckStore = useDataPuckStore()

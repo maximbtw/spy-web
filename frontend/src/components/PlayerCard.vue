@@ -5,7 +5,7 @@
           :src="player.avatarUrl"
           alt="Avatar"
           class="avatar"
-          :class="{ inactive: !player.isActive }"
+          :class="{ inactive: !player.isConnected }"
       />
       <div class="player-info">
         <span class="username">{{ player.username }}</span>

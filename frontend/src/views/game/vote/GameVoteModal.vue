@@ -93,7 +93,6 @@ async function handleDisagree() {
   }
 }
 
-
 .modal-actions {
   display: flex;
   gap: 8px;

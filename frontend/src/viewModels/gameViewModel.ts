@@ -13,13 +13,17 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
     const game = computed(() => gameStore.gameRoom)
 
+    const roundDetails = computed(() => game.value?.roundDetails)
+    const settings = computed(() => game.value?.settings)
+    const vote = computed(() => game.value?.vote)
+
     // Состояние игры
     const isWaiting = computed(() => game.value?.state === GameState.WaitingForPlayers)
     const isInProgress = computed(() => game.value?.state === GameState.InProgress)
     const isRoundFinished = computed(() => game.value?.state === GameState.RoundFinished)
     const isGameFinished = computed(() => game.value?.state === GameState.Finished)
 
-    const isVoting = computed(() => isInProgress && game.value?.vote !== null)
+    const isVoting = computed(() => isInProgress && vote.value !== null)
 
     // -----------------------------
     // Раунд — таймер
@@ -71,7 +75,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user!.discordId)!)
 
     const players = computed(() => game.value?.players ?? [])
-    const activePlayers = computed(() => players.value.filter(p => p.isActive))
+    const activePlayers = computed(() => players.value.filter(p => p.isConnected))
     const spies = computed(() => players.value.filter(p => p.isSpy))
     const civilians = computed(() => players.value.filter(p => !p.isSpy))
 
@@ -89,14 +93,14 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // Голосование
     // -----------------------------
     const canVote = computed(() => me.value!.voteCount < settings.value!.voteCount! && !isVoting.value)
-    const meVoted = computed(() => isVoting && game.value?.vote?.agreeingUserIds.includes(me.value.userId))
+    const meVoted = computed(() => isVoting && vote.value?.agreeingUserIds.includes(me.value.userId))
 
     const dataPuck = computed(() => game.value?.settings.dataPuck)
-    const settings = computed(() => game.value?.settings)
 
     return {
         // raw
         game,
+        roundDetails,
 
         // states
         isWaiting,

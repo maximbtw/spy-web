@@ -76,7 +76,7 @@ internal abstract class GameModifierHandlerBase
         Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
         if (gameUpdate.IsSuccess)
         {
-            await NotifySubscribers(GameRoomEvent.GameChangedNotify, gameRoom);
+            await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
             
             return true;
         }
@@ -88,16 +88,12 @@ internal abstract class GameModifierHandlerBase
 
     protected async Task NotifyGameUpdated(GameRoom gameRoom)
     {
-        await NotifySubscribers(GameRoomEvent.GameChangedNotify, gameRoom);
+        await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
     }
     
-    protected async Task NotifySubscribers(GameRoomEvent @event, GameRoom gameRoom)
+    protected async Task NotifySubscribers(string @event, GameRoom gameRoom)
     {
-        await _gameModifierHub.HubContext.Clients.Group(gameRoom.Id).SendAsync(nameof(@event), gameRoom);
-    }
-    protected async Task NotifySubscribers(GameRoomEvent @event, GameRoom gameRoom, object arg1)
-    {
-        await _gameModifierHub.HubContext.Clients.Group(gameRoom.Id).SendAsync(nameof(@event), gameRoom, arg1);
+        await _gameModifierHub.HubContext.Clients.Group(gameRoom.Id).SendAsync(@event, gameRoom);
     }
 
     protected async Task SendUnexpectedErrorToCaller(string error)

@@ -53,6 +53,7 @@ const loading = computed(() => dataPuckStore.loading || gameStore.loading);
 onMounted(async () => {
   const roomId = route.params.id as string
   await gameStore.joinRoom(null, roomId)
+
 })
 
 

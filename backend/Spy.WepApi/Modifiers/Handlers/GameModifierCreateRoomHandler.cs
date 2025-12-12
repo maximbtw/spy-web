@@ -49,7 +49,7 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
 
         var player = new Player
         {
-            IsActive = true,
+            IsConnected = true,
             UserId = user.DiscordId,
             Username = user.Username,
             AvatarUrl = user.AvatarUrl,

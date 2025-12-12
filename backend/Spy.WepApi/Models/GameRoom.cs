@@ -9,11 +9,11 @@ public class GameRoom
     public List<Player> Players { get; set; } = new();
     public List<int> DataPuckItemIds { get; set; } = new();
     public GameVote? Vote { get; set; } = null!;
-    
     public int? SpyTargetId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
-    public DateTime? RoundStartedAt { get; set; } 
+    public DateTime? RoundStartedAt { get; set; }
+    public GameRoundResultDetails? RoundDetails { get; set; } = null!;
 }
 
 public class GameRoomSettings
@@ -31,10 +31,10 @@ public class Player
     public string Username { get; set; } = string.Empty;
     public string AvatarUrl { get; set; } = string.Empty;
     public bool IsHost { get; set; }
-    public bool IsActive { get; set; }
+    public bool IsConnected { get; set; }
     public bool IsSpy { get; set; }
     public int VoteCount { get; set; }
-    public bool IsCaught { get; set; }
+    public bool IsEliminated { get; set; }
     public int Points { get; set; }
     public int? SpyTargetId { get; set; }
 }
@@ -46,6 +46,18 @@ public class GameVote
     public List<string> AgreeingUserIds { get; set; } = new();
     
     public List<string> DisagreeingUserIds { get; set; } = new();
+}
+
+public class GameRoundResultDetails
+{
+    public List<GameResultDetailsItem> Items { get; set; } = new();
+}
+
+public class GameResultDetailsItem
+{
+    public string UserId { get; set; } = string.Empty;
+    
+    public int Difference { get; set; }
 }
 
 public enum GameState

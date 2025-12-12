@@ -44,7 +44,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
 
             if (playerToRemove.IsHost)
             {
-                Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsActive);
+                Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsConnected);
                 if (newHostPlayer == null)
                 {
                     // TODO: Delete room

@@ -2,9 +2,13 @@
     userId: string
     username: string
     avatarUrl: string
-    state: string
+
     isHost: boolean
-    isActive: boolean
+    isConnected: boolean
     isSpy: boolean
+    isEliminated: boolean
+
     voteCount: number
+    points: number
+    spyTargetId: number | null
 }
