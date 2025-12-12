@@ -4,9 +4,13 @@ import * as signalR from '@microsoft/signalr'
 import {GameRoom} from "../types/game/gameRoom.ts";
 import GameApi from "../api/gameApi.ts";
 import {CreateRoomRequest} from "../types/api.ts";
+import {useDataPuckStore} from "./dataPuckStore.ts";
+import {GameDataPack} from "../types/game/gameDataPack.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
+
+    const dataPuckStore = useDataPuckStore()
 
     const gameRoom = ref<GameRoom>()
 
@@ -54,7 +58,7 @@ export const useGameStore = defineStore('game', () => {
 
             const roomId = gameRoom.value?.id;
 
-            connection.value!.invoke<GameRoom>('JoinRoom', null, roomId)
+            await connection.value!.invoke<GameRoom>('JoinRoom', null, roomId)
         })
 
         connection.value.onclose(() => {
@@ -81,6 +85,10 @@ export const useGameStore = defineStore('game', () => {
         await callExternalOperation(async (): Promise<void> => {
             await connectToRoom();
             await connection.value!.invoke('JoinRoom', shortCode, roomId)
+
+            if(gameRoom.value!.settings.dataPuck == GameDataPack.DotaHeroes){
+                await dataPuckStore.loadDota2Heroes()
+            }
         });
     }
 
@@ -90,9 +98,27 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
-    async function startGame(): Promise<void> {
+    async function startRound(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('StartGame', gameRoom.value!.id)
+            await connection.value!.invoke('StartRound', gameRoom.value!.id)
+        });
+    }
+
+    async function startVoting(targetUserId: string): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('StartVoting', gameRoom.value!.id, targetUserId)
+        });
+    }
+
+    async function vote(agreeWithVote: boolean): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('Vote', gameRoom.value!.id, agreeWithVote)
+        });
+    }
+
+    async function selectTarget(targetId: number): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('SelectTarget', gameRoom.value!.id, targetId)
         });
     }
 
@@ -104,7 +130,10 @@ export const useGameStore = defineStore('game', () => {
         createRoom,
         joinRoom,
         leaveRoom,
-        startGame,
+        startRound,
+        startVoting,
+        vote,
+        selectTarget
     }
 })
 

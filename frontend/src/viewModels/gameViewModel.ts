@@ -3,12 +3,19 @@ import {useGameStore} from "../stores/gameStore.ts";
 import {computed, ref, watch} from "vue";
 import {GameState} from "../types/game/gameState.ts";
 import {useAuthStore} from "../stores/authStore.ts";
+import {useDataPuckStore} from "../stores/dataPuckStore.ts";
+import {Dota2HeroListHelper} from "../components/dota2HeroList/dota2HeroListHelper.ts";
 
 export const useGameViewModel = defineStore('gameViewModel', () => {
     const gameStore = useGameStore()
     const authStore = useAuthStore()
+    const dataPuckStore = useDataPuckStore()
 
     const game = computed(() => gameStore.gameRoom)
+
+    const roundDetails = computed(() => game.value?.roundDetails)
+    const settings = computed(() => game.value?.settings)
+    const vote = computed(() => game.value?.vote)
 
     // Состояние игры
     const isWaiting = computed(() => game.value?.state === GameState.WaitingForPlayers)
@@ -16,10 +23,11 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const isRoundFinished = computed(() => game.value?.state === GameState.RoundFinished)
     const isGameFinished = computed(() => game.value?.state === GameState.Finished)
 
+    const isVoting = computed(() => isInProgress && vote.value !== null)
+
     // -----------------------------
     // Раунд — таймер
     // -----------------------------
-    const timePassed = ref(0)
     const timeLeft = ref(0)
     let interval: number | null = null
 
@@ -30,8 +38,6 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         const now = Date.now()
 
         const passed = (now - start) / 1000
-        timePassed.value = passed
-
         const duration = game.value.settings.roundDurationInSeconds
         timeLeft.value = Math.max(duration - passed, 0)
     }
@@ -49,19 +55,14 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     watch(
         game,
         (newGame, _, onCleanup) => {
-            // сбрасываем старый интервал
             if (interval) clearInterval(interval)
-
             if (newGame?.roundStartedAt) {
                 updateTimer()
                 interval = window.setInterval(updateTimer, 1000)
-
-                // очистка интервала при смене комнаты/игры
                 onCleanup(() => {
                     if (interval) clearInterval(interval)
                 })
             } else {
-                timePassed.value = 0
                 timeLeft.value = 0
             }
         },
@@ -74,23 +75,42 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user!.discordId)!)
 
     const players = computed(() => game.value?.players ?? [])
-
-    // сортировка удобная для UI
-    const activePlayers = computed(() => players.value.filter(p => p.isActive))
+    const activePlayers = computed(() => players.value.filter(p => p.isConnected))
     const spies = computed(() => players.value.filter(p => p.isSpy))
     const civilians = computed(() => players.value.filter(p => !p.isSpy))
+
+    const accusedPlayer = computed(() => players.value.find(p => p.userId === game.value?.vote?.targetUserId))
+
+    // -----------------------------
+    // Шпион
+    // -----------------------------
+    const spyTargetDota2Hero = computed(() => {
+        const target = dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)
+        return Dota2HeroListHelper.mapToListItem(target!);
+    })
+
+    // -----------------------------
+    // Голосование
+    // -----------------------------
+    const canVote = computed(() => me.value!.voteCount < settings.value!.voteCount! && !isVoting.value)
+    const meVoted = computed(() => isVoting && vote.value?.agreeingUserIds.includes(me.value.userId))
+
+    const dataPuck = computed(() => game.value?.settings.dataPuck)
 
     return {
         // raw
         game,
+        roundDetails,
 
         // states
         isWaiting,
         isInProgress,
         isRoundFinished,
         isGameFinished,
+        isVoting,
 
         // round
+        timeLeft,
         formattedRoundTimeLeft,
         formattedRoundTimeTotal,
 
@@ -100,5 +120,12 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         spies,
         civilians,
         me,
+        accusedPlayer,
+
+        dataPuck,
+        spyTargetDota2Hero,
+
+        canVote,
+        meVoted
     }
 })

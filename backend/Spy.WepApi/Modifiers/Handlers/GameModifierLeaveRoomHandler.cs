@@ -29,7 +29,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller(getRoomResult.Error!);
                 return;
             }
 
@@ -44,7 +44,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
 
             if (playerToRemove.IsHost)
             {
-                Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsActive);
+                Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsConnected);
                 if (newHostPlayer == null)
                 {
                     // TODO: Delete room

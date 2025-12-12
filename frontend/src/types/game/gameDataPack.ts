@@ -1,3 +1,3 @@
 ﻿export enum GameDataPack {
-    DotaHeroes = "DotaHeroes"
+    DotaHeroes = 0
 }

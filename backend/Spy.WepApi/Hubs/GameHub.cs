@@ -72,11 +72,13 @@ public class GameHub : Hub
     
     public async Task LeaveRoom(string roomId)=> await _gameModifier.LeaveRoom(roomId);
     
-    public async Task StartGame(string roomId) => await _gameModifier.StartGame(roomId);
+    public async Task StartRound(string roomId) => await _gameModifier.StartRound(roomId);
 
     public async Task StartVoting(string roomId, string targetUserId) =>
         await _gameModifier.StartVoting(roomId, targetUserId);
     
     public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
+    
+    public async Task SelectTarget(string roomId, int targetId) =>  await _gameModifier.SelectTarget(roomId, targetId);
 }
 

@@ -1,161 +1,73 @@
 <template>
-  <div class="room-container">
-    <main class="main-content">
-      <div v-if="gameStore.loading" class="loading">
-        <p>Loading...</p>
+  <div class="container">
+    <CustomHeader/>
+
+    <div v-if="loading" class="loading">
+      <p>Loading...</p>
+    </div>
+
+    <div v-else-if="!viewModel?.game" class="error">
+      <p>Room not found</p>
+      <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
+    </div>
+
+    <div v-else>
+      <div v-if="viewModel.isWaiting">
+        <GameRoomWaiting></GameRoomWaiting>
       </div>
-
-      <div v-else-if="!gameViewModel?.game" class="error">
-        <p>Room not found</p>
-        <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
+      <div v-else-if="viewModel.isInProgress">
+        <GameRoomPlay></GameRoomPlay>
       </div>
-
-      <div v-else>
-        <div v-if="gameViewModel.isWaiting">
-          <GameRoomWaiting></GameRoomWaiting>
-        </div>
-        <div v-else-if="gameViewModel.isInProgress">
-          <GameRoomPlay></GameRoomPlay>
-        </div>
-        <div v-else-if="gameViewModel.isRoundFinished">
-          <GameRoomFinishRound></GameRoomFinishRound>
-        </div>
-        <div v-else-if="gameViewModel.isGameFinished">
-          <GameRoomFinish></GameRoomFinish>
-        </div>
+      <div v-else-if="viewModel.isRoundFinished">
+        <GameRoomFinishRound></GameRoomFinishRound>
       </div>
-
-    </main>
-
-    <header class="header">
-      <div class="user-info">
-        <img :src="authStore.user!.avatarUrl" :alt="authStore.user!.username" class="avatar" />
-        <span>{{ authStore.user?.username }}</span>
+      <div v-else-if="viewModel.isGameFinished">
+        <GameRoomFinish></GameRoomFinish>
       </div>
+    </div>
 
-      <button @click="handleLeave" class="logout-btn" title="Leave">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </button>
-    </header>
   </div>
 </template>
 
 <script setup lang="ts">
-import {  onMounted, onUnmounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useAuthStore } from '../stores/authStore.ts'
-import { useGameStore } from '../stores/gameStore.ts'
+import {computed, onMounted, onUnmounted} from 'vue'
+import {useRoute} from 'vue-router'
+import {useGameStore} from '../stores/gameStore.ts'
 import GameRoomWaiting from "./game/GameRoomWaiting.vue";
 import GameRoomFinishRound from "./game/GameRoomFinishRound.vue";
 import GameRoomPlay from "./game/GameRoomPlay.vue";
 import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
+import CustomHeader from "../components/CustomHeader.vue";
+import {useDataPuckStore} from "../stores/dataPuckStore.ts";
 
 const route = useRoute()
-const router = useRouter()
-const authStore = useAuthStore()
+
+const dataPuckStore = useDataPuckStore()
 const gameStore = useGameStore()
-const gameViewModel = useGameViewModel();
+const viewModel = useGameViewModel();
+
+const loading = computed(() => dataPuckStore.loading || gameStore.loading);
 
 onMounted(async () => {
   const roomId = route.params.id as string
   await gameStore.joinRoom(null, roomId)
+
 })
+
 
 onUnmounted(async () => {
   await gameStore.leaveRoom()
 })
 
-async function handleLeave(): Promise<void> {
-  await gameStore.leaveRoom()
-  await router.push('/rooms')
-}
-
 </script>
 
 <style scoped>
-.room-container {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
-  padding: 20px;
-  position: relative;
-}
-
-.header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  z-index: 100;
-  gap: 12px;
-  max-width: 600px;
-  width: 100%;
-  margin-top: 16px;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--dota-subtitle-color);
-  font-size: 0.9em;
-}
-
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--dota-scroll-border);
-  display: none;
-}
-
-.logout-btn {
-  background: none;
-  color: var(--dota-subtitle-color);
-  border: none;
-  padding: 4px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.logout-btn:hover {
-  color: #d32f2f;
-  background: rgba(211, 47, 47, 0.1);
-}
-
-.logout-btn:active {
-  opacity: 0.8;
-}
-
-.main-content {
-  max-width: 600px;
-  width: 100%;
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
-  padding: 24px 48px 48px 48px;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
-  position: relative;
-  z-index: 1;
-}
-
 .loading, .error {
   text-align: center;
   padding: 48px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
 }
 
 .error .btn-primary {

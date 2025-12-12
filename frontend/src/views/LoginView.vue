@@ -1,5 +1,5 @@
 <template>
-  <div class="login-container">
+  <div class="container">
     <div class="matrix-waterfall">
       <div v-for="col in 12" :key="col" class="waterfall-column" :style="{ '--duration': (4 + Math.random() * 3) + 's', '--delay': -(Math.random() * 5) + 's' }">
         <span :class="`d2mh d2mh-${heroes[Math.floor(Math.random() * heroes.length)]}`"></span>
@@ -69,21 +69,18 @@ function handleLogin(): void {
 </script>
 
 <style scoped>
-.login-container {
-  min-height: 100vh;
+.container {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
-  padding: 20px;
 }
 
 .login-card {
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   border-radius: 16px;
   padding: 24px 48px 48px 48px;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
   text-align: center;
   max-width: 400px;
   width: 100%;
@@ -92,8 +89,8 @@ function handleLogin(): void {
 h1 {
   font-size: 2.9em;
   margin: 0 0 4px 0;
-  color: var(--dota-title-color);
-  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  color: var(--title-color);
+  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   font-weight: 700;
   letter-spacing: 2px;
   display: flex;
@@ -115,8 +112,8 @@ h1 {
 }
 
 .subtitle {
-  color: var(--dota-subtitle-color);
-  margin: 0 0 54px 0;
+  color: var(--subtitle-color);
+  margin: 0 0 128px 0;
   font-size: 1.1em;
 }
 
@@ -201,18 +198,18 @@ h1 {
 
 .info-text {
   margin: 6px 0 0 0;
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
   font-size: 0.9em;
 }
 
 .loading {
   padding: 20px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
 }
 
 .scroll-pointer {
   text-align: center;
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
   font-size: 0.8em;
   margin-bottom: 4px;
   opacity: 0.6;
@@ -220,20 +217,21 @@ h1 {
 }
 
 .scroll-container {
-  border: 2px solid var(--dota-scroll-border);
+  border: 2px solid var(--modal-border);
   border-radius: 12px;
   padding: 8px;
   margin-bottom: 12px;
-  box-shadow: 0 4px 15px var(--dota-scroll-shadow), inset 0 1px 0 var(--dota-scroll-shadow-inner), inset 0 0 20px var(--dota-scroll-shadow-inset);
+  box-shadow: 0 4px 15px var(rgba(0, 0, 0, 0.1)), inset 0 1px 0 var(rgba(0, 0, 0, 0.08)), inset 0 0 20px var(rgba(0, 0, 0, 0.05));
   overflow: hidden;
   position: relative;
-  background: linear-gradient(145deg, var(--dota-scroll-bg-gradient-start) 0%, var(--dota-scroll-bg-gradient-end) 100%);
+  background: linear-gradient(145deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  width: 100%;
 }
 
 .icon-scroll {
   width: 100%;
   overflow: hidden;
-  height: 36px;
+  height: 32px;
   position: relative;
   user-select: none;
   -webkit-user-select: none;
@@ -256,18 +254,18 @@ h1 {
 
 .icon-scroll::before {
   left: 0;
-  background: linear-gradient(to right, var(--dota-scroll-fade-color), transparent);
+  background: linear-gradient(to right, var(rgba(26, 26, 26, 1)), transparent);
 }
 
 .icon-scroll::after {
   right: 0;
-  background: linear-gradient(to left, var(--dota-scroll-fade-color), transparent);
+  background: linear-gradient(to left, var(rgba(26, 26, 26, 1)), transparent);
 }
 
 .icon-scroll-track {
   display: flex;
   gap: 8px;
-  animation: scroll 40s linear infinite;
+  animation: scroll 52s linear infinite;
   will-change: transform;
   transform: translateZ(0);
   backface-visibility: hidden;

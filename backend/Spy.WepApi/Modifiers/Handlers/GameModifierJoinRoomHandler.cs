@@ -42,7 +42,7 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
             Player? existPlayer = gameRoom.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
             if (existPlayer != null)
             {
-                existPlayer.IsActive = true;
+                existPlayer.IsConnected = true;
             }
             else
             {
@@ -54,7 +54,7 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
                 
                 var player = new Player
                 {
-                    IsActive = true,
+                    IsConnected = true,
                     UserId = user.DiscordId,
                     Username = user.Username,
                     AvatarUrl = user.AvatarUrl,

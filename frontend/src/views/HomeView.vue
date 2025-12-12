@@ -1,5 +1,6 @@
 <template>
-  <div class="rooms-container">
+  <div class="container">
+
     <main class="main-content">
       <h1>SPY <img :src="spyLogo" alt="spy logo" class="spy-logo"> GAME</h1>
 
@@ -28,6 +29,20 @@
       <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
         <div class="modal" @click.stop>
           <h2>Create New Room</h2>
+          <div class="settings-content">
+            <div class="setting-group">
+              <label>Round Duration (seconds)</label>
+              <input v-model.number="gameSettings.roundDurationInSeconds" type="number" min="30" max="600" />
+            </div>
+            <div class="setting-group">
+              <label>Spies Count</label>
+              <input v-model.number="gameSettings.spiesCount" type="number" min="1" max="5" />
+            </div>
+            <div class="setting-group">
+              <label>Vote Count</label>
+              <input v-model.number="gameSettings.voteCount" type="number" min="1" max="10" />
+            </div>
+          </div>
           <div class="modal-actions">
             <button @click="handleCreateRoom" class="btn-primary" :disabled="gameStore.loading">
               Create
@@ -53,6 +68,7 @@
         </svg>
       </button>
     </header>
+
   </div>
 </template>
 
@@ -73,11 +89,17 @@ const gameStore = useGameStore()
 const showCreateModal = ref(false)
 const joinCode = ref('')
 
+const gameSettings = ref({
+  roundDurationInSeconds: 10 * 60,
+  spiesCount: 1,
+  voteCount: 1
+})
+
 async function handleCreateRoom(): Promise<void> {
   const request: CreateRoomRequest = {
-    roundDurationInSeconds: 10 * 60,
-    spiesCount: 1,
-    voteCount: 1,
+    roundDurationInSeconds: gameSettings.value.roundDurationInSeconds,
+    spiesCount: gameSettings.value.spiesCount,
+    voteCount: gameSettings.value.voteCount,
     totalDataPuckItems: null,
     dataPuck: GameDataPack.DotaHeroes
   };
@@ -98,14 +120,19 @@ function handleLogout(): void {
 </script>
 
 <style scoped>
-.rooms-container {
-  min-height: 100vh;
+
+.container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--dota-bg-gradient-start) 0%, #1f1f1f 25%, var(--dota-bg-gradient-mid) 50%, #262626 75%, var(--dota-bg-gradient-end) 100%);
-  padding: 20px;
+}
+
+.content-wrapper {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
   position: relative;
 }
 
@@ -119,13 +146,14 @@ function handleLogout(): void {
   max-width: 400px;
   width: 100%;
   margin-top: 16px;
+  z-index: 0;
 }
 
 .user-info {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   font-size: 0.9em;
 }
 
@@ -133,13 +161,13 @@ function handleLogout(): void {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--dota-scroll-border);
+  border: 1px solid var(--modal-border);
   display: none;
 }
 
 .logout-btn {
   background: none;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   border: none;
   padding: 4px;
   border-radius: 4px;
@@ -160,24 +188,24 @@ function handleLogout(): void {
 }
 
 .main-content {
-  max-width: 400px;
-  width: 100%;
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
+  width: 400px;
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   padding: 24px 48px 48px 48px;
   border-radius: 12px;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
   position: relative;
   z-index: 1;
   text-align: center;
+  flex-shrink: 0;
 }
 
 h1 {
   margin: 0 0 32px 0;
-  color: var(--dota-title-color);
+  color: var(--title-color);
   text-align: center;
   font-size: 2.5em;
-  text-shadow: 0 0 15px var(--dota-title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   font-weight: 700;
   letter-spacing: 2px;
   display: flex;
@@ -216,7 +244,7 @@ h1 {
 
 .divider {
   font-size: 1.1em;
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
   font-weight: 700;
   opacity: 0.3;
 }
@@ -224,14 +252,14 @@ h1 {
 .code-input {
   flex: 1;
   padding: 12px;
-  background: var(--dota-scroll-bg-gradient-start);
-  border: 2px solid var(--dota-scroll-border);
+  background: var(--bg-gradient-start);
+  border: 2px solid var(--modal-border);
   border-radius: 8px;
   font-size: 14px;
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
-  color: var(--dota-subtitle-color);
+  color: var(--subtitle-color);
   transition: all 0.3s ease;
 }
 
@@ -242,40 +270,30 @@ h1 {
 }
 
 .code-input::placeholder {
-  color: var(--dota-info-text-color);
+  color: var(--info-text-color);
 }
 
 .btn-primary {
   width: 100%;
 }
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-}
-
 .modal {
-  background: linear-gradient(145deg, var(--dota-card-gradient-start) 0%, var(--dota-card-gradient-end) 100%);
-  border: 2px solid var(--dota-card-border);
+  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
+  border: 2px solid var(--modal-border);
   padding: 32px;
   border-radius: 12px;
-  max-width: 400px;
-  width: 90%;
-  box-shadow: 0 20px 60px var(--dota-card-shadow), 0 0 40px var(--dota-card-shadow-inner);
+  width: 500px;
+  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
+}
+
+.settings-content {
+  margin: 24px 0;
 }
 
 .modal h2 {
-  margin: 0 0 24px 0;
-  color: var(--dota-title-color);
-  text-shadow: 0 0 10px var(--dota-title-shadow);
+  margin: 0px;
+  color: var(--title-color);
+  text-shadow: 0 0 10px var(--title-shadow);
   font-size: 1.8em;
   font-weight: 700;
 }
@@ -283,10 +301,51 @@ h1 {
 .modal-actions {
   display: flex;
   gap: 8px;
+  margin-top: 36px;
 }
 
 .modal-actions .btn-primary,
 .modal-actions .btn-secondary {
   flex: 1;
+}
+
+.setting-group {
+  display: block;
+  margin-bottom: 8px;
+  text-align: initial;
+}
+
+.setting-group label {
+  color: var(--subtitle-color);
+  font-size: 0.9em;
+  font-weight: 600;
+  text-align: left;
+  margin: 8px;
+}
+
+.setting-group input {
+  padding: 8px 12px;
+  background: var(--bg-gradient-start);
+  border: 2px solid var(--modal-border);
+  border-radius: 6px;
+  color: var(--subtitle-color);
+  font-size: 0.9em;
+  transition: all 0.3s ease;
+}
+
+.setting-group input:focus {
+  outline: none;
+  border-color: #5865F2;
+  box-shadow: 0 0 12px rgba(88, 101, 242, 0.2);
+}
+
+.setting-group input::-webkit-outer-spin-button,
+.setting-group input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.setting-group input[type=number] {
+  -moz-appearance: textfield;
 }
 </style>

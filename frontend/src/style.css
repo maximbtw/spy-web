@@ -1,184 +1,163 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+    font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
 
-  color-scheme: light dark;
-    --primary-color: #cf2e06;
-    --secondary-color: #e67e22;
-
-    --background-color: #1D1D1D;
-    --secondary-background-color: #1F1F1F;
-
-    --text-color: #e6e6e6;
-    --secondary-text-color: #a6a6a6;
-    --muted-text-color: #7c7c7c;
-
-    --border-color: #2a2a2a;
-    --border-light-color: #3e3e3e;
-
-    --link-color: #5dade2;
+    color-scheme: light dark;
 
     --validation-error-color: #d9534f;
 
-    --strength-color: #da2f28;
-    --agility-color: #23c165;
-    --intelligence-color: #2f8ee5;
-    --universal-color: #c7a053;
+    --strength-color: #d8342a;       /* Чистый яркий красный с лёгкой теплотой */
+    --agility-color: #1ecf63;        /* Яркий ядреный зелёный */
+    --intelligence-color: #3ba6ff;   /* Контрастный насыщенный голубой */
+    --universal-color: #d4b06a;      /* Тёплый золотой, ближе к Dota UI */
 
-    --gold-color: #c7a053;
-    --gold-light-color: #e0c48c;
+    /* Background Colors */
+    --bg-gradient-start: #1a1a1a;
+    --bg-gradient-mid: #242424;
+    --bg-gradient-end: #2a2a2a;
 
-    --accent-color: #b33a2b;
-    --highlight-color: #f39c12;
+    /* Card Colors */
+    --modal-gradient-start: #2d2d2d;
+    --modal-gradient-end: #1f1f1f;
+    --modal-border: #4a4a4a;
+    --modal-shadow: rgba(0, 0, 0, 0.3);
+    --modal-shadow-inner: rgba(0, 0, 0, 0.15);
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    /* Text Colors */
+    --title-color: #d0d0d0;
+    --title-shadow: rgba(0, 0, 0, 0.4);
+    --subtitle-color: #a8a8a8;
+    --info-text-color: #808080;
+
+    /* Button Colors - Discord */
+    --dota-discord-gradient-start: #5865F2;
+    --dota-discord-gradient-end: #4752C4;
+    --dota-discord-border: #7289DA;
+    --dota-discord-shadow: rgba(88, 101, 242, 0.2);
+    --dota-discord-hover-start: #6D77F3;
+    --dota-discord-hover-end: #5561D9;
+    --dota-discord-hover-border: #8BA3E8;
+    --dota-discord-hover-shadow: rgba(88, 101, 242, 0.3);
+
+    /* Button Colors - Telegram */
+    --dota-telegram-gradient-start: #0088cc;
+    --dota-telegram-gradient-end: #0066aa;
+    --dota-telegram-border: #0099dd;
+    --dota-telegram-shadow: rgba(0, 136, 204, 0.2);
+    --dota-telegram-hover-start: #0099dd;
+    --dota-telegram-hover-end: #0077bb;
+    --dota-telegram-hover-border: #00aaee;
+    --dota-telegram-hover-shadow: rgba(0, 136, 204, 0.3);
+
+
+    /* Effects */
+    --dota-waterfall-opacity: 0.25;
+    --dota-waterfall-brightness: 0.95;
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* ============================================
-   THEME SYSTEM - Dota 2 Theme (Neutral Gray)
+   Background STYLES
    ============================================ */
-:root[data-theme="dota"],
-:root {
-  /* Background Colors */
-  --dota-bg-gradient-start: #1a1a1a;
-  --dota-bg-gradient-mid: #242424;
-  --dota-bg-gradient-end: #2a2a2a;
 
-  /* Card Colors */
-  --dota-card-gradient-start: #2d2d2d;
-  --dota-card-gradient-end: #1f1f1f;
-  --dota-card-border: #4a4a4a;
-  --dota-card-shadow: rgba(0, 0, 0, 0.3);
-  --dota-card-shadow-inner: rgba(0, 0, 0, 0.15);
+.container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg-gradient-start) 0%, #1f1f1f 25%, var(--bg-gradient-mid) 50%, #262626 75%, var(--bg-gradient-end) 100%);
+    padding: 20px;
+}
 
-  /* Text Colors */
-  --dota-title-color: #d0d0d0;
-  --dota-title-shadow: rgba(0, 0, 0, 0.4);
-  --dota-subtitle-color: #a8a8a8;
-  --dota-info-text-color: #808080;
-
-  /* Button Colors - Discord */
-  --dota-discord-gradient-start: #5865F2;
-  --dota-discord-gradient-end: #4752C4;
-  --dota-discord-border: #7289DA;
-  --dota-discord-shadow: rgba(88, 101, 242, 0.2);
-  --dota-discord-hover-start: #6D77F3;
-  --dota-discord-hover-end: #5561D9;
-  --dota-discord-hover-border: #8BA3E8;
-  --dota-discord-hover-shadow: rgba(88, 101, 242, 0.3);
-
-  /* Button Colors - Telegram */
-  --dota-telegram-gradient-start: #0088cc;
-  --dota-telegram-gradient-end: #0066aa;
-  --dota-telegram-border: #0099dd;
-  --dota-telegram-shadow: rgba(0, 136, 204, 0.2);
-  --dota-telegram-hover-start: #0099dd;
-  --dota-telegram-hover-end: #0077bb;
-  --dota-telegram-hover-border: #00aaee;
-  --dota-telegram-hover-shadow: rgba(0, 136, 204, 0.3);
-
-  /* Scroll Container Colors */
-  --dota-scroll-border: #505050;
-  --dota-scroll-shadow: rgba(0, 0, 0, 0.1);
-  --dota-scroll-shadow-inner: rgba(0, 0, 0, 0.08);
-  --dota-scroll-shadow-inset: rgba(0, 0, 0, 0.05);
-  --dota-scroll-bg-gradient-start: #222222;
-  --dota-scroll-bg-gradient-end: #1a1a1a;
-  --dota-scroll-fade-color: rgba(26, 26, 26, 1);
-
-  /* Effects */
-  --dota-waterfall-opacity: 0.25;
-  --dota-waterfall-brightness: 0.95;
+/* ============================================
+   Modal STYLES
+   ============================================ */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
 }
 
 /* ============================================
    BUTTON STYLES - Dota Theme
    ============================================ */
 .btn-primary {
-  background: linear-gradient(135deg, var(--dota-discord-gradient-start) 0%, var(--dota-discord-gradient-end) 100%);
-  color: white;
-  border: 2px solid var(--dota-discord-border);
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
-  transition: all 0.15s ease;
-  box-shadow: 0 4px 15px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, var(--dota-discord-gradient-start) 0%, var(--dota-discord-gradient-end) 100%);
+    color: white;
+    border: 2px solid var(--dota-discord-border);
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 15px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--dota-discord-hover-start) 0%, var(--dota-discord-hover-end) 100%);
-  border-color: var(--dota-discord-hover-border);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: linear-gradient(135deg, var(--dota-discord-hover-start) 0%, var(--dota-discord-hover-end) 100%);
+    border-color: var(--dota-discord-hover-border);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 2px 10px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transform: translateY(0);
+    box-shadow: 0 2px 10px var(--dota-discord-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: #3a3a3a;
-  color: white;
-  border: 1px solid #4a4a4a;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
-  transition: all 0.15s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  opacity: 0.7;
+    background: #3a3a3a;
+    color: white;
+    border: 1px solid #4a4a4a;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    opacity: 0.7;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #454545;
-  border-color: #555555;
-  color: white;
-  opacity: 0.85;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    background: #454545;
+    border-color: #555555;
+    color: white;
+    opacity: 0.85;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
 .btn-secondary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 #app {
-  height: 100%;
-  width: 100%;
-  margin: 0 auto;
-  text-align: center;
+    height: 100%;
+    width: 100%;
+    margin: 0 auto;
+    text-align: center;
 }

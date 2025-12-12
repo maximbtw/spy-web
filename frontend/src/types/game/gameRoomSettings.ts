@@ -2,6 +2,7 @@
 
 export interface GameRoomSettings {
     roundDurationInSeconds: number
-    spiesCount: string
+    spiesCount: number
+    voteCount: number
     dataPuck: GameDataPack
 }
