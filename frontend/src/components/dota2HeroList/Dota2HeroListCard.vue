@@ -57,15 +57,15 @@ function handleRightClick(): void {
   border: 2px solid #8a8a8a00;
   border-radius: 16px;
   overflow: hidden;
-  margin: 2px;
-  min-height: 140px;
   user-select: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s ease;
 }
 
 .hero-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--dota-discord-hover-border);
-  box-shadow: 0 6px 20px var(--dota-discord-hover-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .eliminated {

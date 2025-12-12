@@ -11,32 +11,8 @@
     <p>No heroes found</p>
   </div>
   <div v-else class="list-container">
-
-    <div class="filters">
-      <h1>Filters</h1>
-      <input
-          v-model="store.searchText"
-          type="text"
-          class="hero-search-input"
-          placeholder="Search hero..."
-      />
-
-      <h2>Attack</h2>
-      <CustomFilterCheckBox v-model="store.rangedFilter" id="RangedFilter" label="Ranged" />
-      <CustomFilterCheckBox v-model="store.meleeFilter" id="meleeFilter" label="Melee" />
-      <h2>Roles</h2>
-      <CustomFilterCheckBox v-model="store.carryFilter" id="carryFilter" label="Carry" />
-      <CustomFilterCheckBox v-model="store.supportFilter" id="supportFilter" label="Support" />
-      <CustomFilterCheckBox v-model="store.nukerFilter" id="nukerFilter" label="Nuker" />
-      <CustomFilterCheckBox v-model="store.disablerFilter" id="disablerFilter" label="Disabler" />
-      <CustomFilterCheckBox v-model="store.escapeFilter" id="escapeFilter" label="Escape" />
-      <CustomFilterCheckBox v-model="store.durableFilter" id="durableFilter" label="Durable" />
-      <CustomFilterCheckBox v-model="store.pusherFilter" id="pusherFilter" label="Pusher" />
-      <CustomFilterCheckBox v-model="store.initiatorFilter" id="initiatorFilter" label="Initiator" />
-    </div>
-
     <div class="heroes-container">
-      <div class="attr-column">
+      <div class="attr-row">
         <div class="attr-header attr-str">Strength</div>
         <div id="container-Strength" class="heroes-list">
           <Dota2HeroListCard
@@ -50,7 +26,7 @@
         </div>
       </div>
 
-      <div class="attr-column">
+      <div class="attr-row">
         <div class="attr-header attr-agi">Agility</div>
         <div id="container-Agility" class="heroes-list">
           <Dota2HeroListCard
@@ -64,7 +40,7 @@
         </div>
       </div>
 
-      <div class="attr-column">
+      <div class="attr-row">
         <div class="attr-header attr-int">Intelligence</div>
         <div id="container-Intelligence" class="heroes-list">
           <Dota2HeroListCard
@@ -78,7 +54,7 @@
         </div>
       </div>
 
-      <div class="attr-column">
+      <div class="attr-row">
         <div class="attr-header attr-uni">Universal</div>
         <div id="container-Universal" class="heroes-list">
           <Dota2HeroListCard
@@ -102,7 +78,6 @@ import {onMounted} from 'vue'
 import {useDota2HeroListStore} from "./dota2HeroListStore.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
-import CustomFilterCheckBox from "../CustomFilterCheckBox.vue";
 
 const store = useDota2HeroListStore()
 const dataPuckStore = useDataPuckStore()
@@ -152,73 +127,54 @@ function cardRightClick(id: number) {
   color: #dc2626;
 }
 
-.filters {
-  display: flex;
-  justify-content: left;
-  flex-direction: column;
-  padding-right: 32px;
-  width: 600px;
-}
-.filters h2 {
-  margin: 6px 0 2px;
-  font-size: 1.1rem;
-  color: #dedede;
-  letter-spacing: 0.5px;
-  text-shadow: 0 0 5px rgba(255,255,255,0.25);
-}
 
-
-.hero-search-input {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid red;
-  font-size: 14px;
-  margin-bottom: 12px;
-  background: #151515;
-  color: white;
-}
-
-.hero-search-input:focus {
-  border-color: red;
-  box-shadow: 0 0 10px red;
-  outline: none;
-}
 
 .heroes-container {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 12px;
 }
 
-.attr-column {
+.attr-row {
   display: flex;
-  flex-direction: column;
-  padding: 4px;
-  gap: 8px;
+  align-items: flex-start;
 }
 
 .attr-header {
-  font-size: 1.5em;
-  font-weight: bold;
-  max-width: 120px;
+  padding: 6px;
+  font-size: 1.3em;
+  font-weight: 700;
+  min-width: 40px;
   user-select: none;
+  flex-shrink: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
 }
 
 .attr-str {
   color: var(--strength-color);
+  text-shadow: 0 0 10px rgba(255, 100, 100, 0.3);
 }
 
 .attr-agi {
   color: var(--agility-color);
+  text-shadow: 0 0 10px rgba(100, 200, 100, 0.3);
 }
 
 .attr-int {
   color: var(--intelligence-color);
+  text-shadow: 0 0 10px rgba(100, 150, 255, 0.3);
 }
 
 .attr-uni {
   color: var(--universal-color);
+  text-shadow: 0 0 10px rgba(200, 200, 100, 0.3);
 }
 
 .heroes-list {
@@ -228,8 +184,7 @@ function cardRightClick(id: number) {
 }
 
 .hero-card {
-  flex: 0 0 100px;
-  height: 110px;
+  flex: 0 0 94px;
   border-radius: 4px;
   overflow: hidden;
   cursor: pointer;
