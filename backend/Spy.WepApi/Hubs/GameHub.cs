@@ -80,5 +80,10 @@ public class GameHub : Hub
     public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
     
     public async Task SelectTarget(string roomId, int targetId) =>  await _gameModifier.SelectTarget(roomId, targetId);
+
+    public async Task SetDataPuckItemState(string roomId, int targetId, DataDataPuckItemCardState state) =>
+        await _gameModifier.SetDataPuckItemState(roomId, targetId, state);
+    
+    public async Task ResetDataPuckItemStates(string roomId) => await _gameModifier.ResetDataPuckItemStates(roomId);
 }
 

@@ -1,12 +1,7 @@
 <template>
   <div class="container">
-    <CustomHeader/>
-
-    <div v-if="loading" class="loading">
-      <p>Loading...</p>
-    </div>
-
-    <div v-else-if="!viewModel?.game" class="error">
+    <AppHeader/>
+    <div v-if="!viewModel?.game" class="error">
       <p>Room not found</p>
       <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
     </div>
@@ -39,7 +34,7 @@ import GameRoomPlay from "./game/GameRoomPlay.vue";
 import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
-import CustomHeader from "../components/CustomHeader.vue";
+import AppHeader from "../components/AppHeader.vue";
 import {useDataPuckStore} from "../stores/dataPuckStore.ts";
 
 const route = useRoute()

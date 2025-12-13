@@ -63,11 +63,14 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
                     player.IsSpy = false;
                 }
             }
-
             gameRoom.SpyTargetId = dataPuckItemIds[Random.Shared.Next(dataPuckItemIds.Length)];
             gameRoom.State = GameState.InProgress;
             gameRoom.RoundStartedAt = DateTime.UtcNow;
-            gameRoom.DataPuckItemIds = dataPuckItemIds.ToList();
+            gameRoom.DataPuckItems = dataPuckItemIds.Select(x => new GameDataPuckItem
+            {
+                ItemId = x,
+                State = DataDataPuckItemCardState.None
+            }).ToList();
 
             await UpdateAndNotifyGameUpdated(gameRoom);
         }
@@ -107,7 +110,7 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
 
         gameRoom.Vote = null;
         gameRoom.RoundDetails = null;
-        gameRoom.DataPuckItemIds = [];
+        gameRoom.DataPuckItems = [];
     }
     
     private async Task<bool> Validate(GameRoom gameRoom, string userId)

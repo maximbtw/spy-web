@@ -16,6 +16,8 @@ internal class GameModifier
     private readonly GameModifierFinishRoundHandler _finishRoundHandler;
     private readonly GameModifierVoteHandler _voteHandler;
     private readonly GameModifierSelectTargetHandler _selectTargetHandler;
+    private readonly GameModifierSetDataPuckItemStateHandler _setDataPuckItemStateHandler;
+    private readonly GameModifierResetDataPuckItemStatesHandler _resetDataPuckItemStatesHandler;
 
 
     internal GameModifier(
@@ -33,6 +35,8 @@ internal class GameModifier
         _finishRoundHandler =  new GameModifierFinishRoundHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
         _voteHandler =  new GameModifierVoteHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
         _selectTargetHandler =  new GameModifierSelectTargetHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
+        _setDataPuckItemStateHandler =  new GameModifierSetDataPuckItemStateHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
+        _resetDataPuckItemStatesHandler =  new GameModifierResetDataPuckItemStatesHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
     }
 
     internal Task<Result<GameRoom>> CreateRoom(
@@ -53,11 +57,18 @@ internal class GameModifier
     internal Task LeaveRoom(string gameId) => _leaveRoomHandler.LeaveRoom(gameId);
     
     internal Task StartRound(string gameId) => _startRoundHandler.StartRound(gameId);
-    
-    internal Task StartVoting(string gameId, string targetUserId) => _startVotingHandler.StartVoting(gameId, targetUserId);
+
+    internal Task StartVoting(string gameId, string targetUserId) =>
+        _startVotingHandler.StartVoting(gameId, targetUserId);
     
     internal Task FinishGame(string gameId) => _finishRoundHandler.FinishRound(gameId);
     
     internal Task Vote(string gameId, bool agreeWithVote) => _voteHandler.Vote(gameId, agreeWithVote);
+    
     internal Task SelectTarget(string gameId, int targetId) => _selectTargetHandler.SelectTarget(gameId, targetId);
+
+    internal Task SetDataPuckItemState(string gameId, int targetId, DataDataPuckItemCardState state) =>
+        _setDataPuckItemStateHandler.SetDataPuckItemState(gameId, targetId, state);
+    internal Task ResetDataPuckItemStates(string gameId) =>
+        _resetDataPuckItemStatesHandler.ResetDataPuckItemStates(gameId);
 }

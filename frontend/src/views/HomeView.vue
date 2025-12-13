@@ -1,98 +1,170 @@
 <template>
   <div class="container">
+    <AppHeader/>
+    <div class="modal-overlay">
+      <main class="modal">
+        <AppTittle class="app-tittle"/>
 
-    <main class="main-content">
-      <h1>SPY <img :src="spyLogo" alt="spy logo" class="spy-logo"> GAME</h1>
+        <v-expand-transition mode="out-in">
 
-      <div class="actions">
-        <div class="create-room">
-          <button @click="showCreateModal = true" class="btn-primary">
-            ➕ Create Room
-          </button>
-        </div>
-
-        <div class="divider">or</div>
-
-        <div class="join-room">
-          <input
-              v-model="joinCode"
-              @keyup.enter="handleJoin(joinCode)"
-              placeholder="Room code"
-              class="code-input"
-              maxlength="6"
-              style="text-transform: uppercase;"
-          />
-        </div>
-      </div>
-
-
-      <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
-        <div class="modal" @click.stop>
-          <h2>Create New Room</h2>
-          <div class="settings-content">
-            <div class="setting-group">
-              <label>Round Duration (seconds)</label>
-              <input v-model.number="gameSettings.roundDurationInSeconds" type="number" min="30" max="600" />
+          <div v-if="!showCreateModal" key="menu" class="actions">
+            <div class="create-room">
+              <v-btn block
+                     class="btn-primary"
+                     prepend-icon="mdi-plus-thick"
+                     @click="showCreateModal = true"
+              >
+                Create Room
+              </v-btn>
             </div>
-            <div class="setting-group">
-              <label>Spies Count</label>
-              <input v-model.number="gameSettings.spiesCount" type="number" min="1" max="5" />
-            </div>
-            <div class="setting-group">
-              <label>Vote Count</label>
-              <input v-model.number="gameSettings.voteCount" type="number" min="1" max="10" />
+
+            <div class="divider">or</div>
+
+            <div class="join-room">
+              <input
+                  v-model="joinCode"
+                  @keyup.enter="handleJoin(joinCode)"
+                  placeholder="Room code"
+                  class="code-input"
+                  maxlength="6"
+                  style="text-transform: uppercase;"
+              />
             </div>
           </div>
-          <div class="modal-actions">
-            <button @click="handleCreateRoom" class="btn-primary" :disabled="gameStore.loading">
-              Create
-            </button>
-            <button @click="showCreateModal = false" class="btn-secondary">Cancel</button>
+
+          <div v-else key="settings" class="settings-panel">
+            <h2>Create New Room</h2>
+            <div class="settings-content">
+              <div class="setting-group">
+                <label>Round Duration</label>
+                <TimePickerSlider v-model="gameSettings.roundDurationInSeconds" :step="5"/>
+              </div>
+              <div class="setting-group">
+                <label>Number of spies</label>
+                <v-number-input
+                    class="input-primary"
+                    v-model="gameSettings.spiesCount"
+                    :reverse="false"
+                    controlVariant="stacked"
+                    :hideInput="false"
+                    :inset="false"
+                    :min="1"
+                    :max="10"
+                    variant="solo"
+                    density="compact"/>
+              </div>
+              <div class="setting-group">
+                <label>Votes per player</label>
+                <v-number-input
+                    class="input-primary"
+                    v-model="gameSettings.voteCount"
+                    :reverse="false"
+                    controlVariant="stacked"
+                    :hideInput="false"
+                    :inset="false"
+                    :min="1"
+                    :max="10"
+                    variant="solo"
+                    density="compact"/>
+              </div>
+              <div class="setting-group">
+                <label>Data Puck</label>
+                <v-select
+                    class="select-primary"
+                    v-model="gameSettings.dataPuck"
+                    :items="dataPuckOptions"
+                    item-title="title"
+                    item-value="value"
+                    variant="solo"
+                    density="compact"
+                    disabled
+                />
+              </div>
+              <div class="setting-group">
+                <label>Entities Count</label>
+                <v-number-input
+                    class="input-primary"
+                    v-model.number="gameSettings.totalDataPuckItems"
+                    :reverse="false"
+                    controlVariant="stacked"
+                    :hideInput="false"
+                    :inset="false"
+                    :min="12"
+                    :max="maxDataPuckItems"
+                    variant="solo"
+                    density="compact"/>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <v-btn
+                  variant="text"
+                  class="btn-secondary"
+                  @click="showCreateModal = false"
+              >
+                back
+              </v-btn>
+
+              <v-btn
+                  class="btn-primary"
+                  @click="handleCreateRoom"
+                  :loading="gameStore.loading"
+                  :disabled="gameStore.loading"
+              >
+                Create
+              </v-btn>
+            </div>
           </div>
-        </div>
-      </div>
 
-    </main>
-
-    <header class="header">
-      <div class="user-info">
-        <img :src="authStore.user!.avatarUrl" :alt="authStore.user!.username" class="avatar"/>
-        <span>{{ authStore.user?.username }}</span>
-      </div>
-      <button @click="handleLogout" class="logout-btn" title="Logout">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </button>
-    </header>
-
+        </v-expand-transition>
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
-import {useAuthStore} from '../stores/authStore.ts'
 import {useGameStore} from "../stores/gameStore.ts";
 import '../assets/dota2heroes.css'
-import spyLogo from '../assets/spy-logo.png'
 import {CreateRoomRequest} from "../types/api.ts";
-import {GameDataPack} from "../types/game/gameDataPack.ts";
+import {GameDataPack, GameDataPackLabels} from "../types/game/gameDataPack.ts";
+import AppTittle from "../components/AppTittle.vue";
+import AppHeader from "../components/AppHeader.vue";
+import TimePickerSlider from "../components/TimePickerSlider.vue";
+import {useDataPuckStore} from "../stores/dataPuckStore.ts";
 
 const router = useRouter()
-const authStore = useAuthStore()
 const gameStore = useGameStore()
+const dataPuckStore = useDataPuckStore()
 
 const showCreateModal = ref(false)
 const joinCode = ref('')
 
+const dataPuckOptions = computed(() => {
+  return Object.entries(GameDataPackLabels).map(([key, value]) => ({
+    value: parseInt(key, 10),
+    title: value
+  }));
+});
+
+const maxDataPuckItems = computed(() => {
+  if(gameSettings.value.dataPuck === GameDataPack.DotaHeroes) {
+    return dataPuckStore.dota2Heroes.length
+  }
+  return 1000
+});
+
 const gameSettings = ref({
   roundDurationInSeconds: 10 * 60,
   spiesCount: 1,
-  voteCount: 1
+  voteCount: 1,
+  totalDataPuckItems: null,
+  dataPuck: GameDataPack.DotaHeroes
+})
+
+onMounted(async () => {
+  await dataPuckStore.loadDota2Heroes()
 })
 
 async function handleCreateRoom(): Promise<void> {
@@ -100,8 +172,8 @@ async function handleCreateRoom(): Promise<void> {
     roundDurationInSeconds: gameSettings.value.roundDurationInSeconds,
     spiesCount: gameSettings.value.spiesCount,
     voteCount: gameSettings.value.voteCount,
-    totalDataPuckItems: null,
-    dataPuck: GameDataPack.DotaHeroes
+    totalDataPuckItems: gameSettings.value.totalDataPuckItems,
+    dataPuck: gameSettings.value.dataPuck
   };
 
   await gameStore.createRoom(request)
@@ -114,116 +186,34 @@ async function handleJoin(shortCode: string): Promise<void> {
   await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
-function handleLogout(): void {
-  authStore.logout()
-}
 </script>
 
 <style scoped>
 
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.content-wrapper {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  width: 100%;
-  position: relative;
-}
-
-.header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  z-index: 100;
-  gap: 12px;
+.modal {
   max-width: 400px;
   width: 100%;
-  margin-top: 16px;
-  z-index: 0;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--subtitle-color);
-  font-size: 0.9em;
-}
-
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--modal-border);
-  display: none;
-}
-
-.logout-btn {
-  background: none;
-  color: var(--subtitle-color);
-  border: none;
-  padding: 4px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.logout-btn:hover {
-  color: #d32f2f;
-  background: rgba(211, 47, 47, 0.1);
-}
-
-.logout-btn:active {
-  opacity: 0.8;
-}
-
-.main-content {
-  width: 400px;
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid var(--modal-border);
-  padding: 24px 48px 48px 48px;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
-  position: relative;
-  z-index: 1;
   text-align: center;
-  flex-shrink: 0;
 }
 
-h1 {
-  margin: 0 0 32px 0;
-  color: var(--title-color);
-  text-align: center;
-  font-size: 2.5em;
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
-  font-weight: 700;
-  letter-spacing: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+.settings-panel {
+  animation: fadeIn 0.5s ease;
+  width: 100%;
 }
 
-.spy-logo {
-  height: 1em;
-  width: auto;
-  display: inline-block;
-  filter: brightness(60%) saturate(100%) invert(100%) sepia(50%) saturate(100%) hue-rotate(330deg);
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  pointer-events: none;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-tittle {
+  margin-bottom: 32px;
 }
 
 .actions {
@@ -259,14 +249,14 @@ h1 {
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
-  color: var(--subtitle-color);
+  color: var(--info-text-color);
   transition: all 0.3s ease;
 }
 
 .code-input:focus {
   outline: none;
-  border-color: #5865F2;
-  box-shadow: 0 0 12px rgba(88, 101, 242, 0.2);
+  animation: box-glow 1.2s ease-in-out infinite alternate;
+  border-color: var(--modal-gradient-start);
 }
 
 .code-input::placeholder {
@@ -277,22 +267,13 @@ h1 {
   width: 100%;
 }
 
-.modal {
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid var(--modal-border);
-  padding: 32px;
-  border-radius: 12px;
-  width: 500px;
-  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
-}
-
+/* Settings Panel */
 .settings-content {
   margin: 24px 0;
 }
 
-.modal h2 {
-  margin: 0px;
-  color: var(--title-color);
+.settings-panel h2 {
+  color: var(--subtitle-color);
   text-shadow: 0 0 10px var(--title-shadow);
   font-size: 1.8em;
   font-weight: 700;
@@ -300,7 +281,7 @@ h1 {
 
 .modal-actions {
   display: flex;
-  gap: 8px;
+  gap: 12px;
   margin-top: 36px;
 }
 
@@ -311,41 +292,14 @@ h1 {
 
 .setting-group {
   display: block;
-  margin-bottom: 8px;
   text-align: initial;
 }
 
 .setting-group label {
   color: var(--subtitle-color);
   font-size: 0.9em;
-  font-weight: 600;
+  font-weight: bold;
   text-align: left;
   margin: 8px;
-}
-
-.setting-group input {
-  padding: 8px 12px;
-  background: var(--bg-gradient-start);
-  border: 2px solid var(--modal-border);
-  border-radius: 6px;
-  color: var(--subtitle-color);
-  font-size: 0.9em;
-  transition: all 0.3s ease;
-}
-
-.setting-group input:focus {
-  outline: none;
-  border-color: #5865F2;
-  box-shadow: 0 0 12px rgba(88, 101, 242, 0.2);
-}
-
-.setting-group input::-webkit-outer-spin-button,
-.setting-group input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.setting-group input[type=number] {
-  -moz-appearance: textfield;
 }
 </style>

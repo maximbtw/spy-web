@@ -2,8 +2,8 @@
   <div
       class="hero-card"
       :class="{
-      eliminated: item.eliminated,
-      spySuspicion: item.spySuspicion,
+      eliminated: viewModel.getHeroState(item.id) === GameDataPuckItemState.Eliminated && spyMode,
+      suspicion: viewModel.getHeroState(item.id) === GameDataPuckItemState.Suspicious && spyMode,
     }"
       @contextmenu.prevent="handleRightClick"
   >
@@ -29,13 +29,18 @@
 </template>
 
 <script setup lang="ts">
-import {dota2HeroListItem} from "./dota2HeroListItem.ts";
+import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
+import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
+import {Dota2Hero} from "../../types/api.ts";
 
 interface Props {
-  item: dota2HeroListItem
+  item: Dota2Hero,
+  spyMode: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {})
+const props = withDefaults(defineProps<Props>(), {spyMode: false})
+
+const viewModel = useDota2HeroLisViewModel();
 
 const emit = defineEmits<{
   rightClick: [id: number]
@@ -64,8 +69,6 @@ function handleRightClick(): void {
 
 .hero-card:hover {
   transform: translateY(-4px);
-  border-color: var(--dota-discord-hover-border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .eliminated {
@@ -76,13 +79,9 @@ function handleRightClick(): void {
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-.spySuspicion {
-  border-color: #ff2a2a !important;
-  box-shadow:
-      0 0 10px rgba(255, 42, 42, 0.7),
-      0 0 20px rgba(255, 42, 42, 0.5),
-      0 0 30px rgba(255, 42, 42, 0.35) !important;
-  filter: brightness(1.15);
+.suspicion {
+  border: 2px solid var(--primary-color) !important;
+  animation: box-glow 1.2s ease-in-out infinite alternate !important;
 }
 
 .hero-image {

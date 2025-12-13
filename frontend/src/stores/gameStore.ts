@@ -6,6 +6,7 @@ import GameApi from "../api/gameApi.ts";
 import {CreateRoomRequest} from "../types/api.ts";
 import {useDataPuckStore} from "./dataPuckStore.ts";
 import {GameDataPack} from "../types/game/gameDataPack.ts";
+import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
@@ -122,6 +123,18 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
+    async function setDataPuckItemState(targetId: number, state: GameDataPuckItemState): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('SetDataPuckItemState', gameRoom.value!.id, targetId, state)
+        });
+    }
+
+    async function resetDataPuckItemStates(): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('ResetDataPuckItemStates', gameRoom.value!.id)
+        });
+    }
+
     return {
         loading,
         error,
@@ -133,7 +146,9 @@ export const useGameStore = defineStore('game', () => {
         startRound,
         startVoting,
         vote,
-        selectTarget
+        selectTarget,
+        setDataPuckItemState,
+        resetDataPuckItemStates
     }
 })
 

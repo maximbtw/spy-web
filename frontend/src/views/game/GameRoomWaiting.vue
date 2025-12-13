@@ -1,10 +1,10 @@
 ﻿<template>
-  <main class="main-content">
-    <div class="from">
+  <div class="modal-overlay">
+    <main class="modal">
       <div class="room-code-display">
         {{ gameViewModel.game?.shortCode }}
         <button @click="copyRoomCode" class="copy-btn">
-          <img class="copy-img" :src="copy" alt="Copy Img"/>
+          <v-icon icon="mdi-content-copy" size="30"></v-icon>
         </button>
       </div>
 
@@ -24,11 +24,21 @@
       </div>
 
       <div class="button-group">
-        <button class="btn-secondary" @click="handleCancel">Cancel</button>
-        <button class="btn-primary" @click="handleStartRound" :disabled="!gameViewModel.me!.isHost">Start Game</button>
+        <v-btn
+            variant="text"
+            class="btn-secondary"
+            @click="handleCancel"
+        >back</v-btn>
+        <v-btn
+            class="btn-primary"
+            @click="handleStartRound"
+            :loading="gameStore.loading"
+            :disabled="!gameViewModel.me!.isHost"
+        >start game</v-btn>
       </div>
-    </div>
-  </main>
+
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -37,7 +47,6 @@ import {useRouter} from "vue-router";
 import {computed, ref, onMounted, onUnmounted} from "vue";
 import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
-import copy from "../../assets/copy.png";
 
 const router = useRouter()
 
@@ -76,23 +85,9 @@ function copyRoomCode(): void {
 </script>
 
 <style scoped>
-.main-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-}
-
-.from{
+.modal {
   max-width: 600px;
   width: 100%;
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid var(--modal-border);
-  padding: 24px 48px 48px 48px;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
-  position: relative;
-  z-index: 1;
 }
 
 .error {
@@ -172,7 +167,7 @@ function copyRoomCode(): void {
 }
 
 .copy-btn:hover {
-  color: var(--title-color);
+  color: var(--primary-color);
   transform: scale(1.1);
 }
 
@@ -180,14 +175,5 @@ function copyRoomCode(): void {
   transform: scale(0.95);
 }
 
-.copy-img {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 24px;
-  height: 24px;
-  opacity: 1;
-  filter: hue-rotate(0deg) saturate(500%) brightness(0.8);
-}
 
 </style>

@@ -1,9 +1,14 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import {RouterView} from 'vue-router'
+import 'vuetify/styles'
+import '@mdi/font/css/materialdesignicons.css'
+
 </script>
 
 <template>
-  <RouterView />
+  <v-app>
+    <RouterView/>
+  </v-app>
 </template>
 
 <style>

@@ -4,7 +4,6 @@ import {computed, ref, watch} from "vue";
 import {GameState} from "../types/game/gameState.ts";
 import {useAuthStore} from "../stores/authStore.ts";
 import {useDataPuckStore} from "../stores/dataPuckStore.ts";
-import {Dota2HeroListHelper} from "../components/dota2HeroList/dota2HeroListHelper.ts";
 
 export const useGameViewModel = defineStore('gameViewModel', () => {
     const gameStore = useGameStore()
@@ -84,10 +83,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Шпион
     // -----------------------------
-    const spyTargetDota2Hero = computed(() => {
-        const target = dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)
-        return Dota2HeroListHelper.mapToListItem(target!);
-    })
+    const spyTargetDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!)
 
     // -----------------------------
     // Голосование
