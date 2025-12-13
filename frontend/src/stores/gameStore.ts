@@ -129,6 +129,12 @@ export const useGameStore = defineStore('game', () => {
         });
     }
 
+    async function resetDataPuckItemStates(): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('ResetDataPuckItemStates', gameRoom.value!.id)
+        });
+    }
+
     return {
         loading,
         error,
@@ -141,7 +147,8 @@ export const useGameStore = defineStore('game', () => {
         startVoting,
         vote,
         selectTarget,
-        setDataPuckItemState
+        setDataPuckItemState,
+        resetDataPuckItemStates
     }
 })
 

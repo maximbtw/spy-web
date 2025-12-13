@@ -83,5 +83,7 @@ public class GameHub : Hub
 
     public async Task SetDataPuckItemState(string roomId, int targetId, DataDataPuckItemCardState state) =>
         await _gameModifier.SetDataPuckItemState(roomId, targetId, state);
+    
+    public async Task ResetDataPuckItemStates(string roomId) => await _gameModifier.ResetDataPuckItemStates(roomId);
 }
 

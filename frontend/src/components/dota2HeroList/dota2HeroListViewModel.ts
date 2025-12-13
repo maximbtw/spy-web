@@ -23,6 +23,8 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     const pusherFilter = ref(true);
     const initiatorFilter = ref(true);
 
+    const showEliminated = ref(true);
+
     const dataPuckStateMap = shallowRef(
         new Map<number, GameDataPuckItemState>()
     )
@@ -99,6 +101,10 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
             )
         }
 
+        if(!showEliminated.value){
+            result = result.filter(hero => getHeroState(hero.id) != GameDataPuckItemState.Eliminated)
+        }
+
         return result
     })
 
@@ -135,6 +141,32 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         }
     }
 
+    async function reset() {
+        const needToResetState = heroes.value.some(
+            x => getHeroState(x.id) !== GameDataPuckItemState.None
+        )
+
+        if (needToResetState){
+            await gameStore.resetDataPuckItemStates();
+        }
+
+        searchText.value = ''
+
+        rangedFilter.value = true;
+        meleeFilter.value = true;
+
+        carryFilter.value = true;
+        supportFilter.value = true;
+        nukerFilter.value = true;
+        disablerFilter.value = true;
+        escapeFilter.value = true;
+        durableFilter.value = true;
+        pusherFilter.value = true;
+        initiatorFilter.value = true;
+
+        showEliminated.value = true;
+    }
+
     return {
         heroes,
         filteredHeroes,
@@ -145,6 +177,7 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         toggleEliminated,
         toggleSpySuspicion,
         getHeroState,
+        reset,
 
         searchText,
 
@@ -159,5 +192,7 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         durableFilter,
         pusherFilter,
         initiatorFilter,
+
+        showEliminated
     }
 })

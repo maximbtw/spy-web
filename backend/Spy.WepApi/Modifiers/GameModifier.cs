@@ -17,6 +17,7 @@ internal class GameModifier
     private readonly GameModifierVoteHandler _voteHandler;
     private readonly GameModifierSelectTargetHandler _selectTargetHandler;
     private readonly GameModifierSetDataPuckItemStateHandler _setDataPuckItemStateHandler;
+    private readonly GameModifierResetDataPuckItemStatesHandler _resetDataPuckItemStatesHandler;
 
 
     internal GameModifier(
@@ -35,6 +36,7 @@ internal class GameModifier
         _voteHandler =  new GameModifierVoteHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
         _selectTargetHandler =  new GameModifierSelectTargetHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
         _setDataPuckItemStateHandler =  new GameModifierSetDataPuckItemStateHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
+        _resetDataPuckItemStatesHandler =  new GameModifierResetDataPuckItemStatesHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
     }
 
     internal Task<Result<GameRoom>> CreateRoom(
@@ -67,4 +69,6 @@ internal class GameModifier
 
     internal Task SetDataPuckItemState(string gameId, int targetId, DataDataPuckItemCardState state) =>
         _setDataPuckItemStateHandler.SetDataPuckItemState(gameId, targetId, state);
+    internal Task ResetDataPuckItemStates(string gameId) =>
+        _resetDataPuckItemStatesHandler.ResetDataPuckItemStates(gameId);
 }

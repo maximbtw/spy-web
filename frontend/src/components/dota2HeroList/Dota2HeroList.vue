@@ -1,101 +1,122 @@
 ﻿<template>
-  <div v-if="store.loading" class="loading">
+  <div v-if="viewModel.loading" class="loading">
     <p>Loading рукщуы...</p>
   </div>
 
-  <div v-else-if="store.error" class="error">
-    <p>{{ store.error }}</p>
+  <div v-else-if="viewModel.error" class="error">
+    <p>{{ viewModel.error }}</p>
   </div>
 
-  <div v-else-if="store.heroes.length === 0" class="empty">
+  <div v-else-if="viewModel.heroes.length === 0" class="empty">
     <p>No heroes found</p>
   </div>
   <div v-else class="list-container">
     <div class="filters">
-      <v-text-field
-          v-model="store.searchText"
-          class="hero-search-input"
-          placeholder="Search hero..."
-          variant="solo-filled"
-          density="compact"
-          hide-details/>
-
-      <h2 class="filter-subtitle">Attack</h2>
       <div class="filters-group">
+        <v-text-field
+            v-model="viewModel.searchText"
+            class="hero-search-input"
+            placeholder="Search hero..."
+            variant="solo-filled"
+            density="compact"
+            hide-details/>
+      </div>
+      <div class="filters-group">
+        <h2 class="filter-subtitle">Attack</h2>
         <v-checkbox
-            v-model="store.rangedFilter"
+            v-model="viewModel.rangedFilter"
             label="Ranged"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.meleeFilter"
+            v-model="viewModel.meleeFilter"
             label="Melee"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
       </div>
-      <h2 class="filter-subtitle">Roles</h2>
       <div class="filters-group">
+        <h2 class="filter-subtitle">Roles</h2>
         <v-checkbox
-            v-model="store.carryFilter"
+            v-model="viewModel.carryFilter"
             label="Carry"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.supportFilter"
+            v-model="viewModel.supportFilter"
             label="Support"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.nukerFilter"
+            v-model="viewModel.nukerFilter"
             label="Nuker"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.disablerFilter"
+            v-model="viewModel.disablerFilter"
             label="Disabler"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.escapeFilter"
+            v-model="viewModel.escapeFilter"
             label="Escape"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.durableFilter"
+            v-model="viewModel.durableFilter"
             label="Durable"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.pusherFilter"
+            v-model="viewModel.pusherFilter"
             label="Pusher"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
         <v-checkbox
-            v-model="store.initiatorFilter"
+            v-model="viewModel.initiatorFilter"
             label="Initiator"
             density="compact"
             hide-details
             class="filter-checkbox"
         />
+        <v-divider
+            color="high-emphasis"
+            variant="solid"
+            thickness="2"
+        />
       </div>
+      <div v-if="props.spyMode" class="filters-group">
+        <v-checkbox
+            v-model="viewModel.showEliminated"
+            label="Show Eliminated"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-divider
+            color="high-emphasis"
+            variant="solid"
+            thickness="2"
+        />
+      </div>
+      <v-btn @click="viewModel.reset()" variant="tonal">reset</v-btn>
     </div>
 
     <div class="heroes-container">
@@ -103,7 +124,7 @@
         <div class="attr-header attr-str">Strength</div>
         <div id="container-Strength" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.groupedHeroes['Strength']"
+              v-for="hero in viewModel.groupedHeroes['Strength']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
@@ -118,7 +139,7 @@
         <div class="attr-header attr-agi">Agility</div>
         <div id="container-Agility" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.groupedHeroes['Agility']"
+              v-for="hero in viewModel.groupedHeroes['Agility']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
@@ -133,7 +154,7 @@
         <div class="attr-header attr-int">Intelligence</div>
         <div id="container-Intelligence" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.groupedHeroes['Intelligence']"
+              v-for="hero in viewModel.groupedHeroes['Intelligence']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
@@ -148,7 +169,7 @@
         <div class="attr-header attr-uni">Universal</div>
         <div id="container-Universal" class="heroes-list">
           <Dota2HeroListCard
-              v-for="hero in store.groupedHeroes['Universal']"
+              v-for="hero in viewModel.groupedHeroes['Universal']"
               class="hero-card"
               :key="hero.id"
               :item="hero"
@@ -170,7 +191,7 @@ import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 
-const store = useDota2HeroLisViewModel()
+const viewModel = useDota2HeroLisViewModel()
 const dataPuckStore = useDataPuckStore()
 
 interface Props {
@@ -185,14 +206,14 @@ onMounted(async () => {
 
 
 function cardClick(id: number) {
-  if(props.spyMode){
-    store.toggleEliminated(id);
+  if (props.spyMode) {
+    viewModel.toggleEliminated(id);
   }
 }
 
 function cardRightClick(id: number) {
-  if(props.spyMode) {
-    store.toggleSpySuspicion(id);
+  if (props.spyMode) {
+    viewModel.toggleSpySuspicion(id);
   }
 }
 
@@ -286,14 +307,16 @@ function cardRightClick(id: number) {
 
 /* Filters */
 .filters {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   flex-shrink: 0;
+  gap: 20px;
 }
 
 .filter-subtitle {
   color: var(--title-color);
   text-align: initial;
-  margin-top: 20px;
   padding-left: 4px;
 }
 
@@ -327,6 +350,5 @@ function cardRightClick(id: number) {
   color: var(--primary-color) !important;
   opacity: 1;
 }
-
 </style>
 
