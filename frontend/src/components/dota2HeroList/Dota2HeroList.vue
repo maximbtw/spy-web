@@ -196,8 +196,9 @@ function cardRightClick(id: number) {
 
 <style scoped>
 .list-container {
-  display: flex;
-  padding: 12px 6px;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
   margin: 0 auto;
   width: 100%;
 }
@@ -206,7 +207,6 @@ function cardRightClick(id: number) {
 .error,
 .empty {
   text-align: center;
-  padding: 48px;
   color: #666;
 }
 
@@ -218,11 +218,13 @@ function cardRightClick(id: number) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .attr-row {
   display: flex;
   align-items: flex-start;
+  width: 100%;
 }
 
 .attr-header {
@@ -266,6 +268,7 @@ function cardRightClick(id: number) {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
+  flex-grow: 1;
 }
 
 .hero-card {
@@ -279,8 +282,8 @@ function cardRightClick(id: number) {
 
 /* Filters */
 .filters {
-  max-width: 200px;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .filter-subtitle {
