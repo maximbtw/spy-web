@@ -7,10 +7,10 @@
 
     --validation-error-color: #d9534f;
 
-    --strength-color: #d8342a;       /* Чистый яркий красный с лёгкой теплотой */
-    --agility-color: #1ecf63;        /* Яркий ядреный зелёный */
-    --intelligence-color: #3ba6ff;   /* Контрастный насыщенный голубой */
-    --universal-color: #d4b06a;      /* Тёплый золотой, ближе к Dota UI */
+    --strength-color: #d8342a;
+    --agility-color: #1ecf63;
+    --intelligence-color: #3ba6ff;
+    --universal-color: #d4b06a;
 
     /* Background Colors */
     --bg-gradient-start: #1a1a1a;
@@ -50,11 +50,34 @@
 /* ============================================
    Background STYLES
    ============================================ */
-
 .container {
     min-height: 100vh;
-    background: linear-gradient(135deg, var(--bg-gradient-start) 0%, #1f1f1f 25%, var(--bg-gradient-mid) 50%, #262626 75%, var(--bg-gradient-end) 100%);
-    padding: 20px;
+    background:
+            linear-gradient(135deg,
+            var(--bg-gradient-start, #121212) 0%,
+            var(--bg-gradient-mid, #202020) 40%,
+            var(--bg-gradient-end, #181818) 100%),
+
+            repeating-linear-gradient(
+                    45deg,
+                    rgba(255,255,255,0.02) 0px,
+                    rgba(255,255,255,0.02) 1px,
+                    transparent 1px,
+                    transparent 3px
+            );
+
+    background-size: 100% 100%, 15px 15px;
+    background-blend-mode: overlay;
+    animation: background-pan 60s linear infinite;
+}
+
+@keyframes background-pan {
+    from {
+        background-position: 0 0, 0 0;
+    }
+    to {
+        background-position: 0 0, 15px 15px;
+    }
 }
 
 /* ============================================
