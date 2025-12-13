@@ -1,9 +1,12 @@
 <template>
   <div class="container">
-    <div class="modal">
+    <div class="modal-overlay">
+    <main class="modal">
       <Dota2HeroesScrollBox/>
-      <h1>SPY <img :src="spyLogo" alt="spy logo" class="spy-logo"> GAME</h1>
-      <p class="subtitle">A social deduction game</p>
+      <div class="app-tittle-container">
+        <AppTittle class="app-tittle"/>
+        <p class="subtitle">A social deduction game</p>
+      </div>
 
       <button @click="handleLogin" class="discord-button">
         <img class="discord-img" :src="discord" alt="discord"/>
@@ -18,6 +21,7 @@
       <p class="info-text">
         You need to log in to play Spy.
       </p>
+    </main>
     </div>
   </div>
 </template>
@@ -27,10 +31,10 @@ import {onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {useAuthStore} from '../stores/authStore.ts'
 
-import spyLogo from '../assets/spy-logo.png'
 import telegram from '../assets/telegram-logo.png';
 import discord from '../assets/discord-logo.png';
 import Dota2HeroesScrollBox from "../components/Dota2HeroesScrollBox.vue";
+import AppTittle from "../components/AppTittle.vue";
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -48,44 +52,20 @@ function handleLogin(): void {
 </script>
 
 <style scoped>
-.container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .modal {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   text-align: center;
   max-width: 400px;
   width: 100%;
 }
 
-h1 {
-  font-size: 2.9em;
-  margin: 0 0 4px 0;
-  color: var(--title-color);
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
-  font-weight: 700;
-  letter-spacing: 2px;
+.app-tittle-container{
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  flex-direction: column;
+  gap:1px
 }
 
-.spy-logo {
-  height: 1em;
-  width: auto;
-  display: inline-block;
-  filter: brightness(60%) saturate(100%) invert(100%) sepia(50%) saturate(100%) hue-rotate(330deg);
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  pointer-events: none;
+.app-tittle{
+  font-size: 48px;
 }
 
 .subtitle {

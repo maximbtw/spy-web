@@ -1,89 +1,73 @@
 <template>
   <div class="container">
-
-    <main class="main-content">
-      <h1>SPY <img :src="spyLogo" alt="spy logo" class="spy-logo"> GAME</h1>
-
-      <div class="actions">
-        <div class="create-room">
-          <button @click="showCreateModal = true" class="btn-primary">
-            ➕ Create Room
-          </button>
-        </div>
-
-        <div class="divider">or</div>
-
-        <div class="join-room">
-          <input
-              v-model="joinCode"
-              @keyup.enter="handleJoin(joinCode)"
-              placeholder="Room code"
-              class="code-input"
-              maxlength="6"
-              style="text-transform: uppercase;"
-          />
-        </div>
-      </div>
-
-
-      <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
-        <div class="modal" @click.stop>
-          <h2>Create New Room</h2>
-          <div class="settings-content">
-            <div class="setting-group">
-              <label>Round Duration (seconds)</label>
-              <input v-model.number="gameSettings.roundDurationInSeconds" type="number" min="30" max="600" />
-            </div>
-            <div class="setting-group">
-              <label>Spies Count</label>
-              <input v-model.number="gameSettings.spiesCount" type="number" min="1" max="5" />
-            </div>
-            <div class="setting-group">
-              <label>Vote Count</label>
-              <input v-model.number="gameSettings.voteCount" type="number" min="1" max="10" />
-            </div>
-          </div>
-          <div class="modal-actions">
-            <button @click="handleCreateRoom" class="btn-primary" :disabled="gameStore.loading">
-              Create
+    <AppHeader/>
+    <div class="modal-overlay">
+      <main class="modal">
+        <AppTittle class="app-tittle"/>
+        <div class="actions">
+          <div class="create-room">
+            <button @click="showCreateModal = true" class="btn-primary">
+              ➕ Create Room
             </button>
-            <button @click="showCreateModal = false" class="btn-secondary">Cancel</button>
+          </div>
+
+          <div class="divider">or</div>
+
+          <div class="join-room">
+            <input
+                v-model="joinCode"
+                @keyup.enter="handleJoin(joinCode)"
+                placeholder="Room code"
+                class="code-input"
+                maxlength="6"
+                style="text-transform: uppercase;"
+            />
           </div>
         </div>
-      </div>
 
-    </main>
 
-    <header class="header">
-      <div class="user-info">
-        <img :src="authStore.user!.avatarUrl" :alt="authStore.user!.username" class="avatar"/>
-        <span>{{ authStore.user?.username }}</span>
-      </div>
-      <button @click="handleLogout" class="logout-btn" title="Logout">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </button>
-    </header>
+        <div v-if="showCreateModal" class="modal-overlay" @click="showCreateModal = false">
+          <div class="modal" @click.stop>
+            <h2>Create New Room</h2>
+            <div class="settings-content">
+              <div class="setting-group">
+                <label>Round Duration (seconds)</label>
+                <input v-model.number="gameSettings.roundDurationInSeconds" type="number" min="30" max="600"/>
+              </div>
+              <div class="setting-group">
+                <label>Spies Count</label>
+                <input v-model.number="gameSettings.spiesCount" type="number" min="1" max="5"/>
+              </div>
+              <div class="setting-group">
+                <label>Vote Count</label>
+                <input v-model.number="gameSettings.voteCount" type="number" min="1" max="10"/>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button @click="handleCreateRoom" class="btn-primary" :disabled="gameStore.loading">
+                Create
+              </button>
+              <button @click="showCreateModal = false" class="btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </div>
 
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import {ref} from 'vue'
 import {useRouter} from 'vue-router'
-import {useAuthStore} from '../stores/authStore.ts'
 import {useGameStore} from "../stores/gameStore.ts";
 import '../assets/dota2heroes.css'
-import spyLogo from '../assets/spy-logo.png'
 import {CreateRoomRequest} from "../types/api.ts";
 import {GameDataPack} from "../types/game/gameDataPack.ts";
+import AppTittle from "../components/AppTittle.vue";
+import AppHeader from "../components/AppHeader.vue";
 
 const router = useRouter()
-const authStore = useAuthStore()
 const gameStore = useGameStore()
 
 const showCreateModal = ref(false)
@@ -114,116 +98,17 @@ async function handleJoin(shortCode: string): Promise<void> {
   await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
-function handleLogout(): void {
-  authStore.logout()
-}
 </script>
 
 <style scoped>
 
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.content-wrapper {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  width: 100%;
-  position: relative;
-}
-
-.header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  z-index: 100;
-  gap: 12px;
+.modal {
   max-width: 400px;
-  width: 100%;
-  margin-top: 16px;
-  z-index: 0;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--subtitle-color);
-  font-size: 0.9em;
-}
-
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--modal-border);
-  display: none;
-}
-
-.logout-btn {
-  background: none;
-  color: var(--subtitle-color);
-  border: none;
-  padding: 4px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.logout-btn:hover {
-  color: #d32f2f;
-  background: rgba(211, 47, 47, 0.1);
-}
-
-.logout-btn:active {
-  opacity: 0.8;
-}
-
-.main-content {
-  width: 400px;
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid var(--modal-border);
-  padding: 24px 48px 48px 48px;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
-  position: relative;
-  z-index: 1;
   text-align: center;
-  flex-shrink: 0;
 }
 
-h1 {
-  margin: 0 0 32px 0;
-  color: var(--title-color);
-  text-align: center;
-  font-size: 2.5em;
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
-  font-weight: 700;
-  letter-spacing: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.spy-logo {
-  height: 1em;
-  width: auto;
-  display: inline-block;
-  filter: brightness(60%) saturate(100%) invert(100%) sepia(50%) saturate(100%) hue-rotate(330deg);
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  pointer-events: none;
+.app-tittle {
+  margin-bottom: 32px;
 }
 
 .actions {

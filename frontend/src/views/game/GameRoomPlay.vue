@@ -1,38 +1,37 @@
 ﻿<template>
   <GameVoteModal/>
 
-  <main class="main-content">
-    <div class="top-container">
-      <div class="game-info">
-        <GameTimer></GameTimer>
-        <div v-if="viewModel.me.isSpy">
-          Ты шпион!
-        </div>
-        <div v-else>
-          <Dota2HeroListCard
-              v-if="viewModel.dataPuck == GameDataPack.DotaHeroes"
-              class="target-hero"
-              :key="viewModel.spyTargetDota2Hero.id"
-              :item="viewModel.spyTargetDota2Hero"
-          />
-        </div>
+  <div class="top-container">
+    <div class="game-info">
+      <GameTimer></GameTimer>
+      <div v-if="viewModel.me.isSpy">
+        Ты шпион!
       </div>
-
-      <div class="info-container">
-        <div class="players-container">
-          <div class="player" v-for="player in viewModel.players" :key="player.userId">
-            <PlayerCard :player="player" />
-            <button
-                v-if="player.userId != viewModel.me.userId"
-                :disabled="!viewModel.canVote"
-                @click="gameStore.startVoting(player.userId)">Accuse</button>
-          </div>
-        </div>
-
+      <div v-else>
+        <Dota2HeroListCard
+            v-if="viewModel.dataPuck == GameDataPack.DotaHeroes"
+            class="target-hero"
+            :key="viewModel.spyTargetDota2Hero.id"
+            :item="viewModel.spyTargetDota2Hero"
+        />
       </div>
     </div>
-    <Dota2HeroList :spy-mode="!viewModel.me.isSpy"></Dota2HeroList>
-  </main>
+
+    <div class="info-container">
+      <div class="players-container">
+        <div class="player" v-for="player in viewModel.players" :key="player.userId">
+          <PlayerCard :player="player"/>
+          <button
+              v-if="player.userId != viewModel.me.userId"
+              :disabled="!viewModel.canVote"
+              @click="gameStore.startVoting(player.userId)">Accuse
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <Dota2HeroList :spy-mode="!viewModel.me.isSpy"></Dota2HeroList>
 </template>
 
 <script setup lang="ts">
@@ -51,32 +50,24 @@ const viewModel = useGameViewModel();
 </script>
 
 <style scoped>
-.main-content {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  min-height: 100vh;
-}
-
-.top-container{
+.top-container {
   display: flex;
   justify-content: left;
 }
 
-.game-info{
+.game-info {
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.target-hero{
+.target-hero {
   width: 120px;
   height: 60px;
 }
 
-.info-container{
+.info-container {
   display: flex;
   justify-content: space-between;
 }
@@ -92,7 +83,7 @@ const viewModel = useGameViewModel();
   padding-top: 30px;
 }
 
-.player{
+.player {
   display: flex;
   flex-direction: column;
   justify-content: center;

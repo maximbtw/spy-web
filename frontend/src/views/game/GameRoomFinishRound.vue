@@ -1,5 +1,5 @@
 ﻿<template>
-  <main class="main-content">
+  <main class="modal">
     <div class="players-container">
       <div class="player-wrapper"
            v-for="player in viewModel.players"

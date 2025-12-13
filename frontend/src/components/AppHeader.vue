@@ -1,6 +1,6 @@
 ﻿<template>
   <header class="page-header">
-    <div class="header-title"> Spy Game</div>
+    <AppTittle class="app-tittle" @click="handleToHomeClick"/>
 
     <div v-if="authStore.user" class="user-info">
       <img :src="authStore.user.avatarUrl" :alt="authStore.user.username" class="avatar"/>
@@ -15,8 +15,14 @@
 <script setup lang="ts">
 import {useAuthStore} from "../stores/authStore.ts";
 import logout from "../assets/logout.png";
+import AppTittle from "./AppTittle.vue";
+import router from "../router";
 
 const authStore = useAuthStore()
+
+async function handleToHomeClick() {
+  await router.push('/rooms')
+}
 
 function handleLogout(): void {
   authStore.logout()
@@ -34,11 +40,26 @@ function handleLogout(): void {
   gap: 12px;
   padding: 12px 24px;
   transition: background 0.4s ease, box-shadow 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+
+  border-radius: 0 0 12px 12px;
+  overflow: visible;
 }
 
-.header-title {
-  color: var(--title-color);
+.page-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 8px; /* высота тени */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  border-radius: 0 0 12px 12px; /* совпадает с элементом */
+  pointer-events: none;
+}
+
+.app-tittle {
+  font-size: 16px;
+  user-select: none;
 }
 
 .user-info {

@@ -1,6 +1,6 @@
 ﻿<template>
-  <main class="main-content">
-    <div class="from">
+  <div class="modal-overlay">
+    <main class="modal">
       <div class="room-code-display">
         {{ gameViewModel.game?.shortCode }}
         <button @click="copyRoomCode" class="copy-btn">
@@ -27,8 +27,9 @@
         <button class="btn-secondary" @click="handleCancel">Cancel</button>
         <button class="btn-primary" @click="handleStartRound" :disabled="!gameViewModel.me!.isHost">Start Game</button>
       </div>
-    </div>
-  </main>
+
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -76,23 +77,9 @@ function copyRoomCode(): void {
 </script>
 
 <style scoped>
-.main-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-}
-
-.from{
+.modal {
   max-width: 600px;
   width: 100%;
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid var(--modal-border);
-  padding: 24px 48px 48px 48px;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px var(--modal-shadow), 0 0 40px var(--modal-shadow-inner);
-  position: relative;
-  z-index: 1;
 }
 
 .error {

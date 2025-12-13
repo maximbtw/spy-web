@@ -1,6 +1,6 @@
 <template>
   <div class="container">
-    <CustomHeader/>
+    <AppHeader/>
 
     <div v-if="loading" class="loading">
       <p>Loading...</p>
@@ -39,7 +39,7 @@ import GameRoomPlay from "./game/GameRoomPlay.vue";
 import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
-import CustomHeader from "../components/CustomHeader.vue";
+import AppHeader from "../components/AppHeader.vue";
 import {useDataPuckStore} from "../stores/dataPuckStore.ts";
 
 const route = useRoute()
