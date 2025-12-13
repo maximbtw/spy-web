@@ -57,11 +57,11 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
             return false;
         }
         
-        // if (!player.IsSpy)
-        // {
-        //     await SendUnexpectedErrorToCaller("Player is not spy");
-        //     return false;
-        // }
+        if (!player.IsSpy)
+        {
+            await SendUnexpectedErrorToCaller("Player is not spy");
+            return false;
+        }
 
         if (gameRoom.DataPuckItems.All(x => x.ItemId != targetId))
         {

@@ -40,12 +40,13 @@
               class="target-hero-card"
               :key="viewModel.spyTargetDota2Hero.id"
               :item="viewModel.spyTargetDota2Hero"
+              :spy-mode="false"
           />
         </div>
       </div>
     </div>
 
-    <Dota2HeroList :spy-mode="!viewModel.me.isSpy" class="hero-list-section"></Dota2HeroList>
+    <Dota2HeroList :spy-mode="viewModel.me.isSpy" class="hero-list-section"></Dota2HeroList>
 
   </main>
 

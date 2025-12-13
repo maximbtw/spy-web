@@ -109,6 +109,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              :spy-mode="spyMode"
           />
         </div>
       </div>
@@ -123,6 +124,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              :spy-mode="spyMode"
           />
         </div>
       </div>
@@ -137,6 +139,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              :spy-mode="spyMode"
           />
         </div>
       </div>
@@ -151,6 +154,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              :spy-mode="spyMode"
           />
         </div>
       </div>
@@ -181,11 +185,15 @@ onMounted(async () => {
 
 
 function cardClick(id: number) {
-  store.toggleEliminated(id);
+  if(props.spyMode){
+    store.toggleEliminated(id);
+  }
 }
 
 function cardRightClick(id: number) {
-  store.toggleSpySuspicion(id);
+  if(props.spyMode) {
+    store.toggleSpySuspicion(id);
+  }
 }
 
 </script>

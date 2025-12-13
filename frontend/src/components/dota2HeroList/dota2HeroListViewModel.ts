@@ -1,10 +1,9 @@
 ﻿import {defineStore} from "pinia";
-import {computed, reactive, ref} from "vue";
+import {computed, ref, shallowRef, watch} from "vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
-import {dota2HeroListItem} from "./dota2HeroListItem.ts";
-import {Dota2HeroListHelper} from "./dota2HeroListHelper.ts";
 import {useGameStore} from "../../stores/gameStore.ts";
 import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
+import {Dota2Hero} from "../../types/api.ts";
 
 export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () => {
     const dataPuckStore = useDataPuckStore();
@@ -24,6 +23,26 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     const pusherFilter = ref(true);
     const initiatorFilter = ref(true);
 
+    const dataPuckStateMap = shallowRef(
+        new Map<number, GameDataPuckItemState>()
+    )
+
+    watch(
+        () => gameStore.gameRoom?.dataPuckItems,
+        (items) => {
+            if (!items) return
+
+            const map = new Map<number, GameDataPuckItemState>()
+            for (const item of items) {
+                map.set(item.itemId, item.state)
+            }
+
+            dataPuckStateMap.value = map
+        },
+        { immediate: true }
+    )
+
+
     const enabledRoles = computed(() => {
         const roles: string[] = []
 
@@ -39,13 +58,12 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         return roles
     })
 
-    const heroes = computed( ()=>
-        dataPuckStore.dota2Heroes.map(hero => {
-            const gameItem = gameStore.gameRoom?.dataPuckItems.find(x=>x.itemId === hero.id)
+    const heroes = computed(() => dataPuckStore.dota2Heroes)
 
-            return reactive(Dota2HeroListHelper.mapToListItem(hero, gameItem?.state ?? GameDataPuckItemState.None));
-        })
-    )
+    function getHeroState(heroId: number): GameDataPuckItemState {
+        return dataPuckStateMap.value.get(heroId)
+            ?? GameDataPuckItemState.None
+    }
 
     const showHeroIds = computed(()=> gameStore.gameRoom?.dataPuckItems.map(x=>x.itemId))
 
@@ -85,7 +103,7 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     })
 
     const groupedHeroes = computed(() => {
-        const grouped: Record<string, dota2HeroListItem[]> = {}
+        const grouped: Record<string, Dota2Hero[]> = {}
         filteredHeroes.value.forEach(hero => {
             if (!grouped[hero.primary_attr]) grouped[hero.primary_attr] = []
             grouped[hero.primary_attr].push(hero)
@@ -96,7 +114,9 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     async function toggleEliminated(id: number) {
         const hero = heroes.value.find(h => h.id === id)
         if (!hero) return
-        if (hero.state === GameDataPuckItemState.Eliminated){
+        const state = getHeroState(id);
+
+        if (state === GameDataPuckItemState.Eliminated){
             await gameStore.setDataPuckItemState(id, GameDataPuckItemState.None)
         } else{
             await gameStore.setDataPuckItemState(id, GameDataPuckItemState.Eliminated)
@@ -106,7 +126,9 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     async function toggleSpySuspicion(id: number) {
         const hero = heroes.value.find(h => h.id === id)
         if (!hero) return
-        if (hero.state === GameDataPuckItemState.Suspicious){
+        const state = getHeroState(id);
+
+        if (state === GameDataPuckItemState.Suspicious){
             await gameStore.setDataPuckItemState(id, GameDataPuckItemState.None)
         } else{
             await gameStore.setDataPuckItemState(id, GameDataPuckItemState.Suspicious)
@@ -122,6 +144,7 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         error,
         toggleEliminated,
         toggleSpySuspicion,
+        getHeroState,
 
         searchText,
 
