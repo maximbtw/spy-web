@@ -3,6 +3,7 @@ import {GameRoomSettings} from "./gameRoomSettings.ts";
 import {GameState} from "./gameState.ts";
 import {GameVote} from "./gameVote.ts";
 import {GameResultDetails} from "./gameResultDetails.ts";
+import {GameDataPuckItem} from "./gameDataPuckItem.ts";
 
 export interface GameRoom {
     id: string
@@ -14,5 +15,5 @@ export interface GameRoom {
     roundStartedAt: string | null
     vote: GameVote | null,
     roundDetails: GameResultDetails | null
-    dataPuckItemIds: number[]
+    dataPuckItems: GameDataPuckItem[]
 }

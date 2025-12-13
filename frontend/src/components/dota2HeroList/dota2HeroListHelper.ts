@@ -1,8 +1,9 @@
 ﻿import {Dota2Hero} from "../../types/api.ts";
 import {dota2HeroListItem} from "./dota2HeroListItem.ts";
+import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
 
 export class Dota2HeroListHelper {
-    public static mapToListItem(hero: Dota2Hero): dota2HeroListItem {
+    public static mapToListItem(hero: Dota2Hero, state: GameDataPuckItemState): dota2HeroListItem {
         return {
             id: hero.id,
             localized_name: hero.localized_name,
@@ -11,8 +12,7 @@ export class Dota2HeroListHelper {
             roles: hero.roles,
             url: hero.url,
             imageUrl: hero.imageUrl,
-            eliminated: false,
-            spySuspicion: false
+            state: state
         }
     }
 }

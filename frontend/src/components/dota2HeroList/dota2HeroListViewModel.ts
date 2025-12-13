@@ -4,6 +4,7 @@ import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 import {dota2HeroListItem} from "./dota2HeroListItem.ts";
 import {Dota2HeroListHelper} from "./dota2HeroListHelper.ts";
 import {useGameStore} from "../../stores/gameStore.ts";
+import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
 
 export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () => {
     const dataPuckStore = useDataPuckStore();
@@ -38,10 +39,15 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         return roles
     })
 
-    const heroes = ref(
-        dataPuckStore.dota2Heroes.map(hero => reactive(Dota2HeroListHelper.mapToListItem(hero)))
+    const heroes = computed( ()=>
+        dataPuckStore.dota2Heroes.map(hero => {
+            const gameItem = gameStore.gameRoom?.dataPuckItems.find(x=>x.itemId === hero.id)
+
+            return reactive(Dota2HeroListHelper.mapToListItem(hero, gameItem?.state ?? GameDataPuckItemState.None));
+        })
     )
-    const showHeroIds = computed(()=> gameStore.gameRoom?.dataPuckItemIds)
+
+    const showHeroIds = computed(()=> gameStore.gameRoom?.dataPuckItems.map(x=>x.itemId))
 
     const loading = computed(()=>dataPuckStore.loading)
     const error = computed(()=>dataPuckStore.error)
@@ -87,20 +93,24 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         return grouped
     })
 
-    function toggleEliminated(id: number) {
+    async function toggleEliminated(id: number) {
         const hero = heroes.value.find(h => h.id === id)
         if (!hero) return
-
-        hero.spySuspicion = false
-        hero.eliminated = !hero.eliminated
+        if (hero.state === GameDataPuckItemState.Eliminated){
+            await gameStore.setDataPuckItemState(id, GameDataPuckItemState.None)
+        } else{
+            await gameStore.setDataPuckItemState(id, GameDataPuckItemState.Eliminated)
+        }
     }
 
-    function toggleSpySuspicion(id: number) {
+    async function toggleSpySuspicion(id: number) {
         const hero = heroes.value.find(h => h.id === id)
         if (!hero) return
-
-        hero.eliminated = false
-        hero.spySuspicion = !hero.spySuspicion
+        if (hero.state === GameDataPuckItemState.Suspicious){
+            await gameStore.setDataPuckItemState(id, GameDataPuckItemState.None)
+        } else{
+            await gameStore.setDataPuckItemState(id, GameDataPuckItemState.Suspicious)
+        }
     }
 
     return {

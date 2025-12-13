@@ -8,12 +8,13 @@ public class GameRoom
     public GameRoomSettings Settings { get; set; } = null!;
     public List<Player> Players { get; set; } = new();
     public List<int> DataPuckItemIds { get; set; } = new();
-    public GameVote? Vote { get; set; } = null!;
+    public GameVote? Vote { get; set; }
     public int? SpyTargetId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
     public DateTime? RoundStartedAt { get; set; }
-    public GameRoundResultDetails? RoundDetails { get; set; } = null!;
+    public GameRoundResultDetails? RoundDetails { get; set; }
+    public List<GameDataPuckItem> DataPuckItems { get; set; } = new();
 }
 
 public class GameRoomSettings
@@ -56,8 +57,20 @@ public class GameRoundResultDetails
 public class GameResultDetailsItem
 {
     public string UserId { get; set; } = string.Empty;
-    
     public int Difference { get; set; }
+}
+
+public class GameDataPuckItem
+{
+    public int ItemId { get; set; }
+    public DataDataPuckItemCardState State { get; set; }
+}
+
+public enum DataDataPuckItemCardState
+{
+    None,
+    Eliminated,
+    Suspicious
 }
 
 public enum GameState

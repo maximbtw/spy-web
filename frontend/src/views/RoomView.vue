@@ -1,12 +1,7 @@
 <template>
   <div class="container">
     <AppHeader/>
-
-    <div v-if="loading" class="loading">
-      <p>Loading...</p>
-    </div>
-
-    <div v-else-if="!viewModel?.game" class="error">
+    <div v-if="!viewModel?.game" class="error">
       <p>Room not found</p>
       <button @click="$router.push('/rooms')" class="btn-primary">Go to Rooms</button>
     </div>

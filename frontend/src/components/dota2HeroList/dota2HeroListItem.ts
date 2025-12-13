@@ -1,4 +1,6 @@
-﻿export interface dota2HeroListItem {
+﻿import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
+
+export interface dota2HeroListItem {
     id: number
     localized_name: string
     primary_attr: string
@@ -6,6 +8,5 @@
     roles: string[]
     url: string
     imageUrl: string
-    eliminated: boolean
-    spySuspicion: boolean
+    state: GameDataPuckItemState
 }

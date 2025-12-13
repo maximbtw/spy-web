@@ -2,8 +2,8 @@
   <div
       class="hero-card"
       :class="{
-      eliminated: item.eliminated,
-      spySuspicion: item.spySuspicion,
+      eliminated: item.state === GameDataPuckItemState.Eliminated,
+      suspicion: item.state === GameDataPuckItemState.Suspicious,
     }"
       @contextmenu.prevent="handleRightClick"
   >
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import {dota2HeroListItem} from "./dota2HeroListItem.ts";
+import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
 
 interface Props {
   item: dota2HeroListItem
@@ -74,7 +75,7 @@ function handleRightClick(): void {
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-.spySuspicion {
+.suspicion {
   border: 2px solid var(--primary-color) !important;
   animation: box-glow 1.2s ease-in-out infinite alternate !important;
 }

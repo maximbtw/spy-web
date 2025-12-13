@@ -181,15 +181,11 @@ onMounted(async () => {
 
 
 function cardClick(id: number) {
-  if (props.spyMode) {
-    store.toggleEliminated(id);
-  }
+  store.toggleEliminated(id);
 }
 
 function cardRightClick(id: number) {
-  if (props.spyMode) {
-    store.toggleSpySuspicion(id);
-  }
+  store.toggleSpySuspicion(id);
 }
 
 </script>
