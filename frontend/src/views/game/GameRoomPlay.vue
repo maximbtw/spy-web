@@ -6,7 +6,7 @@
         <div class="player-card-wrapper" v-for="player in viewModel.players" :key="player.userId">
           <PlayerCard :player="player"/>
           <div class="player-points">
-            Очки: <span>{{ player.points }}</span>
+            Points: <span>{{ player.points }}</span>
           </div>
           <v-btn
               v-if="player.userId != viewModel.me.userId"

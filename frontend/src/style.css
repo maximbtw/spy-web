@@ -68,17 +68,8 @@
 
     background-size: 100% 100%, 15px 15px;
     background-blend-mode: overlay;
-    animation: background-pan 60s linear infinite;
 }
 
-@keyframes background-pan {
-    from {
-        background-position: 0 0, 0 0;
-    }
-    to {
-        background-position: 0 0, 15px 15px;
-    }
-}
 
 /* ============================================
    Modal STYLES

@@ -3,9 +3,11 @@ import {computed, reactive, ref} from "vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 import {dota2HeroListItem} from "./dota2HeroListItem.ts";
 import {Dota2HeroListHelper} from "./dota2HeroListHelper.ts";
+import {useGameStore} from "../../stores/gameStore.ts";
 
-export const useDota2HeroListStore = defineStore('dota2Heroes', () => {
+export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () => {
     const dataPuckStore = useDataPuckStore();
+    const gameStore = useGameStore();
 
     const searchText = ref("")
 
@@ -39,7 +41,7 @@ export const useDota2HeroListStore = defineStore('dota2Heroes', () => {
     const heroes = ref(
         dataPuckStore.dota2Heroes.map(hero => reactive(Dota2HeroListHelper.mapToListItem(hero)))
     )
-    const showHeroIds = ref<number[] | null>(null)
+    const showHeroIds = computed(()=> gameStore.gameRoom?.dataPuckItemIds)
 
     const loading = computed(()=>dataPuckStore.loading)
     const error = computed(()=>dataPuckStore.error)

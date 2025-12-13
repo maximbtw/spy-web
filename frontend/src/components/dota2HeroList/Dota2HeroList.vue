@@ -162,11 +162,11 @@
 
 <script setup lang="ts">
 import {onMounted} from 'vue'
-import {useDota2HeroListStore} from "./dota2HeroListStore.ts";
+import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 
-const store = useDota2HeroListStore()
+const store = useDota2HeroLisViewModel()
 const dataPuckStore = useDataPuckStore()
 
 interface Props {

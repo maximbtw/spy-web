@@ -14,4 +14,5 @@ export interface GameRoom {
     roundStartedAt: string | null
     vote: GameVote | null,
     roundDetails: GameResultDetails | null
+    dataPuckItemIds: number[]
 }
