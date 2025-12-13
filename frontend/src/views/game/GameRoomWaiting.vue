@@ -4,7 +4,7 @@
       <div class="room-code-display">
         {{ gameViewModel.game?.shortCode }}
         <button @click="copyRoomCode" class="copy-btn">
-          <img class="copy-img" :src="copy" alt="Copy Img"/>
+          <v-icon icon="mdi-content-copy" size="30"></v-icon>
         </button>
       </div>
 
@@ -24,8 +24,17 @@
       </div>
 
       <div class="button-group">
-        <button class="btn-secondary" @click="handleCancel">Cancel</button>
-        <button class="btn-primary" @click="handleStartRound" :disabled="!gameViewModel.me!.isHost">Start Game</button>
+        <v-btn
+            variant="text"
+            class="btn-secondary"
+            @click="handleCancel"
+        >back</v-btn>
+        <v-btn
+            class="btn-primary"
+            @click="handleStartRound"
+            :loading="gameStore.loading"
+            :disabled="!gameViewModel.me!.isHost"
+        >start game</v-btn>
       </div>
 
     </main>
@@ -38,7 +47,6 @@ import {useRouter} from "vue-router";
 import {computed, ref, onMounted, onUnmounted} from "vue";
 import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
-import copy from "../../assets/copy.png";
 
 const router = useRouter()
 
@@ -159,7 +167,7 @@ function copyRoomCode(): void {
 }
 
 .copy-btn:hover {
-  color: var(--title-color);
+  color: var(--primary-color);
   transform: scale(1.1);
 }
 
@@ -167,14 +175,5 @@ function copyRoomCode(): void {
   transform: scale(0.95);
 }
 
-.copy-img {
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 24px;
-  height: 24px;
-  opacity: 1;
-  filter: hue-rotate(0deg) saturate(500%) brightness(0.8);
-}
 
 </style>
