@@ -64,8 +64,6 @@ function handleRightClick(): void {
 
 .hero-card:hover {
   transform: translateY(-4px);
-  border-color: var(--dota-discord-hover-border);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .eliminated {
@@ -77,12 +75,8 @@ function handleRightClick(): void {
 }
 
 .spySuspicion {
-  border-color: #ff2a2a !important;
-  box-shadow:
-      0 0 10px rgba(255, 42, 42, 0.7),
-      0 0 20px rgba(255, 42, 42, 0.5),
-      0 0 30px rgba(255, 42, 42, 0.35) !important;
-  filter: brightness(1.15);
+  border: 2px solid var(--primary-color) !important;
+  animation: box-glow 1.2s ease-in-out infinite alternate !important;
 }
 
 .hero-image {

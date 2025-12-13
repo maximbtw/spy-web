@@ -12,26 +12,90 @@
   </div>
   <div v-else class="list-container">
     <div class="filters">
-      <h1>Filters</h1>
-      <input
+      <v-text-field
           v-model="store.searchText"
-          type="text"
           class="hero-search-input"
           placeholder="Search hero..."
-      />
+          variant="solo-filled"
+          density="compact"
+          hide-details/>
 
-      <h2>Attack</h2>
-      <CustomFilterCheckBox v-model="store.rangedFilter" id="RangedFilter" label="Ranged" />
-      <CustomFilterCheckBox v-model="store.meleeFilter" id="meleeFilter" label="Melee" />
-      <h2>Roles</h2>
-      <CustomFilterCheckBox v-model="store.carryFilter" id="carryFilter" label="Carry" />
-      <CustomFilterCheckBox v-model="store.supportFilter" id="supportFilter" label="Support" />
-      <CustomFilterCheckBox v-model="store.nukerFilter" id="nukerFilter" label="Nuker" />
-      <CustomFilterCheckBox v-model="store.disablerFilter" id="disablerFilter" label="Disabler" />
-      <CustomFilterCheckBox v-model="store.escapeFilter" id="escapeFilter" label="Escape" />
-      <CustomFilterCheckBox v-model="store.durableFilter" id="durableFilter" label="Durable" />
-      <CustomFilterCheckBox v-model="store.pusherFilter" id="pusherFilter" label="Pusher" />
-      <CustomFilterCheckBox v-model="store.initiatorFilter" id="initiatorFilter" label="Initiator" />
+      <h2 class="filter-subtitle">Attack</h2>
+      <div class="filters-group">
+        <v-checkbox
+            v-model="store.rangedFilter"
+            label="Ranged"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.meleeFilter"
+            label="Melee"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+      </div>
+      <h2 class="filter-subtitle">Roles</h2>
+      <div class="filters-group">
+        <v-checkbox
+            v-model="store.carryFilter"
+            label="Carry"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.supportFilter"
+            label="Support"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.nukerFilter"
+            label="Nuker"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.disablerFilter"
+            label="Disabler"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.escapeFilter"
+            label="Escape"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.durableFilter"
+            label="Durable"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.pusherFilter"
+            label="Pusher"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+        <v-checkbox
+            v-model="store.initiatorFilter"
+            label="Initiator"
+            density="compact"
+            hide-details
+            class="filter-checkbox"
+        />
+      </div>
     </div>
 
     <div class="heroes-container">
@@ -101,7 +165,6 @@ import {onMounted} from 'vue'
 import {useDota2HeroListStore} from "./dota2HeroListStore.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
-import CustomFilterCheckBox from "../CustomFilterCheckBox.vue";
 
 const store = useDota2HeroListStore()
 const dataPuckStore = useDataPuckStore()
@@ -148,10 +211,8 @@ function cardRightClick(id: number) {
 }
 
 .error {
-  color: #dc2626;
+  color: var(--validation-error-color);
 }
-
-
 
 .heroes-container {
   display: flex;
@@ -216,8 +277,48 @@ function cardRightClick(id: number) {
   flex-direction: column;
 }
 
-.hero-card:hover {
-  transform: translateY(-3px);
+/* Filters */
+.filters {
+  max-width: 200px;
+  width: 100%;
+}
+
+.filter-subtitle {
+  color: var(--title-color);
+  text-align: initial;
+  margin-top: 20px;
+  padding-left: 4px;
+}
+
+.filter-checkbox {
+  margin-top: -4px;
+  margin-bottom: -4px;
+}
+
+.filter-checkbox :deep(.v-label) {
+  color: var(--primary-color) !important;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.filter-checkbox :deep(.v-icon) {
+  color: var(--modal-border) !important;
+  opacity: 0.7;
+  transition: all 0.2s ease;
+}
+
+.filter-checkbox :deep(.v-selection-control--dirty .v-icon) {
+  color: var(--primary-color) !important;
+  opacity: 1;
+}
+
+.filter-checkbox :deep(.v-selection-control):hover .v-label {
+  color: var(--title-color) !important; /* Делаем текст ярче */
+}
+
+.filter-checkbox :deep(.v-selection-control):hover .v-icon {
+  color: var(--primary-color) !important;
+  opacity: 1;
 }
 
 </style>
