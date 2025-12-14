@@ -26,14 +26,14 @@ const heroes = Array.from({length: 120}, (_, i) => i)
 }
 
 .scroll-container {
-  border: 2px solid var(--modal-border);
+  border: 2px solid var(--border);
   border-radius: 12px;
   padding: 8px;
   margin-bottom: 12px;
   box-shadow: 0 4px 15px var(rgba(0, 0, 0, 0.1)), inset 0 1px 0 var(rgba(0, 0, 0, 0.08)), inset 0 0 20px var(rgba(0, 0, 0, 0.05));
   overflow: hidden;
   position: relative;
-  background: linear-gradient(145deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  background: linear-gradient(145deg, var(--v-theme-background) 0%, var(--bg-gradient-end) 100%);
   width: 100%;
 }
 

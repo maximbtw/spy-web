@@ -25,7 +25,7 @@
       <GameTimer class="game-timer"></GameTimer>
 
       <div class="role-display" :class="{'is-spy': viewModel.me.isSpy}">
-        <h2 class="role-title">
+        <h2 class="role-title"  :class="{'is-spy': viewModel.me.isSpy}">
           <span v-if="viewModel.me.isSpy">YOU ARE THE SPY!</span>
           <span v-else>target</span>
         </h2>
@@ -94,8 +94,7 @@ function handleCardSelect(id: number) {
   flex: 2 1 auto;
   min-width: 400px;
   padding: 15px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 2px solid var(--modal-border);
+  background: rgb(var(--v-theme-background));
   border-radius: 12px;
 }
 
@@ -105,7 +104,6 @@ function handleCardSelect(id: number) {
 .game-status-header {
   flex: 1 1 auto;
   min-width: 250px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -129,7 +127,6 @@ function handleCardSelect(id: number) {
   padding: 15px;
   border-radius: 8px;
   text-align: center;
-  border: 2px solid var(--subtitle-color);
   transition: all 0.3s ease;
 }
 
@@ -137,21 +134,15 @@ function handleCardSelect(id: number) {
   font-size: 1.4rem;
   font-weight: 700;
   margin-bottom: 10px;
-  color: var(--title-color);
   text-transform: uppercase;
 }
 
-/* Визуальный акцент для Шпиона (агрессивный красный) */
-.role-display.is-spy {
-  border-color: var(--primary-color) !important;
-  background: rgba(217, 74, 83, 0.1);
-  box-shadow: 0 0 10px rgba(217, 74, 83, 0.5);
+.role-title.is-spy{
+  color: rgb(var(--v-theme-primary)) !important;
   animation: text-glow 2s infinite alternate;
 }
 
 .spy-instruction {
-  color: var(--subtitle-color);
-  font-style: italic;
   font-size: 1.1em;
 }
 
@@ -160,17 +151,20 @@ function handleCardSelect(id: number) {
   max-width: 150px;
   height: auto;
   margin: 0 auto;
+  box-shadow: none !important;
+  background: rgb(var(--v-theme-background));
 }
-
+.target-hero-card:hover {
+  transform: none !important;
+}
 
 /* ----------------------------------- */
 /* Стили списка игроков */
 /* ----------------------------------- */
 .players-section h3 {
-  color: var(--title-color);
   margin-bottom: 10px;
   font-size: 1.2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgb(var(--v-theme-surface));
   padding-bottom: 5px;
 }
 
@@ -190,22 +184,14 @@ function handleCardSelect(id: number) {
 }
 
 .player-points {
-  font-size: 0.9em;
-  color: var(--subtitle-color); /* Серый/менее яркий текст */
-  margin-bottom: 4px; /* Отступ перед кнопкой */
-  font-weight: 500;
+  font-size: 0.8em;
+  margin-bottom: 4px;
 }
 
 .player-points span {
   font-size: 1.1em;
-  color: var(--title-color); /* Яркий/белый цвет для самого значения */
   font-weight: 700;
 }
 
-.accuse-btn {
-  width: 100%;
-  max-width: 120px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
+
 </style>

@@ -43,8 +43,8 @@
       </div>
 
       <div class="button-group">
-        <v-btn class="btn-secondary" @click="handleCancel" variant="tonal">Finish Game</v-btn>
-        <v-btn class="btn-primary" @click="handleStartRound" color="success" variant="flat">Continue</v-btn>
+        <v-btn class="btn-secondary" @click="handleCancel" variant="flat">Finish Game</v-btn>
+        <v-btn class="btn-primary" @click="handleStartRound" variant="elevated">Continue</v-btn>
       </div>
 
     </main>
@@ -80,8 +80,8 @@ async function handleCancel(): Promise<void> {
 }
 
 .summary-title {
-  color: var(--primary-color);
-  border-bottom: 2px solid var(--primary-color);
+  color: rgb(var(--v-theme-primary));
+  border-bottom: 2px solid rgb(var(--v-theme-primary));
   text-transform: uppercase;
   font-size: 2rem;
   letter-spacing: 3px;
@@ -89,7 +89,6 @@ async function handleCancel(): Promise<void> {
   margin-bottom: 10px;
 }
 
-/* Сетка карточек */
 .players-grid {
   display: flex;
   flex-wrap: wrap;
@@ -99,29 +98,21 @@ async function handleCancel(): Promise<void> {
   padding: 10px;
 }
 
-/* === КАРТОЧКА ИГРОКА === */
 .player-card {
   display: flex;
   flex-direction: column;
   align-items: center;
 
   /* Glassmorphism эффект */
-  background: rgba(30, 30, 35, 0.6);
+  background: rgb(var(--v-theme-background));
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 2px solid rgb(var(--v-theme-border));
 
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 20px 16px;
   width: 220px;
   position: relative;
   transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
-}
-
-.player-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-  background: rgba(40, 40, 45, 0.8);
 }
 
 /* 1. Аватар и Бейдж */
@@ -147,25 +138,22 @@ async function handleCancel(): Promise<void> {
   border-radius: 20px;
   font-weight: 800;
   font-size: 0.95rem;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.4);
-  border: 2px solid #1e1e23; /* Цвет фона карточки для "выреза" */
 }
 
 .badge-positive {
-  background: linear-gradient(135deg, #4caf50, #2e7d32);
-  color: white;
+  background: rgb(var(--v-theme-success));
+  color: rgb(var(--v-theme-background));
 }
 
 .badge-negative {
-  background: linear-gradient(135deg, #ff5252, #c62828);
-  color: white;
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-background));
 }
 
 /* 2. Имя */
 .player-name {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #fff;
   margin-bottom: 16px;
   text-align: center;
   width: 100%;
@@ -180,7 +168,6 @@ async function handleCancel(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  background: rgba(0, 0, 0, 0.2);
   padding: 10px;
   border-radius: 12px;
 }
@@ -208,7 +195,7 @@ async function handleCancel(): Promise<void> {
 .old-score .value {
   font-size: 1rem;
   color: rgba(255, 255, 255, 0.6);
-  text-decoration: line-through; /* Опционально: зачеркнуть старое */
+  text-decoration: line-through;
   text-decoration-color: rgba(255,255,255,0.3);
 }
 
@@ -221,7 +208,7 @@ async function handleCancel(): Promise<void> {
 /* Новые очки */
 .new-score .value {
   font-size: 1.3rem;
-  color: var(--title-color, #fff); /* Или золотой цвет */
+  color: var(--title-color, #fff);
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
 }
 

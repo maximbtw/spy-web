@@ -19,7 +19,7 @@
             :player="player"/>
       </div>
 
-      <div v-if="gameStore.error" class="error">
+      <div v-if="gameStore.error" class="not-found-container">
         {{ gameStore.error }}
       </div>
 
@@ -90,15 +90,14 @@ function copyRoomCode(): void {
   width: 100%;
 }
 
-.error {
-  color: var(--validation-error-color);
+.not-found-container {
+  color: rgb(var(--v-theme-error));
 }
 
 .status-text {
   font-size: 1.2rem;
   margin-bottom: 24px;
   font-weight: 500;
-  color: var(--subtitle-color);
   text-align: center;
   user-select: none;
 }
@@ -139,13 +138,11 @@ function copyRoomCode(): void {
   justify-content: center;
   font-size: 2.5em;
   font-weight: 700;
-  color: var(--title-color);
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   letter-spacing: 4px;
   margin-bottom: 32px;
   padding: 16px;
   background: rgba(0, 0, 0, 0.2);
-  border: 2px solid var(--modal-border);
+  border: 2px solid rgb(var(--v-theme-border));
   border-radius: 8px;
   font-family: 'Courier New', monospace;
   position: relative;
@@ -155,7 +152,7 @@ function copyRoomCode(): void {
   position: absolute;
   right: 16px;
   background: none;
-  color: var(--subtitle-color);
+  color: rgb(var(--v-theme-border));
   border: none;
   padding: 4px;
   cursor: pointer;
@@ -165,9 +162,8 @@ function copyRoomCode(): void {
   justify-content: center;
   margin: 0;
 }
-
 .copy-btn:hover {
-  color: var(--primary-color);
+  color: rgb(var(--v-theme-primary));
   transform: scale(1.1);
 }
 

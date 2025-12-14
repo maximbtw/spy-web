@@ -14,10 +14,8 @@ import spyLogo from "../assets/spy-logo.png";
 <style scoped>
 .title {
   margin: 0;
-  color: var(--title-color);
   text-align: center;
   font-size: 2.5em;
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   letter-spacing: 2px;
   display: flex;
   align-items: center;

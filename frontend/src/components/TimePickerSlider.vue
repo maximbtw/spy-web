@@ -153,22 +153,19 @@ const handleSliderChange = (newValue: number) => {
 }
 
 .time-picker-input :deep(.v-field) {
-  background-color: var(--bg-gradient-start) !important;
-  color: var(--title-color) !important;
-  border: 2px solid var(--modal-border) !important;
+  background-color: rgb(var(--v-theme-background)) !important;
+  border: 2px solid rgb(var(--v-theme-border)) !important;
   border-radius: 8px;
   padding: 0 !important;
   transition: all 0.2s ease-in-out;
 }
 
 .time-picker-input :deep(.v-field):hover {
-  border-color: var(--primary-color) !important;
-  animation: box-glow 1.2s ease-in-out infinite alternate;
+  border-color: rgb(var(--v-theme-primary)) !important;
   cursor: pointer;
 }
 
 .time-picker-input :deep(input) {
-  color: var(--title-color) !important;
   text-align: center;
   font-size: 1.1em;
   padding: 0 5px !important;

@@ -11,6 +11,7 @@
             <div class="create-room">
               <v-btn block
                      class="btn-primary"
+                     color="primary"
                      prepend-icon="mdi-plus-thick"
                      @click="showCreateModal = true"
               >
@@ -98,15 +99,18 @@
 
             <div class="modal-actions">
               <v-btn
-                  variant="text"
+                  color="secondary"
                   class="btn-secondary"
+                  variant="flat"
                   @click="showCreateModal = false"
               >
                 back
               </v-btn>
 
               <v-btn
+                  color="primary"
                   class="btn-primary"
+                  variant="elevated"
                   @click="handleCreateRoom"
                   :loading="gameStore.loading"
                   :disabled="gameStore.loading"
@@ -234,7 +238,6 @@ async function handleJoin(shortCode: string): Promise<void> {
 
 .divider {
   font-size: 1.1em;
-  color: var(--info-text-color);
   font-weight: 700;
   opacity: 0.3;
 }
@@ -242,26 +245,21 @@ async function handleJoin(shortCode: string): Promise<void> {
 .code-input {
   flex: 1;
   padding: 12px;
-  background: var(--bg-gradient-start);
-  border: 2px solid var(--modal-border);
+  background: rgb(var(--v-theme-background));
+  border: 2px solid rgb(var(--v-theme-border));
   border-radius: 8px;
   font-size: 14px;
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
-  color: var(--info-text-color);
   transition: all 0.3s ease;
 }
-
 .code-input:focus {
   outline: none;
   animation: box-glow 1.2s ease-in-out infinite alternate;
-  border-color: var(--modal-gradient-start);
+  border-color: rgb(var(--v-theme-primary));
 }
 
-.code-input::placeholder {
-  color: var(--info-text-color);
-}
 
 .btn-primary {
   width: 100%;
@@ -273,8 +271,6 @@ async function handleJoin(shortCode: string): Promise<void> {
 }
 
 .settings-panel h2 {
-  color: var(--subtitle-color);
-  text-shadow: 0 0 10px var(--title-shadow);
   font-size: 1.8em;
   font-weight: 700;
 }
@@ -296,7 +292,6 @@ async function handleJoin(shortCode: string): Promise<void> {
 }
 
 .setting-group label {
-  color: var(--subtitle-color);
   font-size: 0.9em;
   font-weight: bold;
   text-align: left;

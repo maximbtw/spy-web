@@ -11,8 +11,8 @@
       </div>
 
       <div v-else-if="!viewModal.meVoted" class="modal-actions">
-        <v-btn class="btn-secondary" @click="handleDisagree">Reject</v-btn>
-        <v-btn class="btn-primary" @click="handleAccuse">Accuse</v-btn>
+        <v-btn class="btn-secondary" variant="flat" @click="handleDisagree">Reject</v-btn>
+        <v-btn class="btn-primary" variant="elevated" @click="handleAccuse">Accuse</v-btn>
       </div>
 
       <div v-else>
@@ -59,12 +59,12 @@ async function handleDisagree() {
   text-transform: uppercase;
   margin-bottom: 20px;
   padding: 5px 10px;
-  color: var(--title-color);
-  border-bottom: 2px solid var(--primary-color);
+  color: rgb(var(--v-theme-tittle));
+  border-bottom: 2px solid rgb(var(--v-theme-primary));
 }
 
 .player-nick {
-  color: var(--primary-color);
+  color: rgb(var(--v-theme-primary));
   font-size: 1.5rem;
 }
 

@@ -9,8 +9,8 @@
           :spy-mode="false"/>
 
       <div class="modal-actions">
-        <v-btn class="btn-secondary" @click="handleBack">back</v-btn>
-        <v-btn class="btn-primary" @click="handleConfirm">confirm</v-btn>
+        <v-btn class="btn-secondary" variant="flat" @click="handleBack">back</v-btn>
+        <v-btn class="btn-primary" variant="elevated" @click="handleConfirm">confirm</v-btn>
       </div>
     </div>
   </div>
@@ -59,8 +59,8 @@ function handleBack() {
   text-transform: uppercase;
   margin-bottom: 20px;
   padding: 5px 10px;
-  color: var(--primary-color);
-  border-bottom: 2px solid var(--primary-color);
+  color: rgb(var(--v-theme-primary));
+  border-bottom: 2px solid rgb(var(--v-theme-primary));
 }
 
 /* ========================================================================
@@ -69,7 +69,8 @@ function handleBack() {
 .target-hero-card {
   height: 300px;
   margin-bottom: 20px;
-  box-shadow: none !important;
+  box-shadow: none;
+  background: rgb(var(--v-theme-background));
 }
 .target-hero-card:hover {
    transform: none !important;

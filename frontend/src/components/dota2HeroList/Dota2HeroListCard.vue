@@ -30,7 +30,7 @@
           v-if="spyMode"
           @click.stop="handleSelectClick"
           class="target-overlay-btn"
-          color="secondary"
+          color="surface"
           variant="flat"
       >
         select
@@ -74,8 +74,7 @@ function handleSelectClick(): void {
 
 <style scoped>
 .hero-card {
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid #8a8a8a00;
+  background: linear-gradient(145deg, rgb(var(--v-theme-surface)) 0%, rgb(var(--v-theme-surface-darken-1)) 100%);
   border-radius: 16px;
   overflow: hidden;
   user-select: none;
@@ -93,12 +92,23 @@ function handleSelectClick(): void {
   filter: grayscale(100%) blur(0.5px) brightness(120%);
   transform: none !important;
   box-shadow: none !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .suspicion {
-  border: 2px solid var(--primary-color) !important;
-  animation: box-glow 1.2s ease-in-out infinite alternate !important;
+  animation: box-glow-2 1.2s ease-in-out infinite alternate !important;
+}
+
+@keyframes box-glow-2 {
+  from {
+    box-shadow:
+        0 0 12px rgba(var(--v-theme-primary), 0.7),
+        0 0 20px rgba(var(--v-theme-primary), 1);
+  }
+  to {
+    box-shadow:
+        0 0 20px rgba(var(--v-theme-primary), 1),
+        0 0 40px rgba(var(--v-theme-primary), 0.07);
+  }
 }
 
 .hero-image {
@@ -123,9 +133,8 @@ function handleSelectClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--title-color);
+  color: rgb(var(--v-theme-title));
   font-weight: 700;
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
 .hero-link {
@@ -145,7 +154,7 @@ function handleSelectClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--subtitle-color);
+  color: rgb(var(--v-theme-subtitle));
 }
 
 .character-roles {
@@ -158,7 +167,7 @@ function handleSelectClick(): void {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
-  color: var(--info-text-color);
+  color: rgb(var(--v-theme-subtitle));
 }
 
 .target-overlay-btn {
@@ -171,6 +180,7 @@ function handleSelectClick(): void {
 
   transform: translateY(100%);
   transition: transform 0.3s ease-out;
+  background: linear-gradient(20deg, rgb(var(--v-theme-surface)) 0%, rgb(var(--v-theme-surface-darken-1)) 100%);
 }
 
 .hero-card:hover .target-overlay-btn {
