@@ -25,6 +25,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
         }
         
         bool needToCompleteRound = false;
+        GameRoundOutcome outcome = default;
 
         using (this.GameLockProvider.AcquireLock(gameId))
         {
@@ -47,6 +48,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
             {
                 player.SpyTargetId = targetId;
                 needToCompleteRound = true;
+                outcome = GameRoundOutcome.SpiesWonTargetGuessed;
             }
             else
             {
@@ -54,6 +56,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
                 if (gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsEliminated))
                 {
                     needToCompleteRound = true;
+                    outcome = GameRoundOutcome.CiviliansWonSpiesFailedGuess;
                 }
             }
             
@@ -68,7 +71,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
         {
             await Task.Delay(100);
 
-            await this.GameModifier.FinishGame(gameId);
+            await this.GameModifier.FinishRound(gameId, outcome);
         }
     }
     

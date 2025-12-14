@@ -1,7 +1,7 @@
 ﻿<template>
   <div v-if="viewModal.isVoting" class="modal-overlay">
     <div class="modal">
-      <h2>
+      <h2 class="modal-title">
         Accused player:
         <span class="player-nick">{{ viewModal.accusedPlayer?.username }}</span>
       </h2>
@@ -54,11 +54,18 @@ async function handleDisagree() {
   justify-content: space-between;
 }
 
+.modal-title {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  padding: 5px 10px;
+  color: var(--title-color);
+  border-bottom: 2px solid var(--primary-color);
+}
+
 .player-nick {
   color: var(--primary-color);
-  font-weight: 700;
-  text-shadow: 0 0 6px rgba(255, 85, 85, 0.7);
-  animation: text-glow 1.5s infinite alternate;
+  font-size: 1.5rem;
 }
 
 .modal-actions {

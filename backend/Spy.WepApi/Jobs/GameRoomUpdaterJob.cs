@@ -78,7 +78,7 @@ public class GameRoomUpdaterJob : IJob
             double gameTimeTotalSeconds = (now - game.RoundStartedAt!).Value.TotalSeconds;
             if (gameTimeTotalSeconds > game.Settings.RoundDurationInSeconds)
             {
-                await _gameModifier.FinishGame(gameId);
+                await _gameModifier.FinishRound(gameId, GameRoundOutcome.SpiesWonTimeExpired);
             }
         }
     }

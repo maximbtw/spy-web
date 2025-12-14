@@ -60,8 +60,9 @@ internal class GameModifier
 
     internal Task StartVoting(string gameId, string targetUserId) =>
         _startVotingHandler.StartVoting(gameId, targetUserId);
-    
-    internal Task FinishGame(string gameId) => _finishRoundHandler.FinishRound(gameId);
+
+    internal Task FinishRound(string gameId, GameRoundOutcome outcome) =>
+        _finishRoundHandler.FinishRound(gameId, outcome);
     
     internal Task Vote(string gameId, bool agreeWithVote) => _voteHandler.Vote(gameId, agreeWithVote);
     

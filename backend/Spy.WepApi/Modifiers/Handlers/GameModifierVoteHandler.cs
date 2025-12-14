@@ -24,7 +24,8 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             return;
         }
 
-        bool needToCompleteRound;
+        bool needToCompleteRound = false;
+        GameRoundOutcome outcome = default;
         
         using (this.GameLockProvider.AcquireLock(gameId))
         {
@@ -67,13 +68,29 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 gameRoom.Vote = null;
             }
 
-            needToCompleteRound = 
-                // Голосование закончилось отрицательно, у игроков не осталось голосов.
-                (gameRoom.Vote == null && gameRoom.Players.Where(x => !x.IsEliminated).All(x => x.VoteCount == gameRoom.Settings.VoteCount)) || 
-                // Голосование закончилось положительно, поймали не шпиона.
-                (gameRoom.Vote != null && targetPlayer is { IsEliminated: true, IsSpy: false }) ||
-                // Голосование закончилось положительно, все шпионы пойманы.
-                (gameRoom.Vote != null && gameRoom.Players.Count(x => x.IsEliminated) ==  gameRoom.Settings.SpiesCount);
+            bool votesExhausted = gameRoom.Vote == null && gameRoom.Players.Where(x => !x.IsEliminated)
+                .All(x => x.VoteCount == gameRoom.Settings.VoteCount);
+
+            if (votesExhausted)
+            {
+                needToCompleteRound = true;
+                outcome = GameRoundOutcome.SpiesWonVotesExhausted;
+            }
+
+            bool wrongGuess = gameRoom.Vote != null && targetPlayer is { IsEliminated: true, IsSpy: false };
+            if (wrongGuess)
+            {
+                needToCompleteRound = true;
+                outcome = GameRoundOutcome.SpiesWonCivilianWasEliminated;
+            }
+
+            bool spyFound = gameRoom.Vote != null &&
+                            gameRoom.Players.Count(x => x.IsEliminated) == gameRoom.Settings.SpiesCount;
+            if (spyFound)
+            {
+                needToCompleteRound = true;
+                outcome = GameRoundOutcome.CiviliansWonSpyFound;
+            }
 
             bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
             if (!updated)
@@ -86,7 +103,7 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
         {
             await Task.Delay(100);
 
-            await this.GameModifier.FinishGame(gameId);
+            await this.GameModifier.FinishRound(gameId, outcome);
         }
     }
 }
