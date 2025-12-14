@@ -23,7 +23,7 @@ const vuetify = createVuetify({
                     surface: '#2d2d2d',
                     primary: '#D94A53',
                     secondary: '#333333',
-                    error: '#CF6679',
+                    error: '#B12E36',
                     info: '#2196F3',
                     success: '#4CAF50',
                     warning: '#FB8C00',

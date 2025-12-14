@@ -18,7 +18,6 @@ const heroes = Array.from({length: 120}, (_, i) => i)
 <style scoped>
 .scroll-pointer {
   text-align: center;
-  color: var(--info-text-color);
   font-size: 0.8em;
   margin-bottom: 4px;
   opacity: 0.6;
@@ -26,14 +25,26 @@ const heroes = Array.from({length: 120}, (_, i) => i)
 }
 
 .scroll-container {
-  border: 2px solid var(--border);
+  border: 2px solid rgb(var(--v-theme-border));
   border-radius: 12px;
   padding: 8px;
   margin-bottom: 12px;
   box-shadow: 0 4px 15px var(rgba(0, 0, 0, 0.1)), inset 0 1px 0 var(rgba(0, 0, 0, 0.08)), inset 0 0 20px var(rgba(0, 0, 0, 0.05));
   overflow: hidden;
   position: relative;
-  background: linear-gradient(145deg, var(--v-theme-background) 0%, var(--bg-gradient-end) 100%);
+  background:
+      linear-gradient(135deg,
+      rgb(var(--v-theme-background, 18, 18, 18)) 0%,
+      rgb(var(--v-theme-background-darken-1, 32, 32, 32)) 40%,
+      rgb(var(--v-theme-background-darken-3, 24, 24, 24)) 100%),
+
+      repeating-linear-gradient(
+          45deg,
+          rgba(255,255,255,0.02) 0px,
+          rgba(255,255,255,0.02) 1px,
+          transparent 1px,
+          transparent 3px
+      );
   width: 100%;
 }
 

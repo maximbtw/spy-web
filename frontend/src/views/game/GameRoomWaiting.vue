@@ -19,9 +19,11 @@
             :player="player"/>
       </div>
 
-      <div v-if="gameStore.error" class="not-found-container">
-        {{ gameStore.error }}
-      </div>
+      <Transition>
+        <div v-if="gameStore.error" class="not-found-container">
+          {{ gameStore.error }}
+        </div>
+      </Transition>
 
       <div class="button-group">
         <v-btn
@@ -170,6 +172,4 @@ function copyRoomCode(): void {
 .copy-btn:active {
   transform: scale(0.95);
 }
-
-
 </style>
