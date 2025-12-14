@@ -46,11 +46,16 @@
       </div>
     </div>
 
-    <Dota2HeroList :spy-mode="viewModel.me.isSpy" class="hero-list-section"></Dota2HeroList>
+    <Dota2HeroList
+        :spy-mode="viewModel.me.isSpy"
+        class="hero-list-section"
+        @selectCard="handleCardSelect"
+    ></Dota2HeroList>
 
   </main>
 
   <GameVoteModal/>
+  <ConfirmationSelectTargetModal/>
 </template>
 
 <script setup lang="ts">
@@ -61,11 +66,15 @@ import Dota2HeroListCard from "../../components/dota2HeroList/Dota2HeroListCard.
 import GameTimer from "../../components/GameTimer.vue";
 import {GameDataPack} from "../../types/game/gameDataPack.ts";
 import {useGameStore} from "../../stores/gameStore.ts";
-import GameVoteModal from "./vote/GameVoteModal.vue";
+import GameVoteModal from "./modals/GameVoteModal.vue";
+import ConfirmationSelectTargetModal from "./modals/ConfirmationSelectTargetModal.vue";
 
 const gameStore = useGameStore();
 const viewModel = useGameViewModel();
 
+function handleCardSelect(id: number) {
+  viewModel.showConfirmationSelectModal(id);
+}
 </script>
 
 <style scoped>

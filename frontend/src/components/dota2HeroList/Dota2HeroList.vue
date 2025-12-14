@@ -130,6 +130,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -145,6 +146,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -160,6 +162,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -175,6 +178,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -200,10 +204,13 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {spyMode: false})
 
+const emit = defineEmits<{
+  selectCard: [id: number]
+}>()
+
 onMounted(async () => {
   await dataPuckStore.loadDota2Heroes()
 })
-
 
 function cardClick(id: number) {
   if (props.spyMode) {
@@ -214,6 +221,12 @@ function cardClick(id: number) {
 function cardRightClick(id: number) {
   if (props.spyMode) {
     viewModel.toggleSpySuspicion(id);
+  }
+}
+
+function cardSelect(id: number) {
+  if (props.spyMode) {
+    emit('selectCard', id)
   }
 }
 

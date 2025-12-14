@@ -25,6 +25,17 @@
         <span>{{ item.roles.join(', ') }}</span>
       </div>
     </div>
+    <Transition name="fade">
+      <v-btn
+          v-if="spyMode"
+          @click.stop="handleSelectClick"
+          class="target-overlay-btn"
+          color="secondary"
+          variant="flat"
+      >
+        select
+      </v-btn>
+    </Transition>
   </div>
 </template>
 
@@ -43,7 +54,8 @@ const props = withDefaults(defineProps<Props>(), {spyMode: false})
 const viewModel = useDota2HeroLisViewModel();
 
 const emit = defineEmits<{
-  rightClick: [id: number]
+  rightClick: [id: number],
+  select: [id: number]
 }>()
 
 function handleImageError(event: Event): void {
@@ -53,6 +65,10 @@ function handleImageError(event: Event): void {
 
 function handleRightClick(): void {
   emit('rightClick', props.item.id)
+}
+
+function handleSelectClick(): void {
+  emit('select', props.item.id)
 }
 </script>
 
@@ -65,6 +81,7 @@ function handleRightClick(): void {
   user-select: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .hero-card:hover {
@@ -142,6 +159,22 @@ function handleRightClick(): void {
   line-clamp: 2;
   -webkit-box-orient: vertical;
   color: var(--info-text-color);
+}
+
+.target-overlay-btn {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30px !important;
+  z-index: 10;
+
+  transform: translateY(100%);
+  transition: transform 0.3s ease-out;
+}
+
+.hero-card:hover .target-overlay-btn {
+  transform: translateY(0);
 }
 
 </style>

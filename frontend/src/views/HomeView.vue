@@ -159,7 +159,7 @@ const gameSettings = ref({
   roundDurationInSeconds: 10 * 60,
   spiesCount: 1,
   voteCount: 1,
-  totalDataPuckItems: null,
+  totalDataPuckItems: maxDataPuckItems,
   dataPuck: GameDataPack.DotaHeroes
 })
 

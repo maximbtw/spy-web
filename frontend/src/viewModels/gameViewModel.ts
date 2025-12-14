@@ -10,6 +10,8 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const authStore = useAuthStore()
     const dataPuckStore = useDataPuckStore()
 
+    const selectedTargetId = ref<number | null>(null);
+
     const game = computed(() => gameStore.gameRoom)
 
     const roundDetails = computed(() => game.value?.roundDetails)
@@ -23,6 +25,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const isGameFinished = computed(() => game.value?.state === GameState.Finished)
 
     const isVoting = computed(() => isInProgress && vote.value !== null)
+    const isTargetSelected = computed(() => selectedTargetId.value != null)
 
     // -----------------------------
     // Раунд — таймер
@@ -84,6 +87,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // Шпион
     // -----------------------------
     const spyTargetDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!)
+    const selectedDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === selectedTargetId.value)!)
 
     // -----------------------------
     // Голосование
@@ -92,6 +96,14 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const meVoted = computed(() => isVoting && vote.value?.agreeingUserIds.includes(me.value.userId))
 
     const dataPuck = computed(() => game.value?.settings.dataPuck)
+
+    function showConfirmationSelectModal(id: number){
+        selectedTargetId.value = id;
+    }
+
+    function hideConfirmationSelectModal(){
+        selectedTargetId.value = null;
+    }
 
     return {
         // raw
@@ -103,7 +115,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         isInProgress,
         isRoundFinished,
         isGameFinished,
-        isVoting,
+        isVoting: isVoting,
 
         // round
         timeLeft,
@@ -120,8 +132,12 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
         dataPuck,
         spyTargetDota2Hero,
+        selectedDota2Hero,
 
         canVote,
-        meVoted
+        meVoted,
+        showConfirmationSelectModal,
+        hideConfirmationSelectModal,
+        isTargetSelected
     }
 })

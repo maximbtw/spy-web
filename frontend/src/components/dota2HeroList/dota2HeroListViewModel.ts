@@ -44,7 +44,6 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         { immediate: true }
     )
 
-
     const enabledRoles = computed(() => {
         const roles: string[] = []
 

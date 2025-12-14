@@ -42,9 +42,7 @@ async function handleDisagree() {
 
 <style scoped>
 .modal-overlay {
-
   background-color: rgba(0, 0, 0, 0.85);
-
   z-index: 9999;
 }
 
@@ -57,7 +55,7 @@ async function handleDisagree() {
 }
 
 .player-nick {
-  color: #ff5555;
+  color: var(--primary-color);
   font-weight: 700;
   text-shadow: 0 0 6px rgba(255, 85, 85, 0.7);
   animation: text-glow 1.5s infinite alternate;
