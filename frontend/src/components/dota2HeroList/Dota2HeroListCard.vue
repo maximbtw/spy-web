@@ -101,13 +101,13 @@ function handleSelectClick(): void {
 @keyframes box-glow-2 {
   from {
     box-shadow:
-        0 0 12px rgba(var(--v-theme-primary), 0.7),
-        0 0 20px rgba(var(--v-theme-primary), 1);
+        0 0 6px #D94A53,
+        0 0 10px #D94A53;
   }
   to {
     box-shadow:
-        0 0 20px rgba(var(--v-theme-primary), 1),
-        0 0 40px rgba(var(--v-theme-primary), 0.07);
+        0 0 10px #D94A53,
+        0 0 20px #D94A53;
   }
 }
 

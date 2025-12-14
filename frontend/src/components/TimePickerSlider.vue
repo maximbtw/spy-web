@@ -8,7 +8,7 @@
         :step="step"
         hide-details
         class="time-picker-slider"
-        color="#D94A53"
+        color="primary"
     >
       <template v-slot:append>
         <v-text-field

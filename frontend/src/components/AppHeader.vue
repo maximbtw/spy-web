@@ -72,7 +72,7 @@ function scrollToTop() {
   user-select: none;
   cursor: pointer;
   color: rgb(var(--v-theme-primary));
-  text-shadow: 0 0 5px rgba(255, 74, 74, 0.5);
+  text-shadow: 0 0 5px rgb(var(--v-theme-primary));
   transition: text-shadow 0.2s;
 }
 
@@ -106,10 +106,6 @@ function scrollToTop() {
 
 .logout-btn :deep(.v-icon) {
   transition: color 0.2s ease, text-shadow 0.2s ease;
-}
-
-.logout-btn:hover {
-  background: rgba(255, 74, 74, 0.1) !important;
 }
 
 .logout-btn:hover :deep(.v-icon) {

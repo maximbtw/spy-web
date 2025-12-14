@@ -138,8 +138,21 @@ function handleCardSelect(id: number) {
 }
 
 .role-title.is-spy{
-  color: rgb(var(--v-theme-primary)) !important;
-  animation: text-glow 2s infinite alternate;
+  color: #D94A53 !important;
+  animation: text-glow-spy 2s infinite alternate;
+}
+
+@keyframes text-glow-spy {
+  from {
+    text-shadow:
+        0 0 6px #D94A53,
+        0 0 10px #D94A53;
+  }
+  to {
+    text-shadow:
+        0 0 10px #D94A53,
+        0 0 20px #D94A53;
+  }
 }
 
 .spy-instruction {
