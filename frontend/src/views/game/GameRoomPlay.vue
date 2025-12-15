@@ -139,20 +139,7 @@ function handleCardSelect(id: number) {
 
 .role-title.is-spy{
   color: #D94A53 !important;
-  animation: text-glow-spy 2s infinite alternate;
-}
-
-@keyframes text-glow-spy {
-  from {
-    text-shadow:
-        0 0 6px #D94A53,
-        0 0 10px #D94A53;
-  }
-  to {
-    text-shadow:
-        0 0 10px #D94A53,
-        0 0 20px #D94A53;
-  }
+  animation: text-glow-red 2s infinite alternate;
 }
 
 .spy-instruction {

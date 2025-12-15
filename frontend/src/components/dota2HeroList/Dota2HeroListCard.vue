@@ -95,20 +95,7 @@ function handleSelectClick(): void {
 }
 
 .suspicion {
-  animation: box-glow-2 1.2s ease-in-out infinite alternate !important;
-}
-
-@keyframes box-glow-2 {
-  from {
-    box-shadow:
-        0 0 6px #D94A53,
-        0 0 10px #D94A53;
-  }
-  to {
-    box-shadow:
-        0 0 10px #D94A53,
-        0 0 20px #D94A53;
-  }
+  animation: box-glow-red 1.2s ease-in-out infinite alternate !important;
 }
 
 .hero-image {

@@ -24,12 +24,23 @@
             <div class="join-room">
               <input
                   v-model="joinCode"
-                  @keyup.enter="handleJoin(joinCode)"
+                  @input="onJoinCodeInput"
+                  @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
                   placeholder="Room code"
                   class="code-input"
                   maxlength="6"
                   style="text-transform: uppercase;"
               />
+              <v-btn
+                  class="join-room-btn"
+                  variant="text"
+                  icon
+                  color="primary"
+                  :disabled="!isJoinCodeValid"
+                  @click="handleJoin(joinCode)"
+              >
+                <v-icon size="24">mdi-arrow-right</v-icon>
+              </v-btn>
             </div>
           </div>
 
@@ -92,6 +103,7 @@
                     :inset="false"
                     :min="12"
                     :max="maxDataPuckItems"
+                    color="primary"
                     variant="solo"
                     density="compact"/>
               </div>
@@ -145,6 +157,21 @@ const dataPuckStore = useDataPuckStore()
 const showCreateModal = ref(false)
 const joinCode = ref('')
 
+const isJoinCodeValid = computed(() => /^[A-Za-z0-9]{6}$/.test(joinCode.value))
+
+function onJoinCodeInput(e: Event) {
+  const target = e.target as HTMLInputElement
+  // Маска: только буквы/цифры, верхний регистр, не более 6 символов
+  const masked = (target.value || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 6)
+  if (masked !== target.value) {
+    target.value = masked
+  }
+  joinCode.value = masked
+}
+
 const dataPuckOptions = computed(() => {
   return Object.entries(GameDataPackLabels).map(([key, value]) => ({
     value: parseInt(key, 10),
@@ -186,6 +213,7 @@ async function handleCreateRoom(): Promise<void> {
 }
 
 async function handleJoin(shortCode: string): Promise<void> {
+  if (!/^[A-Za-z0-9]{6}$/.test(shortCode)) return
   await gameStore.joinRoom(shortCode)
   await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
@@ -198,6 +226,7 @@ async function handleJoin(shortCode: string): Promise<void> {
   max-width: 400px;
   width: 100%;
   text-align: center;
+  padding-bottom: 10px !important;
 }
 
 .settings-panel {
@@ -227,13 +256,22 @@ async function handleJoin(shortCode: string): Promise<void> {
   align-items: center;
 }
 
-.create-room,
-.join-room {
+.create-room{
   width: 100%;
 }
 
 .join-room {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.join-room-btn{
+  background: transparent;
+  align-self: center;
 }
 
 .divider {
@@ -256,7 +294,7 @@ async function handleJoin(shortCode: string): Promise<void> {
 }
 .code-input:focus {
   outline: none;
-  animation: box-glow 1.2s ease-in-out infinite alternate;
+  animation: box-glow-primary 1.2s ease-in-out infinite alternate;
   border-color: rgb(var(--v-theme-primary));
 }
 

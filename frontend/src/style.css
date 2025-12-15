@@ -104,6 +104,7 @@
 /* ============================================
    INPUT STYLES
    ============================================ */
+
 .v-input.input-primary .v-field {
     border: 2px solid rgb(var(--v-theme-border)) !important;
     background: rgb(var(--v-theme-background)) !important;
@@ -112,7 +113,7 @@
     transition: all 0.2s ease-in-out;
 }
 .v-input.input-primary .v-field:hover {
-    animation: box-glow 1.2s ease-in-out infinite alternate !important;
+    animation: box-glow-primary 1.2s ease-in-out infinite alternate !important;
     border-color: rgb(var(--v-theme-primary)) !important;
     cursor: pointer;
 }
@@ -120,10 +121,6 @@
 .v-input.input-primary .v-field input {
     color: rgb(var(--v-theme-title-color)) !important;
 }
-.v-input.input-primary .v-field .v-field__append-inner .v-icon,
- .v-input.input-primary .v-input__append .v-icon {
-     color: rgb(var(--v-theme-title-color)) !important;
- }
 
 /* ============================================
    SELECT STYLES
@@ -137,7 +134,7 @@
     color: rgb(var(--v-theme-title-color)) !important;
 }
 .v-select.select-primary .v-field:hover {
-    animation: box-glow 1.2s ease-in-out infinite alternate !important;
+    animation: box-glow-primary 1.2s ease-in-out infinite alternate !important;
     border-color: rgb(var(--v-theme-primary)) !important;
     cursor: pointer;
 }
@@ -145,14 +142,11 @@
 .v-select.select-primary .v-field input {
     color: rgb(var(--v-theme-title-color)) !important;
 }
-.v-select.select-primary .v-field .v-field__append-inner .v-icon,
-.v-select.select-primary .v-input__append .v-icon {
-    color: rgb(var(--v-theme-title-color)) !important;
-}
+
 /* ============================================
    Effects STYLES
    ============================================ */
-@keyframes box-glow {
+@keyframes box-glow-primary {
     from {
         box-shadow:
                 0 0 6px rgba(var(--v-theme-primary), 0.7),
@@ -165,7 +159,7 @@
     }
 }
 
-@keyframes text-glow {
+@keyframes text-glow-primary {
     from {
         text-shadow:
                 0 0 6px rgba(var(--v-theme-primary), 0.7),
@@ -175,5 +169,31 @@
         text-shadow:
                 0 0 10px rgba(var(--v-theme-primary), 1),
                 0 0 20px rgba(var(--v-theme-primary), 0.7);
+    }
+}
+
+@keyframes box-glow-red {
+    from {
+        box-shadow:
+                0 0 6px #D94A53,
+                0 0 10px #D94A53;
+    }
+    to {
+        box-shadow:
+                0 0 10px #D94A53,
+                0 0 20px #D94A53;
+    }
+}
+
+@keyframes text-glow-red {
+    from {
+        text-shadow:
+                0 0 6px #D94A53,
+                0 0 10px #D94A53;
+    }
+    to {
+        text-shadow:
+                0 0 10px #D94A53,
+                0 0 20px #D94A53;
     }
 }
