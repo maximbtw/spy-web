@@ -83,8 +83,8 @@ function handleCardSelect(id: number) {
   flex-wrap: wrap;
   gap: 24px;
   margin: 0 auto;
-  padding: 20px 20px;
   width: 100%;
+  padding: 0 20px 20px;
 }
 
 /* ----------------------------------- */
@@ -192,6 +192,4 @@ function handleCardSelect(id: number) {
   font-size: 1.1em;
   font-weight: 700;
 }
-
-
 </style>

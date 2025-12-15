@@ -55,11 +55,11 @@ function scrollToTop() {
   top: 0;
   z-index: 1000;
   padding: 6px 24px;
-
   backdrop-filter: blur(5px);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
   border-radius: 0;
   overflow: visible;
+  height: var(--header-height);
 }
 
 .page-header::after {

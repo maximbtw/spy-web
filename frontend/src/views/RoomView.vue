@@ -56,12 +56,11 @@ function handleBack(){
 <style scoped>
 
 .not-found-container{
-  position: fixed;
-  inset: 0;
+  min-height: calc(100vh - var(--header-height));
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
 }
 
 .not-found-container h1{
