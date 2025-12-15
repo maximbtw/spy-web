@@ -86,7 +86,11 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Шпион
     // -----------------------------
-    const spyTargetDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!)
+    const spyTargetDota2Hero = computed(() => {
+        console.log(dataPuckStore.dota2Heroes)
+
+        return dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!
+    })
     const selectedDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === selectedTargetId.value)!)
 
     // -----------------------------

@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import { ref} from 'vue'
+import {computed, ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
 import {GameRoom} from "../types/game/gameRoom.ts";
 import GameApi from "../api/gameApi.ts";
@@ -21,8 +21,12 @@ export const useGameStore = defineStore('game', () => {
     const connection = ref<signalR.HubConnection | null>(null)
     const isConnected = ref(false)
 
-    async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
-        loading.value = true;
+    const isLoading = computed(() => loading.value || dataPuckStore.loading)
+
+    async function callExternalOperation<T>(action: () => Promise<T>, withLoading: boolean = true): Promise<T | null> {
+        if(withLoading){
+            loading.value = true;
+        }
         error.value = null
         try {
             return await action();
@@ -30,7 +34,9 @@ export const useGameStore = defineStore('game', () => {
             error.value = err.response?.data?.message
             throw err
         } finally {
-            loading.value = false;
+            if(withLoading){
+                loading.value = false;
+            }
         }
     }
 
@@ -101,47 +107,47 @@ export const useGameStore = defineStore('game', () => {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('LeaveRoom', gameRoom.value!.id)
             await router.push('/rooms')
-        });
+        }, false);
     }
 
     async function startRound(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('StartRound', gameRoom.value!.id)
-        });
+        }, false);
     }
 
     async function startVoting(targetUserId: string): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('StartVoting', gameRoom.value!.id, targetUserId)
-        });
+        }, false);
     }
 
     async function vote(agreeWithVote: boolean): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('Vote', gameRoom.value!.id, agreeWithVote)
-        });
+        }, false);
     }
 
     async function selectTarget(targetId: number): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('SelectTarget', gameRoom.value!.id, targetId)
-        });
+        }, false);
     }
 
     async function setDataPuckItemState(targetId: number, state: GameDataPuckItemState): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('SetDataPuckItemState', gameRoom.value!.id, targetId, state)
-        });
+        }, false);
     }
 
     async function resetDataPuckItemStates(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('ResetDataPuckItemStates', gameRoom.value!.id)
-        });
+        }, false);
     }
 
     return {
-        loading,
+        isLoading,
         error,
         gameRoom,
         isConnected,

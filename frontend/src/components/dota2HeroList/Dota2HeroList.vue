@@ -205,7 +205,7 @@
 
 <script setup lang="ts">
 import {onMounted} from 'vue'
-import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
+import {useDota2HeroLisViewModel} from "../../viewModels/dota2HeroListViewModel.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 

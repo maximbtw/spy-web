@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
-import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
+import {useDota2HeroLisViewModel} from "../../viewModels/dota2HeroListViewModel.ts";
 import {Dota2Hero} from "../../types/api.ts";
 
 interface Props {

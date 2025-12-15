@@ -199,3 +199,11 @@
                 0 0 20px #D94A53;
     }
 }
+
+.full-loading {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

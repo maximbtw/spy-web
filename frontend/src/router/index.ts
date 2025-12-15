@@ -3,7 +3,7 @@ import {useAuthStore} from '../stores/authStore.ts'
 import type {RouteLocationNormalized, NavigationGuardNext} from 'vue-router'
 import LoginView from "../views/LoginView.vue";
 import HomeView from "../views/HomeView.vue";
-import RoomView from "../views/RoomView.vue";
+import GameView from "../views/GameView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 
 declare module 'vue-router' {
@@ -30,7 +30,7 @@ const router = createRouter({
         {
             path: '/room/:id',
             name: 'Room',
-            component: RoomView,
+            component: GameView,
             meta: {requiresAuth: true}
         },
         {
