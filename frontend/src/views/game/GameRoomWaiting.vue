@@ -74,7 +74,6 @@ async function handleStartRound(): Promise<void> {
 
 async function handleCancel(): Promise<void> {
   await gameStore.leaveRoom()
-  await router.push('/rooms')
 }
 
 function copyRoomCode(): void {

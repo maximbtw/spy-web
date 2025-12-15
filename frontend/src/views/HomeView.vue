@@ -161,11 +161,11 @@ const isJoinCodeValid = computed(() => /^[A-Za-z0-9]{6}$/.test(joinCode.value))
 
 function onJoinCodeInput(e: Event) {
   const target = e.target as HTMLInputElement
-  // Маска: только буквы/цифры, верхний регистр, не более 6 символов
   const masked = (target.value || '')
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, '')
       .slice(0, 6)
+
   if (masked !== target.value) {
     target.value = masked
   }
@@ -213,9 +213,7 @@ async function handleCreateRoom(): Promise<void> {
 }
 
 async function handleJoin(shortCode: string): Promise<void> {
-  if (!/^[A-Za-z0-9]{6}$/.test(shortCode)) return
   await gameStore.joinRoom(shortCode)
-  await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
 </script>

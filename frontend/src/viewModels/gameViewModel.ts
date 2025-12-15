@@ -74,7 +74,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Игроки
     // -----------------------------
-    const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user!.discordId)!)
+    const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user?.discordId)!)
 
     const players = computed(() => game.value?.players ?? [])
     const activePlayers = computed(() => players.value.filter(p => p.isConnected))
@@ -92,7 +92,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Голосование
     // -----------------------------
-    const canVote = computed(() => me.value!.voteCount < settings.value!.voteCount! && !isVoting.value)
+    const canVote = computed(() => me.value?.voteCount < settings.value?.voteCount! && !isVoting.value)
     const meVoted = computed(() => isVoting && vote.value?.agreeingUserIds.includes(me.value.userId))
 
     const dataPuck = computed(() => game.value?.settings.dataPuck)

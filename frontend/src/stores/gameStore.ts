@@ -7,6 +7,7 @@ import {CreateRoomRequest} from "../types/api.ts";
 import {useDataPuckStore} from "./dataPuckStore.ts";
 import {GameDataPack} from "../types/game/gameDataPack.ts";
 import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
+import router from "../router";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
@@ -87,8 +88,11 @@ export const useGameStore = defineStore('game', () => {
             await connectToRoom();
             await connection.value!.invoke('JoinRoom', shortCode, roomId)
 
-            if(gameRoom.value!.settings.dataPuck == GameDataPack.DotaHeroes){
-                await dataPuckStore.loadDota2Heroes()
+            if(gameRoom.value){
+                if(gameRoom.value.settings.dataPuck == GameDataPack.DotaHeroes){
+                    await dataPuckStore.loadDota2Heroes()
+                }
+                await router.push(`/room/${gameRoom.value.id}`)
             }
         });
     }
@@ -96,6 +100,7 @@ export const useGameStore = defineStore('game', () => {
     async function leaveRoom(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('LeaveRoom', gameRoom.value!.id)
+            await router.push('/rooms')
         });
     }
 

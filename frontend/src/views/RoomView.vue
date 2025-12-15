@@ -1,12 +1,7 @@
 <template>
   <div class="container">
     <AppHeader/>
-    <div v-if="!viewModel?.game" class="not-found-container">
-      <h1>Room not found</h1>
-      <v-btn @click="$router.push('/rooms')" color="primary" variant="elevated">Go to Rooms</v-btn>
-    </div>
-
-    <div v-else>
+    <div v-if="viewModel.game" class="not-found-container">
       <div v-if="viewModel.isWaiting">
         <GameRoomWaiting></GameRoomWaiting>
       </div>
@@ -21,11 +16,16 @@
       </div>
     </div>
 
+    <div v-else class="not-found-container">
+      <h1>Room not found</h1>
+      <v-btn @click="handleBack" color="primary" variant="elevated">Go to Rooms</v-btn>
+    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted} from 'vue'
+import { onMounted} from 'vue'
 import {useRoute} from 'vue-router'
 import {useGameStore} from '../stores/gameStore.ts'
 import GameRoomWaiting from "./game/GameRoomWaiting.vue";
@@ -35,6 +35,7 @@ import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
 import AppHeader from "../components/AppHeader.vue";
+import router from "../router";
 
 const route = useRoute()
 
@@ -44,13 +45,11 @@ const viewModel = useGameViewModel();
 onMounted(async () => {
   const roomId = route.params.id as string
   await gameStore.joinRoom(null, roomId)
-
 })
 
-
-onUnmounted(async () => {
-  await gameStore.leaveRoom()
-})
+function handleBack(){
+  router.push('/rooms')
+}
 
 </script>
 
