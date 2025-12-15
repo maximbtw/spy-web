@@ -27,7 +27,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
         bool needToCompleteRound = false;
         GameRoundOutcome outcome = default;
 
-        using (this.GameLockProvider.AcquireLock(gameId))
+        await using (await this.GameLockProvider.AcquireLock(gameId))
         {
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)

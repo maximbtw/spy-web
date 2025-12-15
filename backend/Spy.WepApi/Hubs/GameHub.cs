@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Configuration;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Modifiers;
-using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Hubs;
@@ -14,9 +12,6 @@ public class GameHub : Hub
 {
     private readonly GameModifier _gameModifier;
     
-    private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(10);
-    
-
     public GameHub(
         IHubContext<GameHub> hubContext, 
         IGameRoomService gameRoomService, 
@@ -35,34 +30,7 @@ public class GameHub : Hub
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     { 
-        // TODO
-        /*User? user = await GetUserOrNull(call: false);
-        if (user != null)
-        {
-            List<string> roomIds = _roomService.DisconnectPlayer(user);
-            
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(DisconnectDelay);
-                
-                foreach (string roomId in roomIds)
-                {
-                    _roomService.DisconnectPlayer(user);
-                    Result<GameRoom> result = _roomService.GetRoom(roomId);
-                    
-                    if (!result.IsSuccess)
-                    {
-                        continue;
-                    }
-                    
-                    Player? player = result.Value!.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
-                    if (player is not { IsActive: true })
-                    {
-                        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.UpdateState), result.Value!);   
-                    }
-                }
-            });
-        }*/
+        await _gameModifier.Disconnect();
 
         await base.OnDisconnectedAsync(exception);
     }
@@ -74,8 +42,7 @@ public class GameHub : Hub
     
     public async Task StartRound(string roomId) => await _gameModifier.StartRound(roomId);
 
-    public async Task StartVoting(string roomId, string targetUserId) =>
-        await _gameModifier.StartVoting(roomId, targetUserId);
+    public async Task StartVoting(string roomId, string targetUserId) => await _gameModifier.StartVoting(roomId, targetUserId);
     
     public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
     

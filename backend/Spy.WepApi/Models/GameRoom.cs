@@ -7,7 +7,6 @@ public class GameRoom
     public GameState State { get; set; }
     public GameRoomSettings Settings { get; set; } = null!;
     public List<Player> Players { get; set; } = new();
-    public List<int> DataPuckItemIds { get; set; } = new();
     public GameVote? Vote { get; set; }
     public int? SpyTargetId { get; set; }
     public DateTime CreatedAt { get; set; }

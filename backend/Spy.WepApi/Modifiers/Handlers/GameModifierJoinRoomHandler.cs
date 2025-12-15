@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Interfaces;
+﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
@@ -17,7 +16,7 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
     {
     }
 
-    internal async Task JoinRoom(string? shortCode = null, string? roomId = null)
+    internal async Task JoinRoom(string? shortCode = null, string? gameId = null)
     {
         User? user = await GetUserOrNull();
         if (user == null)
@@ -25,20 +24,29 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
             return;
         }
 
-        Result<GameRoom> getRoomResult = !string.IsNullOrEmpty(shortCode)
-            ? this.GameRoomService.GetByShortCode(shortCode)
-            : this.GameRoomService.Get(roomId!);
-        
-        if (!getRoomResult.IsSuccess)
+        if (!string.IsNullOrEmpty(shortCode))
         {
-            await SendExpectedErrorToCaller(getRoomResult.Error!);
-            return; 
+            Result<GameRoom> getRoomResult = this.GameRoomService.GetByShortCode(shortCode);
+            if (!getRoomResult.IsSuccess)
+            {
+                await SendExpectedErrorToCaller(getRoomResult.Error!);
+                return; 
+            }
+            
+            gameId = getRoomResult.Value!.Id;
         }
-
-        GameRoom gameRoom = getRoomResult.Value!;
         
-        using (GameLockProvider.AcquireLock(gameRoom.Id))
+        await using (await this.GameLockProvider.AcquireLock(gameId!))
         {
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId!);
+            if (!getRoomResult.IsSuccess)
+            {
+                await SendExpectedErrorToCaller(getRoomResult.Error!);
+                return; 
+            }
+
+            GameRoom gameRoom = getRoomResult.Value!;
+            
             Player? existPlayer = gameRoom.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
             if (existPlayer != null)
             {

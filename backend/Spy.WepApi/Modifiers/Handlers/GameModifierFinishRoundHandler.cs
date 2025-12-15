@@ -18,7 +18,7 @@ internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
 
     internal async Task FinishRound(string gameId, GameRoundOutcome outcome)
     {
-        using (this.GameLockProvider.AcquireLock(gameId))
+        await using (await this.GameLockProvider.AcquireLock(gameId))
         {
             Result<GameRoom> gameRoomResult = this.GameRoomService.Get(gameId);
             if (!gameRoomResult.IsSuccess)

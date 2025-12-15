@@ -24,7 +24,7 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
             return;
         }
         
-        using (this.GameLockProvider.AcquireLock(roomId))
+        await using (await this.GameLockProvider.AcquireLock(roomId))
         {
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: roomId);
             if (!getRoomResult.IsSuccess)

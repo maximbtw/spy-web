@@ -222,6 +222,7 @@ async function handleJoin(shortCode: string): Promise<void> {
 
 .modal {
   max-width: 400px;
+  min-width: 200px;
   width: 100%;
   text-align: center;
   padding-bottom: 10px !important;
