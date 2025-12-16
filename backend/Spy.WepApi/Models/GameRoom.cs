@@ -46,6 +46,8 @@ public class GameVote
     public List<string> AgreeingUserIds { get; set; } = new();
     
     public List<string> DisagreeingUserIds { get; set; } = new();
+    
+    public DateTime StartedAt { get; set; } 
 }
 
 public class GameRoundResultDetails

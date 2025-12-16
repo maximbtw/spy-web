@@ -12,8 +12,8 @@
         />
       </svg>
       <div class="timer-display">
-        <div class="time-left">{{ viewModel.formattedRoundTimeLeft }}</div>
-        <div class="time-total">/ {{ viewModel.formattedRoundTimeTotal }}</div>
+        <div class="time-left">{{ viewModel.roundTimer.formattedLeft }}</div>
+        <div class="time-total">/ {{ viewModel.roundTimer.formattedTotal }}</div>
       </div>
     </div>
   </div>
@@ -26,8 +26,8 @@ import {computed} from "vue";
 const viewModel = useGameViewModel();
 
 const progressOffset = computed(() => {
-  const totalSeconds = viewModel.game?.settings.roundDurationInSeconds ?? 0;
-  const timeLeftSeconds = viewModel.timeLeft ?? 0;
+  const totalSeconds = viewModel.roundTimer.totalSeconds ?? 0;
+  const timeLeftSeconds = viewModel.roundTimer.timeLeft ?? 0;
   const progress = totalSeconds > 0 ? 1 - (timeLeftSeconds / totalSeconds) : 0;
   const circumference = 2 * Math.PI * 55;
 
@@ -35,7 +35,7 @@ const progressOffset = computed(() => {
 });
 
 const isDanger = computed(() => {
-  return viewModel.timeLeft <= 30;
+  return viewModel.roundTimer.timeLeft <= 30;
 });
 </script>
 

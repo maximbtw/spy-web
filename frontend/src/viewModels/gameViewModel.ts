@@ -1,9 +1,10 @@
 ﻿import {defineStore} from "pinia";
 import {useGameStore} from "../stores/gameStore.ts";
-import {computed, ref, watch} from "vue";
+import {computed, ref} from "vue";
 import {GameState} from "../types/game/gameState.ts";
 import {useAuthStore} from "../stores/authStore.ts";
 import {useDataPuckStore} from "../stores/dataPuckStore.ts";
+import {CountdownTimer} from "../utils/timer.ts";
 
 export const useGameViewModel = defineStore('gameViewModel', () => {
     const gameStore = useGameStore()
@@ -28,48 +29,19 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const isTargetSelected = computed(() => selectedTargetId.value != null)
 
     // -----------------------------
-    // Раунд — таймер
+    // Таймеры
     // -----------------------------
-    const timeLeft = ref(0)
-    let interval: number | null = null
-
-    function updateTimer() {
-        if (!game.value?.roundStartedAt) return
-
-        const start = new Date(game.value.roundStartedAt).getTime()
-        const now = Date.now()
-
-        const passed = (now - start) / 1000
-        const duration = game.value.settings.roundDurationInSeconds
-        timeLeft.value = Math.max(duration - passed, 0)
-    }
-
-    function format(sec: number) {
-        const total = Math.floor(sec)
-        const minutes = Math.floor(total / 60)
-        const seconds = total % 60
-        return `${minutes}:${seconds.toString().padStart(2, '0')}`
-    }
-
-    const formattedRoundTimeLeft = computed(() => format(timeLeft.value))
-    const formattedRoundTimeTotal = computed(() => format(game.value?.settings.roundDurationInSeconds ?? 0))
-
-    watch(
-        game,
-        (newGame, _, onCleanup) => {
-            if (interval) clearInterval(interval)
-            if (newGame?.roundStartedAt) {
-                updateTimer()
-                interval = window.setInterval(updateTimer, 1000)
-                onCleanup(() => {
-                    if (interval) clearInterval(interval)
-                })
-            } else {
-                timeLeft.value = 0
-            }
-        },
-        { immediate: true }
+    const roundTimer = new CountdownTimer(
+        () => game.value?.roundStartedAt ?? null,
+        () => game.value?.settings.roundDurationInSeconds ?? 0
     )
+    roundTimer.watchSource(game)
+
+    const voteTimer = new CountdownTimer(
+        () => vote.value?.startedAt ?? null,
+        () => 15
+    )
+    voteTimer.watchSource(vote)
 
     // -----------------------------
     // Игроки
@@ -129,10 +101,9 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         isGameFinished,
         isVoting,
 
-        // round
-        timeLeft,
-        formattedRoundTimeLeft,
-        formattedRoundTimeTotal,
+        // timers
+        roundTimer,
+        voteTimer,
 
         // players
         players,

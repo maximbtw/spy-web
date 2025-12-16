@@ -6,11 +6,23 @@
         <span class="player-nick">{{ viewModal.accusedPlayer?.username }}</span>
       </h2>
 
+      <!-- Timer -->
+      <div class="vote-timer">
+        <span>{{ viewModal.voteTimer.formattedLeft }} / {{ viewModal.voteTimer.formattedTotal }}</span>
+        <v-progress-linear
+            :model-value="(viewModal.voteTimer.timeLeft / viewModal.voteTimer.totalSeconds) * 100"
+            height="10"
+            rounded
+            :color="voteTimeColor"
+        />
+      </div>
+
+      <!-- Votes progress -->
       <div class="vote-progress">
         <div class="vote-row">
           <div class="vote-header">
             <span>Accuse</span>
-            <span>{{ viewModal.vote?.agreeingUserIds.length }} / {{ viewModal.maxVoteAgreeingCount }} </span>
+            <span>{{ viewModal.vote?.agreeingUserIds.length }} / {{ viewModal.maxVoteAgreeingCount }}</span>
           </div>
           <v-progress-linear
               :model-value="(viewModal.vote?.agreeingUserIds.length! / viewModal.maxVoteAgreeingCount) * 100"
@@ -34,7 +46,6 @@
         </div>
       </div>
 
-
       <div v-if="viewModal.accusedPlayer?.userId === viewModal.me.userId">
         Players are voting about you.
       </div>
@@ -56,6 +67,7 @@
 
 import {useGameViewModel} from "../../../viewModels/gameViewModel.ts";
 import {useGameStore} from "../../../stores/gameStore.ts";
+import {computed} from "vue";
 
 const viewModal = useGameViewModel();
 const gameStore = useGameStore();
@@ -67,6 +79,13 @@ async function handleAccuse() {
 async function handleDisagree() {
   await gameStore.vote(false)
 }
+
+const voteTimeColor = computed(() => {
+  const ratio = viewModal.voteTimer.timeLeft / viewModal.voteTimer.totalSeconds;
+  if (ratio > 0.5) return 'secondary';
+  if (ratio > 0.2) return 'warning';
+  return 'error';
+});
 </script>
 
 <style scoped>
@@ -130,5 +149,23 @@ async function handleDisagree() {
   opacity: 0.9;
 }
 
+.vote-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.vote-timer span {
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+  color: rgb(var(--v-theme-tittle));
+}
+
+.vote-timer .v-progress-linear {
+  border-radius: 6px;
+  overflow: hidden;
+}
 
 </style>

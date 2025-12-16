@@ -53,6 +53,7 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
             {
                 TargetUserId = targetUserId,
                 AgreeingUserIds = [user.DiscordId],
+                StartedAt = DateTime.UtcNow
             };
 
             await UpdateAndNotifyGameUpdated(gameRoom);
