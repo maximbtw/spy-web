@@ -3,10 +3,14 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using AspNet.Security.OAuth.Discord;
+using Microsoft.AspNetCore.SignalR;
 using Spy.WepApi.Configuration;
+using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Models.Api;
+using Spy.WepApi.Modifiers;
+using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Controllers;
 
@@ -14,15 +18,36 @@ namespace Spy.WepApi.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
+    private readonly GameModifier _gameModifier;
+    
+    private readonly IHubContext<GameHub> _hubContext;
     private readonly ISessionService _sessionService;
+    private readonly IConnectionService _connectionService;
     private readonly ApiConfiguration _configuration;
 
-    public AuthController(ISessionService sessionService, IConfiguration configuration)
+    public AuthController(
+        IHubContext<GameHub> hubContext, 
+        ISessionService sessionService,
+        IGameRoomService gameRoomService, 
+        IConnectionService connectionService, 
+        IGameLockProvider gameLockProvider,
+        IDataPuckService dataPuckService,
+        IConfiguration configuration)
     {
+        var gameModifierHub = new GameModifierHub(
+            hubContext,
+            getUser: () => this.User,
+            getCallerContext: () => null,
+            getCaller: () => null);
+        
+        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        
+        _hubContext = hubContext;
         _sessionService = sessionService;
+        _connectionService = connectionService;
         _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
     }
-    
+
     [HttpGet("dev-login")]
     public async Task<IActionResult> DevLogin()
     {
@@ -58,7 +83,7 @@ public class AuthController : ControllerBase
             return Redirect("/");
         }
         
-        string discordId = result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        string discordId = result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? Guid.NewGuid().ToString();
         var username = result.Principal?.FindFirstValue(ClaimTypes.Name) ?? "Unknown";
         string? avatarHash = result.Principal?.FindFirstValue("urn:discord:avatar");
 
@@ -93,8 +118,18 @@ public class AuthController : ControllerBase
         string? sessionId = User.FindFirst(Constants.SessionId)?.Value;
         if (!string.IsNullOrEmpty(sessionId))
         {
+            if (_sessionService.TryGetUserBySessionId(sessionId, out User? user))
+            {
+                if (_connectionService.TryGetConnectionId(user!.DiscordId, out string connectionId))
+                {
+                    await _hubContext.Clients.Client(connectionId).SendAsync(nameof(GameRoomEvent.ForceDisconnect));
+                }
+            }
+            
+            await _gameModifier.Disconnect();
             _sessionService.RemoveSession(sessionId);
         }
+        
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Ok();

@@ -13,7 +13,6 @@ internal class GameModifier
     private readonly GameModifierLeaveRoomHandler _leaveRoomHandler;
     private readonly GameModifierStartRoundHandler _startRoundHandler;
     private readonly GameModifierStartVotingHandler _startVotingHandler;
-    private readonly GameModifierFinishRoundHandler _finishRoundHandler;
     private readonly GameModifierVoteHandler _voteHandler;
     private readonly GameModifierSelectTargetHandler _selectTargetHandler;
     private readonly GameModifierSetDataPuckItemStateHandler _setDataPuckItemStateHandler;
@@ -28,17 +27,16 @@ internal class GameModifier
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService)
     {
-        _createRoomHandler = new GameModifierCreateRoomHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
-        _joinRoomHandler =  new GameModifierJoinRoomHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
-        _leaveRoomHandler =  new GameModifierLeaveRoomHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
-        _startRoundHandler =  new GameModifierStartRoundHandler(this,hub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
-        _startVotingHandler =  new GameModifierStartVotingHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
-        _finishRoundHandler =  new GameModifierFinishRoundHandler(this,hub, sessionService, gameRoomService, gameLockProvider);
-        _voteHandler =  new GameModifierVoteHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
-        _selectTargetHandler =  new GameModifierSelectTargetHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
-        _setDataPuckItemStateHandler =  new GameModifierSetDataPuckItemStateHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
-        _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
-        _disconnectHandler =  new GameModifierDisconnectHandler(this, hub, sessionService, gameRoomService, gameLockProvider);
+        _createRoomHandler = new GameModifierCreateRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _joinRoomHandler =  new GameModifierJoinRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _leaveRoomHandler =  new GameModifierLeaveRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _startRoundHandler =  new GameModifierStartRoundHandler(hub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        _startVotingHandler =  new GameModifierStartVotingHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _voteHandler =  new GameModifierVoteHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _selectTargetHandler =  new GameModifierSelectTargetHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _setDataPuckItemStateHandler =  new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _disconnectHandler =  new GameModifierDisconnectHandler(hub, sessionService, gameRoomService, gameLockProvider);
     }
 
     internal Task<Result<GameRoom>> CreateRoom(
@@ -62,9 +60,6 @@ internal class GameModifier
 
     internal Task StartVoting(string gameId, string targetUserId) =>
         _startVotingHandler.StartVoting(gameId, targetUserId);
-
-    internal Task FinishRound(string gameId, GameRoundOutcome outcome) =>
-        _finishRoundHandler.FinishRound(gameId, outcome);
     
     internal Task Vote(string gameId, bool agreeWithVote) => _voteHandler.Vote(gameId, agreeWithVote);
     

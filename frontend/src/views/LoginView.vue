@@ -1,27 +1,27 @@
 <template>
   <div class="container">
     <div class="modal-overlay">
-    <main class="modal">
-      <Dota2HeroesScrollBox/>
-      <div class="app-tittle-container">
-        <AppTittle class="app-tittle"/>
-        <p class="subtitle">A social deduction game</p>
-      </div>
+      <main class="modal">
+        <Dota2HeroesScrollBox/>
+        <div class="app-tittle-container">
+          <AppTittle class="app-tittle"/>
+          <p class="subtitle">A social deduction game</p>
+        </div>
 
-      <v-btn @click="handleLogin" block class="discord-button" size="x-large">
-        <v-img class="discord-img" :src="discord" alt="discord"/>
-        Login with Discord
-      </v-btn>
+        <v-btn @click="handleLogin" block class="discord-button" size="x-large">
+          <v-img class="discord-img" :src="discord" alt="discord"/>
+          Login with Discord
+        </v-btn>
 
-      <v-btn @click="handleLogin" block class="telegram-button" size="x-large" disabled>
-        <v-img class="telegram-img" :src="telegram" alt="telegram"/>
-        Login with Telegram
-      </v-btn>
+        <v-btn @click="handleLogin" block class="telegram-button" size="x-large" disabled>
+          <v-img class="telegram-img" :src="telegram" alt="telegram"/>
+          Login with Telegram
+        </v-btn>
 
-      <p class="info-text">
-        You need to log in to play Spy.
-      </p>
-    </main>
+        <p class="info-text">
+          You need to log in to play Spy.
+        </p>
+      </main>
     </div>
   </div>
 </template>
@@ -58,13 +58,13 @@ function handleLogin(): void {
   width: 100%;
 }
 
-.app-tittle-container{
+.app-tittle-container {
   display: flex;
   flex-direction: column;
-  gap:1px
+  gap: 1px
 }
 
-.app-tittle{
+.app-tittle {
   font-size: 48px;
 }
 

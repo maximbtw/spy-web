@@ -11,13 +11,15 @@ namespace Spy.WepApi.Hubs;
 public class GameHub : Hub
 {
     private readonly GameModifier _gameModifier;
+    private readonly IConnectionService _connectionService;
     
     public GameHub(
         IHubContext<GameHub> hubContext, 
         IGameRoomService gameRoomService, 
         ISessionService sessionService,
         IGameLockProvider gameLockProvider,
-        IDataPuckService dataPuckService)
+        IDataPuckService dataPuckService,
+        IConnectionService connectionService)
     {
         var gameModifierHub = new GameModifierHub(
             hubContext,
@@ -26,13 +28,23 @@ public class GameHub : Hub
             getCaller: () => this.Clients.Caller);
         
         _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        _connectionService = connectionService;
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     { 
         await _gameModifier.Disconnect();
+        
+        _connectionService.Remove(Context.ConnectionId);
 
         await base.OnDisconnectedAsync(exception);
+    }
+
+    public override Task OnConnectedAsync()
+    {
+        _connectionService.Add(Context.UserIdentifier!, Context.ConnectionId);
+        
+        return base.OnConnectedAsync();
     }
 
     public async Task JoinRoom(string? shortCode = null, string? roomId = null) =>

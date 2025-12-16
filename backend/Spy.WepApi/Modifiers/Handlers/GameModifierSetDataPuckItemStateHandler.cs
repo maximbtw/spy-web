@@ -8,11 +8,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
 {
     internal GameModifierSetDataPuckItemStateHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 

@@ -4,6 +4,7 @@ using Spy.WepApi.Configuration;
 using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Modifiers.Handlers.InternalHandlers;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -13,25 +14,26 @@ internal abstract class GameModifierHandlerBase
 {
     private readonly GameModifierHub _gameModifierHub;
     
-    protected readonly GameModifier GameModifier;
     protected readonly ISessionService SessionService;
     protected readonly IGameRoomService GameRoomService;
     protected readonly IGameLockProvider GameLockProvider;
 
+    protected GameModifierInternal InternalModifier;
+
 
     public GameModifierHandlerBase(
-        GameModifier gameModifier,
         GameModifierHub gameModifierHub,
         ISessionService sessionService,
         IGameRoomService gameRoomService,
         IGameLockProvider gameLockProvider)
     {
         _gameModifierHub = gameModifierHub;
-
-        GameModifier = gameModifier;
+        
         SessionService = sessionService;
         GameRoomService = gameRoomService;
         GameLockProvider = gameLockProvider;
+
+        InternalModifier = new GameModifierInternal();
     }
 
     protected async ValueTask<User?> GetUserOrNull(bool call = true)

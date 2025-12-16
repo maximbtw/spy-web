@@ -8,11 +8,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierVoteHandler : GameModifierHandlerBase
 {
     internal GameModifierVoteHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -23,9 +22,6 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
         {
             return;
         }
-
-        bool needToCompleteRound = false;
-        GameRoundOutcome outcome = default;
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
@@ -42,6 +38,9 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 await SendUnexpectedErrorToCaller("No vote found!");
                 return;
             }
+            
+            bool needToCompleteRound = false;
+            GameRoundOutcome outcome = default;
 
             if (agreeWithVote)
             {
@@ -92,18 +91,12 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 outcome = GameRoundOutcome.CiviliansWonSpyFound;
             }
 
-            bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
-            if (!updated)
+            if (needToCompleteRound)
             {
-                needToCompleteRound = false;
+                this.InternalModifier.FinishRound(gameRoom, outcome);
             }
-        }
-
-        if (needToCompleteRound)
-        {
-            await Task.Delay(100);
-
-            await this.GameModifier.FinishRound(gameId, outcome);
+            
+            await UpdateAndNotifyGameUpdated(gameRoom);
         }
     }
 }

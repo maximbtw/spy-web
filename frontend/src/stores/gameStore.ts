@@ -48,6 +48,12 @@ export const useGameStore = defineStore('game', () => {
             .withAutomaticReconnect()
             .build()
 
+        connection.value.on("ForceDisconnect", async () => {
+            if(connection.value){
+                await connection.value.stop();
+            }
+        });
+
         connection.value.on('GameChangedNotify', (game: GameRoom) => {
             updateGameRoom(game)
         })

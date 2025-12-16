@@ -8,11 +8,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
 {
     internal GameModifierSelectTargetHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -23,9 +22,6 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
         {
             return;
         }
-        
-        bool needToCompleteRound = false;
-        GameRoundOutcome outcome = default;
 
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
@@ -42,6 +38,9 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
             {
                 return;
             }
+            
+            bool needToCompleteRound = false;
+            GameRoundOutcome outcome = default;
 
             Player player = gameRoom.Players.First(p => p.UserId == user.DiscordId);
             if (gameRoom.SpyTargetId == targetId)
@@ -59,19 +58,13 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
                     outcome = GameRoundOutcome.CiviliansWonSpiesFailedGuess;
                 }
             }
-            
-            bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
-            if (!updated)
-            {
-                needToCompleteRound = false;
-            }
-        }
-        
-        if (needToCompleteRound)
-        {
-            await Task.Delay(100);
 
-            await this.GameModifier.FinishRound(gameId, outcome);
+            if (needToCompleteRound)
+            {
+                this.InternalModifier.FinishRound(gameRoom, outcome);
+            }
+            
+            await UpdateAndNotifyGameUpdated(gameRoom);
         }
     }
     

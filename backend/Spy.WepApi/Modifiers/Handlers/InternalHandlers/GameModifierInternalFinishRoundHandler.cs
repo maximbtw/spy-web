@@ -1,67 +1,54 @@
-﻿using Spy.WepApi.Interfaces;
-using Spy.WepApi.Models;
+﻿using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
-using Spy.WepApi.Utils.Lock;
 
-namespace Spy.WepApi.Modifiers.Handlers;
+namespace Spy.WepApi.Modifiers.Handlers.InternalHandlers;
 
-internal class GameModifierFinishRoundHandler : GameModifierHandlerBase
+internal class GameModifierInternalFinishRoundHandler
 {
-    internal GameModifierFinishRoundHandler(
-        GameModifier gameModifier,
-        GameModifierHub hub,
-        ISessionService sessionService,
-        IGameRoomService gameRoomService,
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+    internal void FinishRound(GameRoom game, GameRoundOutcome outcome)
     {
-    }
-
-    internal async Task FinishRound(string gameId, GameRoundOutcome outcome)
-    {
-        await using (await this.GameLockProvider.AcquireLock(gameId))
+        if (!NeedToExecute(game))
         {
-            Result<GameRoom> gameRoomResult = this.GameRoomService.Get(gameId);
-            if (!gameRoomResult.IsSuccess)
-            {
-                return;
-            }
+            return;
+        }
+        
+        game.RoundDetails = new GameRoundResultDetails
+        {
+            ResultMessage = CreateResultMessage(outcome)
+        };
 
-            GameRoom gameRoom = gameRoomResult.Value!;
+        foreach (Player player in game.Players)
+        {
+            int initialPoints = player.Points;
 
-            if (gameRoom.State != GameState.InProgress)
-            {
-                return;
-            }
+            CalculatePoints(game, player, outcome);
 
-            gameRoom.RoundDetails = new GameRoundResultDetails
+            var item = new GameResultDetailsItem
             {
-                ResultMessage = CreateResultMessage(outcome)
+                UserId = player.UserId,
+                Username = player.Username,
+                AvatarUrl = player.AvatarUrl,
+                InitialPoints = initialPoints,
+                FinalPoints = player.Points
             };
 
-            foreach (Player player in gameRoom.Players)
-            {
-                int initialPoints = player.Points;
-
-                CalculatePoints(gameRoom, player, outcome);
-
-                var item = new GameResultDetailsItem
-                {
-                    UserId = player.UserId,
-                    Username = player.Username,
-                    AvatarUrl = player.AvatarUrl,
-                    InitialPoints = initialPoints,
-                    FinalPoints = player.Points
-                };
-
-                gameRoom.RoundDetails.Items.Add(item);
-            }
-
-            gameRoom.State = GameState.RoundFinished;
-            gameRoom.RoundStartedAt = null;
-            gameRoom.Vote = null;
-
-            await UpdateAndNotifyGameUpdated(gameRoom);
+            game.RoundDetails.Items.Add(item);
         }
+
+        game.State = GameState.RoundFinished;
+        game.RoundStartedAt = null;
+        game.Vote = null;
+
+    }
+
+    private bool NeedToExecute(GameRoom game)
+    {
+        if (game.State != GameState.InProgress)
+        {
+            return false;
+        }
+        
+        return true;
     }
 
     private string CreateResultMessage(GameRoundOutcome outcome)

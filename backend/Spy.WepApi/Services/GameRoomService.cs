@@ -71,7 +71,15 @@ public class GameRoomService : IGameRoomService
 
     public Result<GameRoom> Delete(string gameId)
     {
-        throw new NotImplementedException();
+        if (_roomIdToRoomIndex.TryGetValue(gameId, out GameRoom? room))
+        {
+            _roomIdToRoomIndex.TryRemove(gameId, out _);
+            _shortCodeToIdIndex.TryRemove(room.ShortCode, out _);
+            
+            return Result<GameRoom>.Ok(room);
+        }
+        
+        return Result<GameRoom>.Fail("Room not found");
     }
 
     private void UpdateUserIndex(GameRoom? oldModel, GameRoom newModel)

@@ -7,11 +7,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierDisconnectHandler : GameModifierHandlerBase
 {
     internal GameModifierDisconnectHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
     
@@ -31,7 +30,14 @@ internal class GameModifierDisconnectHandler : GameModifierHandlerBase
                 GameRoom game = this.GameRoomService.Get(gameId).Value!;
 
                 Player player = game.Players.First(x => x.UserId == user.DiscordId);
-                player.IsConnected = false;
+                if (game.State == GameState.InProgress)
+                {
+                    player.IsConnected = false;   
+                }
+                else
+                {
+                    game.Players.Remove(player);
+                }
 
                 await UpdateAndNotifyGameUpdated(game);
             }

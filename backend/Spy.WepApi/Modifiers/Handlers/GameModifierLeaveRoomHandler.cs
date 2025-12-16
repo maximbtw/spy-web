@@ -8,11 +8,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
 {
     internal GameModifierLeaveRoomHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
     
@@ -47,7 +46,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
                 Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsConnected);
                 if (newHostPlayer == null)
                 {
-                    // TODO: Delete room
+                    this.GameRoomService.Delete(gameRoom.Id);
 
                     return;
                 }
