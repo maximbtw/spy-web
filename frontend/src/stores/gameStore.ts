@@ -19,7 +19,6 @@ export const useGameStore = defineStore('game', () => {
     const loading = ref(false)
     const error = ref<string | null>(null)
     const connection = ref<signalR.HubConnection | null>(null)
-    const isConnected = ref(false)
 
     const isLoading = computed(() => loading.value || dataPuckStore.loading)
 
@@ -40,6 +39,12 @@ export const useGameStore = defineStore('game', () => {
         }
     }
 
+    async function disconnect(): Promise<void> {
+        if(connection.value){
+            await connection.value.stop();
+        }
+    }
+
     async function connectToRoom(): Promise<void> {
         connection.value = new signalR.HubConnectionBuilder()
             .withUrl(hubUrl, {
@@ -49,9 +54,7 @@ export const useGameStore = defineStore('game', () => {
             .build()
 
         connection.value.on("ForceDisconnect", async () => {
-            if(connection.value){
-                await connection.value.stop();
-            }
+            await disconnect();
         });
 
         connection.value.on('GameChangedNotify', (game: GameRoom) => {
@@ -64,24 +67,19 @@ export const useGameStore = defineStore('game', () => {
         })
 
         connection.value.onreconnecting(() => {
-            isConnected.value = false
         })
 
         connection.value.onreconnected(async () => {
-            isConnected.value = true
-
             const roomId = gameRoom.value?.id;
 
             await connection.value!.invoke<GameRoom>('JoinRoom', null, roomId)
         })
 
         connection.value.onclose(() => {
-            isConnected.value = false
             updateGameRoom(undefined)
         })
 
         await connection.value.start()
-        isConnected.value = true
     }
 
     function updateGameRoom(room?: GameRoom): void {
@@ -111,9 +109,13 @@ export const useGameStore = defineStore('game', () => {
 
     async function leaveRoom(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
+
+            console.log('Leaving room')
             await connection.value!.invoke('LeaveRoom', gameRoom.value!.id)
             await router.push('/rooms')
-        }, false);
+
+            await disconnect();
+        });
     }
 
     async function startRound(): Promise<void> {
@@ -156,7 +158,7 @@ export const useGameStore = defineStore('game', () => {
         isLoading,
         error,
         gameRoom,
-        isConnected,
+        disconnect,
         createRoom,
         joinRoom,
         leaveRoom,

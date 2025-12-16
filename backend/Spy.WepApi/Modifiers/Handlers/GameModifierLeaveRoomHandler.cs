@@ -32,32 +32,12 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
                 return;
             }
 
-            GameRoom gameRoom = getRoomResult.Value!;
-
-            Player? playerToRemove = gameRoom.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
-            if (playerToRemove == null)
-            {
-                 await NotifyGameUpdated(gameRoom);
-                 return;
-            }
-
-            if (playerToRemove.IsHost)
-            {
-                Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsConnected);
-                if (newHostPlayer == null)
-                {
-                    this.GameRoomService.Delete(gameRoom.Id);
-
-                    return;
-                }
-
-                newHostPlayer.IsHost = true;
-            }
-
-            gameRoom.Players.Remove(playerToRemove);
+            GameRoom game = getRoomResult.Value!;
             
-            await UpdateAndNotifyGameUpdated(gameRoom);
-            await RemoveUserToGroup(gameRoom);
+            this.InternalModifier.RemovePlayer(game, user.DiscordId);
+            
+            await UpdateAndNotifyGameUpdated(game);
+            await RemoveUserToGroup(game);
         }
     }
 }

@@ -29,15 +29,7 @@ internal class GameModifierDisconnectHandler : GameModifierHandlerBase
             {
                 GameRoom game = this.GameRoomService.Get(gameId).Value!;
 
-                Player player = game.Players.First(x => x.UserId == user.DiscordId);
-                if (game.State == GameState.InProgress)
-                {
-                    player.IsConnected = false;   
-                }
-                else
-                {
-                    game.Players.Remove(player);
-                }
+                this.InternalModifier.RemovePlayer(game, user.DiscordId);
 
                 await UpdateAndNotifyGameUpdated(game);
             }

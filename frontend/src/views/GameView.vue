@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted} from 'vue'
+import {onMounted, onUnmounted} from 'vue'
 import {useRoute} from 'vue-router'
 import {useGameStore} from '../stores/gameStore.ts'
 import GameRoomWaiting from "./game/GameRoomWaiting.vue";
@@ -55,8 +55,12 @@ onMounted(async () => {
   await gameStore.joinRoom(null, roomId)
 })
 
-function handleBack(){
-  router.push('/rooms')
+onUnmounted(async () =>{
+  await gameStore.disconnect();
+})
+
+async function handleBack(){
+  await gameStore.leaveRoom();
 }
 
 </script>
