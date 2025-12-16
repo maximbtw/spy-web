@@ -6,6 +6,35 @@
         <span class="player-nick">{{ viewModal.accusedPlayer?.username }}</span>
       </h2>
 
+      <div class="vote-progress">
+        <div class="vote-row">
+          <div class="vote-header">
+            <span>Accuse</span>
+            <span>{{ viewModal.vote?.agreeingUserIds.length }} / {{ viewModal.maxVoteAgreeingCount }} </span>
+          </div>
+          <v-progress-linear
+              :model-value="(viewModal.vote?.agreeingUserIds.length! / viewModal.maxVoteAgreeingCount) * 100"
+              height="8"
+              rounded
+              color="primary"
+          />
+        </div>
+
+        <div class="vote-row">
+          <div class="vote-header">
+            <span>Reject</span>
+            <span>{{ viewModal.vote?.disagreeingUserIds.length }} / {{ viewModal.maxVoteDisagreeingCount }}</span>
+          </div>
+          <v-progress-linear
+              :model-value="(viewModal.vote?.disagreeingUserIds.length! / viewModal.maxVoteDisagreeingCount!) * 100"
+              height="8"
+              rounded
+              color="error"
+          />
+        </div>
+      </div>
+
+
       <div v-if="viewModal.accusedPlayer?.userId === viewModal.me.userId">
         Players are voting about you.
       </div>
@@ -46,9 +75,9 @@ async function handleDisagree() {
   z-index: 9999;
 }
 
-.modal{
+.modal {
   min-width: 300px;
-  min-height: 300px;
+  min-height: 450px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -78,4 +107,28 @@ async function handleDisagree() {
 .modal-actions .btn-secondary {
   flex: 1;
 }
+
+.vote-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.vote-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vote-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+}
+
+
 </style>

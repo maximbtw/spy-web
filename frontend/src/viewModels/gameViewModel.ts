@@ -98,6 +98,13 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     const canVote = computed(() => me.value?.voteCount < settings.value?.voteCount! && !isVoting.value)
     const meVoted = computed(() => isVoting && vote.value?.agreeingUserIds.includes(me.value.userId))
+    const maxVoteAgreeingCount = computed(() => {
+        const activePlayers = game.value?.players.filter(x=>!x.isEliminated).length!;
+        const spiesInGame = settings.value?.spiesCount! - (game.value?.players.length! - activePlayers);
+
+        return activePlayers - spiesInGame;
+    })
+    const maxVoteDisagreeingCount = computed(() =>settings.value?.spiesCount)
 
     const dataPuck = computed(() => game.value?.settings.dataPuck)
 
@@ -113,13 +120,14 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         // raw
         game,
         roundDetails,
+        vote,
 
         // states
         isWaiting,
         isInProgress,
         isRoundFinished,
         isGameFinished,
-        isVoting: isVoting,
+        isVoting,
 
         // round
         timeLeft,
@@ -140,6 +148,9 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
         canVote,
         meVoted,
+        maxVoteAgreeingCount,
+        maxVoteDisagreeingCount,
+
         showConfirmationSelectModal,
         hideConfirmationSelectModal,
         isTargetSelected
