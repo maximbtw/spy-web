@@ -116,8 +116,9 @@ function handleCardSelect(id: number) {
 /* 3. Список Героев (ВНИЗУ, 100% ширины) */
 /* ----------------------------------- */
 .hero-list-section {
-  width: 100%;
+  width: 100vw;
   margin-top: 10px;
+  padding: 0 20px 20px;
 }
 
 /* ----------------------------------- */

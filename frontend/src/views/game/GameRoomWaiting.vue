@@ -34,7 +34,7 @@
         <v-btn
             class="btn-primary"
             @click="handleStartRound"
-            :loading="gameStore.loading"
+            :loading="gameStore.isLoading"
             :disabled="!gameViewModel.me!.isHost"
         >start game</v-btn>
       </div>
@@ -45,12 +45,10 @@
 
 <script setup lang="ts">
 import {useGameStore} from "../../stores/gameStore.ts";
-import {useRouter} from "vue-router";
 import {computed, ref, onMounted, onUnmounted} from "vue";
 import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
 
-const router = useRouter()
 
 const gameStore = useGameStore()
 const gameViewModel = useGameViewModel();
