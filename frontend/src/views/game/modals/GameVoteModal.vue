@@ -1,19 +1,16 @@
 ﻿<template>
-  <div v-if="viewModal.isVoting" class="modal-overlay">
+  <div v-if="viewModel.isVoting" class="modal-overlay">
     <div class="modal">
       <h2 class="modal-title">
         Accused player:
-        <span class="player-nick">{{ viewModal.accusedPlayer?.username }}</span>
+        <span class="player-nick">{{ viewModel.accusedPlayer?.username }}</span>
       </h2>
 
       <!-- Timer -->
       <div class="vote-timer">
-        <span>{{ viewModal.voteTimer.formattedLeft }} / {{ viewModal.voteTimer.formattedTotal }}</span>
-        <v-progress-linear
-            :model-value="(viewModal.voteTimer.timeLeft / viewModal.voteTimer.totalSeconds) * 100"
-            height="10"
-            rounded
-            :color="voteTimeColor"
+        <GameTimer
+            :left-seconds="viewModel.voteTimer.leftSeconds"
+            :total-seconds="viewModel.voteTimer.totalSeconds"
         />
       </div>
 
@@ -22,10 +19,10 @@
         <div class="vote-row">
           <div class="vote-header">
             <span>Accuse</span>
-            <span>{{ viewModal.vote?.agreeingUserIds.length }} / {{ viewModal.maxVoteAgreeingCount }}</span>
+            <span>{{ viewModel.vote?.agreeingUserIds.length }} / {{ viewModel.maxVoteAgreeingCount }}</span>
           </div>
           <v-progress-linear
-              :model-value="(viewModal.vote?.agreeingUserIds.length! / viewModal.maxVoteAgreeingCount) * 100"
+              :model-value="(viewModel.vote?.agreeingUserIds.length! / viewModel.maxVoteAgreeingCount) * 100"
               height="8"
               rounded
               color="primary"
@@ -35,10 +32,10 @@
         <div class="vote-row">
           <div class="vote-header">
             <span>Reject</span>
-            <span>{{ viewModal.vote?.disagreeingUserIds.length }} / {{ viewModal.maxVoteDisagreeingCount }}</span>
+            <span>{{ viewModel.vote?.disagreeingUserIds.length }} / {{ viewModel.maxVoteDisagreeingCount }}</span>
           </div>
           <v-progress-linear
-              :model-value="(viewModal.vote?.disagreeingUserIds.length! / viewModal.maxVoteDisagreeingCount!) * 100"
+              :model-value="(viewModel.vote?.disagreeingUserIds.length! / viewModel.maxVoteDisagreeingCount!) * 100"
               height="8"
               rounded
               color="error"
@@ -46,11 +43,11 @@
         </div>
       </div>
 
-      <div v-if="viewModal.accusedPlayer?.userId === viewModal.me.userId">
+      <div v-if="viewModel.accusedPlayer?.userId === viewModel.me.userId">
         Players are voting about you.
       </div>
 
-      <div v-else-if="!viewModal.meVoted" class="modal-actions">
+      <div v-else-if="!viewModel.meVoted" class="modal-actions">
         <v-btn class="btn-secondary" variant="flat" @click="handleDisagree">Reject</v-btn>
         <v-btn class="btn-primary" variant="elevated" @click="handleAccuse">Accuse</v-btn>
       </div>
@@ -67,9 +64,9 @@
 
 import {useGameViewModel} from "../../../viewModels/gameViewModel.ts";
 import {useGameStore} from "../../../stores/gameStore.ts";
-import {computed} from "vue";
+import GameTimer from "../../../components/GameTimer.vue";
 
-const viewModal = useGameViewModel();
+const viewModel = useGameViewModel();
 const gameStore = useGameStore();
 
 async function handleAccuse() {
@@ -80,12 +77,6 @@ async function handleDisagree() {
   await gameStore.vote(false)
 }
 
-const voteTimeColor = computed(() => {
-  const ratio = viewModal.voteTimer.timeLeft / viewModal.voteTimer.totalSeconds;
-  if (ratio > 0.5) return 'secondary';
-  if (ratio > 0.2) return 'warning';
-  return 'error';
-});
 </script>
 
 <style scoped>
@@ -151,21 +142,8 @@ const voteTimeColor = computed(() => {
 
 .vote-timer {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  justify-content: center;
   margin-bottom: 16px;
-}
-
-.vote-timer span {
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-align: center;
-  color: rgb(var(--v-theme-tittle));
-}
-
-.vote-timer .v-progress-linear {
-  border-radius: 6px;
-  overflow: hidden;
 }
 
 </style>

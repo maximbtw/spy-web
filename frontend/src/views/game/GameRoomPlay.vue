@@ -22,7 +22,10 @@
     </div>
 
     <div class="game-status-header">
-      <GameTimer class="game-timer"></GameTimer>
+      <GameTimer
+          :left-seconds="viewModel.roundTimer.leftSeconds"
+          :total-seconds="viewModel.roundTimer.totalSeconds"
+      />
 
       <div class="role-display" :class="{'is-spy': viewModel.me.isSpy}">
         <h2 class="role-title"  :class="{'is-spy': viewModel.me.isSpy}">
