@@ -1,6 +1,7 @@
 ﻿using Quartz;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Jobs;
 
@@ -9,10 +10,12 @@ public class GameDeleterJob : IJob
     private const int InactiveMinutesToDelete = 30;
     
     private readonly IGameRoomService _gameRoomService;
+    private readonly IGameLockProvider _gameLockProvider;
 
-    public GameDeleterJob( IGameRoomService gameRoomService)
+    public GameDeleterJob(IGameRoomService gameRoomService, IGameLockProvider  gameLockProvider)
     {
         _gameRoomService = gameRoomService;
+        _gameLockProvider = gameLockProvider;
     }
 
     public async Task Execute(IJobExecutionContext context)
@@ -41,6 +44,7 @@ public class GameDeleterJob : IJob
         foreach (string gameId in gameIds)
         {
             _gameRoomService.Delete(gameId);
+            _gameLockProvider.RemoveLock(gameId);
         }
         
         return Task.CompletedTask;
