@@ -22,12 +22,15 @@
             <div class="divider">or</div>
 
             <div class="join-game">
+              <label id="joinCodeLabel" for="joinCodeInput">Game code</label>
               <input
                   v-model="joinCode"
                   class="code-input"
                   maxlength="6"
                   placeholder="Game code"
                   style="text-transform: uppercase;"
+                  id="joinCodeInput"
+                  :aria-labelledby="'joinCodeLabel'"
                   @input="onJoinCodeInput"
                   @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
               />
@@ -48,11 +51,15 @@
             <h2>Create New Game</h2>
             <div class="settings-content">
               <div class="setting-group">
-                <label>Round Duration</label>
-                <TimePickerSlider v-model="gameSettings.roundDurationInSeconds" :step="5"/>
+                <label id="roundDurationInSecondsLabel">Round Duration</label>
+                <TimePickerSlider
+                    v-model="gameSettings.roundDurationInSeconds"
+                    :step="5"
+                    :aria-labelledby="'roundDurationInSecondsLabel'"
+                />
               </div>
               <div class="setting-group">
-                <label>Number of spies</label>
+                <label id="spiesCountLabel">Number of spies</label>
                 <v-number-input
                     v-model="gameSettings.spiesCount"
                     :max="10"
@@ -60,10 +67,12 @@
                     class="input-primary"
                     controlVariant="stacked"
                     density="compact"
-                    variant="solo"/>
+                    variant="solo"
+                    :aria-labelledby="'spiesCountLabel'"
+                />
               </div>
               <div class="setting-group">
-                <label>Votes per player</label>
+                <label id="voteCountLabel">Votes per player</label>
                 <v-number-input
                     v-model="gameSettings.voteCount"
                     :max="10"
@@ -71,10 +80,12 @@
                     class="input-primary"
                     controlVariant="stacked"
                     density="compact"
-                    variant="solo"/>
+                    variant="solo"
+                    :aria-labelledby="'voteCountLabel'"
+                />
               </div>
               <div class="setting-group">
-                <label>Data Puck</label>
+                <label id="dataPuckLabel">Data Puck</label>
                 <v-select
                     v-model="gameSettings.dataPuck"
                     :items="dataPuckOptions"
@@ -83,10 +94,12 @@
                     item-title="title"
                     item-value="value"
                     variant="solo"
+                    :aria-labelledby="'dataPuckLabel'"
+                    disabled
                 />
               </div>
               <div class="setting-group">
-                <label>Entities Count</label>
+                <label id="maxDataPuckItemsLabel" >Entities Count</label>
                 <v-number-input
                     v-model="gameSettings.totalDataPuckItems"
                     :max="maxDataPuckItems"
@@ -96,7 +109,9 @@
                     color="primary"
                     controlVariant="stacked"
                     density="compact"
-                    variant="solo"/>
+                    variant="solo"
+                    :aria-labelledby="'maxDataPuckItemsLabel'"
+                />
               </div>
             </div>
 

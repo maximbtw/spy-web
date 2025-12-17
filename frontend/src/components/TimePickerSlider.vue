@@ -1,6 +1,7 @@
 ﻿<template>
   <div class="time-picker">
     <v-slider
+        v-bind="$attrs"
         :model-value="modelValue"
         @update:model-value="handleSliderChange"
         :min="min"
@@ -31,6 +32,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+defineOptions({ inheritAttrs: false });
 
 interface TimePickerProps {
   modelValue: number;

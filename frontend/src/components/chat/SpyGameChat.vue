@@ -118,6 +118,8 @@
             :placeholder="activeTab === 'general'
                         ? 'Message everyone...'
                         : 'Send a secret message...'"
+            id="chatMessageInput"
+            :aria-label="activeTab === 'general' ? 'Message everyone' : 'Send a secret message'"
             density="comfortable"
             variant="outlined"
             color="primary"

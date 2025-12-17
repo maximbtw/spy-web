@@ -13,12 +13,14 @@
   <div v-else class="list-container">
     <div class="filters">
       <div class="filters-group">
+        <label id="heroSearchLabel">Search hero</label>
         <v-text-field
             v-model="viewModel.searchText"
             class="hero-search-input"
             placeholder="Search hero..."
             variant="solo-filled"
             density="compact"
+            :aria-labelledby="'heroSearchLabel'"
             hide-details/>
       </div>
       <div class="filters-group">
