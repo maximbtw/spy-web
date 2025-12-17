@@ -99,6 +99,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         game,
         roundDetails,
         vote,
+        settings,
 
         // states
         isWaiting,

@@ -43,7 +43,8 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
                 VoteCount = voteCount,
                 TotalDataPuckItems = totalDataPuckItems,
                 DataPuck = dataPuck
-            }
+            },
+            Chat = new GameChat()
         };
 
         var player = new Player

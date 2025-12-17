@@ -72,17 +72,17 @@ internal abstract class GameModifierHandlerBase
         await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId, gameRoom.Id);
     }
 
-    protected async Task<bool> UpdateAndNotifyGameUpdated(GameRoom gameRoom)
+    protected async Task<bool> UpdateAndNotifyGameUpdated(GameRoom game)
     {
-        Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
-        if (gameUpdate.IsSuccess)
+        Result<GameRoom> gameUpdateResult = this.GameRoomService.Update(game);
+        if (gameUpdateResult.IsSuccess)
         {
-            await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
+            await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameUpdateResult.Value!);
             
             return true;
         }
 
-        await SendUnexpectedErrorToCaller(gameUpdate.Error!);
+        await SendUnexpectedErrorToCaller(gameUpdateResult.Error!);
 
         return false;
     }

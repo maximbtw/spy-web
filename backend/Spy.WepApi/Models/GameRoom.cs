@@ -8,7 +8,7 @@ public class GameRoom
     public GameRoomSettings Settings { get; set; } = null!;
     public List<Player> Players { get; set; } = new();
     public GameVote? Vote { get; set; }
-    public GameChat Chat { get; set; } = new();
+    public GameChat Chat { get; set; } = null!;
     public int? SpyTargetId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
@@ -74,8 +74,8 @@ public class GameDataPuckItem
 
 public class GameChat
 {
-    public List<GameMessage> GeneralMessages = new();
-    public List<GameMessage> SpyMessages = new();
+    public List<GameMessage> GeneralMessages { get; set; } = new();
+    public List<GameMessage> SpyMessages { get; set; } = new();
 }
 
 public class GameMessage
