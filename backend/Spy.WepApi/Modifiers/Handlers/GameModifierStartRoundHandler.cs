@@ -110,6 +110,7 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         gameRoom.Vote = null;
         gameRoom.RoundDetails = null;
         gameRoom.DataPuckItems = [];
+        gameRoom.Chat = new GameChat();
     }
     
     private async Task<bool> Validate(GameRoom gameRoom, string userId)

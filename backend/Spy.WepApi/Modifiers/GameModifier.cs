@@ -18,6 +18,7 @@ internal class GameModifier
     private readonly GameModifierSetDataPuckItemStateHandler _setDataPuckItemStateHandler;
     private readonly GameModifierResetDataPuckItemStatesHandler _resetDataPuckItemStatesHandler;
     private readonly GameModifierDisconnectHandler _disconnectHandler;
+    private readonly GameModifierAddMessageHandler _addMessageHandler;
 
 
     internal GameModifier(
@@ -28,15 +29,16 @@ internal class GameModifier
         IDataPuckService dataPuckService)
     {
         _createRoomHandler = new GameModifierCreateRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _joinRoomHandler =  new GameModifierJoinRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _leaveRoomHandler =  new GameModifierLeaveRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _startRoundHandler =  new GameModifierStartRoundHandler(hub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
-        _startVotingHandler =  new GameModifierStartVotingHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _voteHandler =  new GameModifierVoteHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _selectTargetHandler =  new GameModifierSelectTargetHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _setDataPuckItemStateHandler =  new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _joinRoomHandler = new GameModifierJoinRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _leaveRoomHandler = new GameModifierLeaveRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _startRoundHandler = new GameModifierStartRoundHandler(hub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        _startVotingHandler = new GameModifierStartVotingHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _voteHandler = new GameModifierVoteHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _selectTargetHandler = new GameModifierSelectTargetHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _setDataPuckItemStateHandler = new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameRoomService, gameLockProvider);
         _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _disconnectHandler =  new GameModifierDisconnectHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _disconnectHandler = new GameModifierDisconnectHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _addMessageHandler = new GameModifierAddMessageHandler(hub, sessionService, gameRoomService, gameLockProvider);
     }
 
     internal Task<Result<GameRoom>> CreateRoom(
@@ -71,4 +73,7 @@ internal class GameModifier
         _resetDataPuckItemStatesHandler.ResetDataPuckItemStates(gameId);
     
     internal Task Disconnect() => _disconnectHandler.Disconnect();
+
+    internal Task AddMessage(string gameId, string content, bool isSpyMessage) =>
+        _addMessageHandler.AddMessage(gameId, content, isSpyMessage);
 }

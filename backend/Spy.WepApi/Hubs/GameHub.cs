@@ -64,5 +64,7 @@ public class GameHub : Hub
         await _gameModifier.SetDataPuckItemState(roomId, targetId, state);
     
     public async Task ResetDataPuckItemStates(string roomId) => await _gameModifier.ResetDataPuckItemStates(roomId);
-}
 
+    public async Task AddMessage(string roomId, string content, bool isSpyMessage) =>
+        await _gameModifier.AddMessage(roomId, content, isSpyMessage);
+}

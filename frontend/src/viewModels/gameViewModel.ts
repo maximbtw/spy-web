@@ -88,6 +88,12 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         selectedTargetId.value = null;
     }
 
+    // -----------------------------
+    // Чат
+    // -----------------------------
+    const chatGeneralMessages = computed(() => game.value?.chat.generalMessages ?? [])
+    const chatSpyMessages = computed(() => game.value?.chat.spyMessages ?? [])
+
     return {
         // raw
         game,
@@ -124,6 +130,9 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
         showConfirmationSelectModal,
         hideConfirmationSelectModal,
-        isTargetSelected
+        isTargetSelected,
+
+        chatGeneralMessages,
+        chatSpyMessages
     }
 })

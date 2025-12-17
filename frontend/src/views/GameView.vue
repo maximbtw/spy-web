@@ -22,13 +22,13 @@
       <div v-else-if="viewModel.isGameFinished">
         <GameRoomFinish></GameRoomFinish>
       </div>
+      <SpyGameChat></SpyGameChat>
     </div>
 
     <div v-else class="not-found-container">
       <h1>Room not found</h1>
       <v-btn @click="handleBack" color="primary" variant="elevated">Go to Rooms</v-btn>
     </div>
-
   </div>
 </template>
 
@@ -43,7 +43,7 @@ import GameRoomFinish from "./game/GameRoomFinish.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
 import AppHeader from "../components/AppHeader.vue";
-import router from "../router";
+import SpyGameChat from "../components/SpyGameChat.vue";
 
 const route = useRoute()
 

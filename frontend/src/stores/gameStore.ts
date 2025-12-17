@@ -154,6 +154,12 @@ export const useGameStore = defineStore('game', () => {
         }, false);
     }
 
+    async function addChatMessage(content: string, isSpyMessage: boolean): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            await connection.value!.invoke('AddMessage', gameRoom.value!.id, content, isSpyMessage)
+        }, false);
+    }
+
     return {
         isLoading,
         error,
@@ -167,7 +173,8 @@ export const useGameStore = defineStore('game', () => {
         vote,
         selectTarget,
         setDataPuckItemState,
-        resetDataPuckItemStates
+        resetDataPuckItemStates,
+        addChatMessage
     }
 })
 

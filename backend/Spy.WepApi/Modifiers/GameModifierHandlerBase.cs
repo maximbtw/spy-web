@@ -17,8 +17,7 @@ internal abstract class GameModifierHandlerBase
     protected readonly ISessionService SessionService;
     protected readonly IGameRoomService GameRoomService;
     protected readonly IGameLockProvider GameLockProvider;
-
-    protected GameModifierInternal InternalModifier;
+    protected readonly GameModifierInternal InternalModifier;
 
 
     public GameModifierHandlerBase(
