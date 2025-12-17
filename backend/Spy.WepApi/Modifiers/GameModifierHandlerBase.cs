@@ -15,7 +15,7 @@ internal abstract class GameModifierHandlerBase
     private readonly GameModifierHub _gameModifierHub;
     
     protected readonly ISessionService SessionService;
-    protected readonly IGameRoomService GameRoomService;
+    protected readonly IGameService GameService;
     protected readonly IGameLockProvider GameLockProvider;
     protected readonly GameModifierInternal InternalModifier;
 
@@ -23,13 +23,13 @@ internal abstract class GameModifierHandlerBase
     public GameModifierHandlerBase(
         GameModifierHub gameModifierHub,
         ISessionService sessionService,
-        IGameRoomService gameRoomService,
+        IGameService gameService,
         IGameLockProvider gameLockProvider)
     {
         _gameModifierHub = gameModifierHub;
         
         SessionService = sessionService;
-        GameRoomService = gameRoomService;
+        GameService = gameService;
         GameLockProvider = gameLockProvider;
 
         InternalModifier = new GameModifierInternal();
@@ -52,32 +52,32 @@ internal abstract class GameModifierHandlerBase
 
         if (call)
         {
-            await TrySendMessageToCaller(nameof(GameRoomEventError.UnauthorizedError));
+            await TrySendMessageToCaller(nameof(GameEventError.UnauthorizedError));
         }
 
         return null;
     }
 
-    protected async Task AddUserToGroup(GameRoom gameRoom)
+    protected async Task AddUserToGroup(Game game)
     {
         HubCallerContext context = _gameModifierHub.GetCallerContext()!;
 
-        await _gameModifierHub.HubContext.Groups.AddToGroupAsync(context.ConnectionId, gameRoom.Id);
+        await _gameModifierHub.HubContext.Groups.AddToGroupAsync(context.ConnectionId, game.Id);
     }
 
-    protected async Task RemoveUserToGroup(GameRoom gameRoom)
+    protected async Task RemoveUserToGroup(Game game)
     {
         HubCallerContext context = _gameModifierHub.GetCallerContext()!;
 
-        await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId, gameRoom.Id);
+        await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId, game.Id);
     }
 
-    protected async Task<bool> UpdateAndNotifyGameUpdated(GameRoom game)
+    protected async Task<bool> UpdateAndNotifyGameUpdated(Game game)
     {
-        Result<GameRoom> gameUpdateResult = this.GameRoomService.Update(game);
+        Result<Game> gameUpdateResult = this.GameService.Update(game);
         if (gameUpdateResult.IsSuccess)
         {
-            await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameUpdateResult.Value!);
+            await NotifySubscribers(nameof(GameEvent.GameChangedNotify), gameUpdateResult.Value!);
             
             return true;
         }
@@ -87,24 +87,24 @@ internal abstract class GameModifierHandlerBase
         return false;
     }
 
-    protected async Task NotifyGameUpdated(GameRoom gameRoom)
+    protected async Task NotifyGameUpdated(Game game)
     {
-        await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
+        await NotifySubscribers(nameof(GameEvent.GameChangedNotify), game);
     }
     
-    protected async Task NotifySubscribers(string @event, GameRoom gameRoom)
+    protected async Task NotifySubscribers(string @event, Game game)
     {
-        await _gameModifierHub.HubContext.Clients.Group(gameRoom.Id).SendAsync(@event, gameRoom);
+        await _gameModifierHub.HubContext.Clients.Group(game.Id).SendAsync(@event, game);
     }
 
     protected async Task SendUnexpectedErrorToCaller(string error)
     {
-        await TrySendMessageToCaller(nameof(GameRoomEventError.UnexpectedError), error);
+        await TrySendMessageToCaller(nameof(GameEventError.UnexpectedError), error);
     }
 
     protected async Task SendExpectedErrorToCaller(string error)
     {
-        await TrySendMessageToCaller(nameof(GameRoomEventError.ExpectedError), error);
+        await TrySendMessageToCaller(nameof(GameEventError.ExpectedError), error);
     }
 
     private async Task TrySendMessageToCaller(string name, string? message = null)

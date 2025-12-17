@@ -8,9 +8,9 @@ namespace Spy.WepApi.Modifiers;
 
 internal class GameModifier
 {
-    private readonly GameModifierCreateRoomHandler _createRoomHandler;
-    private readonly GameModifierJoinRoomHandler _joinRoomHandler;
-    private readonly GameModifierLeaveRoomHandler _leaveRoomHandler;
+    private readonly GameModifierCreateGameHandler _createGameHandler;
+    private readonly GameModifierJoinGameHandler _joinGameHandler;
+    private readonly GameModifierLeaveGameHandler _leaveGameHandler;
     private readonly GameModifierStartRoundHandler _startRoundHandler;
     private readonly GameModifierStartVotingHandler _startVotingHandler;
     private readonly GameModifierVoteHandler _voteHandler;
@@ -24,39 +24,39 @@ internal class GameModifier
     internal GameModifier(
         GameModifierHub hub,
         ISessionService sessionService,
-        IGameRoomService gameRoomService,
+        IGameService gameService,
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService)
     {
-        _createRoomHandler = new GameModifierCreateRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _joinRoomHandler = new GameModifierJoinRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _leaveRoomHandler = new GameModifierLeaveRoomHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _startRoundHandler = new GameModifierStartRoundHandler(hub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
-        _startVotingHandler = new GameModifierStartVotingHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _voteHandler = new GameModifierVoteHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _selectTargetHandler = new GameModifierSelectTargetHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _setDataPuckItemStateHandler = new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _disconnectHandler = new GameModifierDisconnectHandler(hub, sessionService, gameRoomService, gameLockProvider);
-        _addMessageHandler = new GameModifierAddMessageHandler(hub, sessionService, gameRoomService, gameLockProvider);
+        _createGameHandler = new GameModifierCreateGameHandler(hub, sessionService, gameService, gameLockProvider);
+        _joinGameHandler = new GameModifierJoinGameHandler(hub, sessionService, gameService, gameLockProvider);
+        _leaveGameHandler = new GameModifierLeaveGameHandler(hub, sessionService, gameService, gameLockProvider);
+        _startRoundHandler = new GameModifierStartRoundHandler(hub, sessionService, gameService, gameLockProvider, dataPuckService);
+        _startVotingHandler = new GameModifierStartVotingHandler(hub, sessionService, gameService, gameLockProvider);
+        _voteHandler = new GameModifierVoteHandler(hub, sessionService, gameService, gameLockProvider);
+        _selectTargetHandler = new GameModifierSelectTargetHandler(hub, sessionService, gameService, gameLockProvider);
+        _setDataPuckItemStateHandler = new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameService, gameLockProvider);
+        _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(hub, sessionService, gameService, gameLockProvider);
+        _disconnectHandler = new GameModifierDisconnectHandler(hub, sessionService, gameService, gameLockProvider);
+        _addMessageHandler = new GameModifierAddMessageHandler(hub, sessionService, gameService, gameLockProvider);
     }
 
-    internal Task<Result<GameRoom>> CreateRoom(
+    internal Task<Result<Game>> CreateGame(
         int roundDurationInSeconds,
         int spiesCount,
         int voteCount,
         int? totalDataPuckItems,
-        GameDataPuck dataPuck) => _createRoomHandler.CreateRoom(
+        GameDataPuck dataPuck) => _createGameHandler.CreateGame(
         roundDurationInSeconds,
         spiesCount,
         voteCount,
         totalDataPuckItems,
         dataPuck);
     
-    internal Task JoinRoom(string? shortCode = null, string? gameId = null) =>
-        _joinRoomHandler.JoinRoom(shortCode, gameId);
+    internal Task JoinGame(string? shortCode = null, string? gameId = null) =>
+        _joinGameHandler.JoinGame(shortCode, gameId);
     
-    internal Task LeaveRoom(string gameId) => _leaveRoomHandler.LeaveRoom(gameId);
+    internal Task LeaveGame(string gameId) => _leaveGameHandler.LeaveGame(gameId);
     
     internal Task StartRound(string gameId) => _startRoundHandler.StartRound(gameId);
 

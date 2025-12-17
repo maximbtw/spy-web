@@ -14,7 +14,7 @@ internal class GameModifierInternal
         _removePlayerHandler = new GameModifierInternalRemovePlayerHandler();
     }
     
-    internal void FinishRound(GameRoom game, GameRoundOutcome outcome) => _finishRoundHandler.FinishRound(game, outcome);
+    internal void FinishRound(Game game, GameRoundOutcome outcome) => _finishRoundHandler.FinishRound(game, outcome);
     
-    internal void RemovePlayer(GameRoom game, string userId) => _removePlayerHandler.RemovePlayer(game, userId);
+    internal void RemovePlayer(Game game, string userId) => _removePlayerHandler.RemovePlayer(game, userId);
 }

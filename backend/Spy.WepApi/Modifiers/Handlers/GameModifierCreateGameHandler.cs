@@ -5,19 +5,19 @@ using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
+internal class GameModifierCreateGameHandler : GameModifierHandlerBase
 {
     private const string Chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
-    internal GameModifierCreateRoomHandler(
+    internal GameModifierCreateGameHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
-    internal async Task<Result<GameRoom>> CreateRoom(
+    internal async Task<Result<Game>> CreateGame(
         int roundDurationInSeconds,
         int spiesCount, 
         int voteCount, 
@@ -27,16 +27,16 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
         User? user = await GetUserOrNull(call: false);
         if (user == null)
         {
-            return Result<GameRoom>.Fail("User not found");
+            return Result<Game>.Fail("User not found");
         }
         
-        var gameRoom = new GameRoom
+        var game = new Game
         {
             Id = Guid.NewGuid().ToString(),
             ShortCode = GenerateShortCode(),
             State = GameState.WaitingForPlayers,
             CreatedAt = DateTime.UtcNow,
-            Settings = new GameRoomSettings
+            Settings = new GameSettings
             {
                 RoundDurationInSeconds = roundDurationInSeconds,
                 SpiesCount = spiesCount,
@@ -47,18 +47,18 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
             Chat = new GameChat()
         };
 
-        var player = new Player
+        var player = new GamePlayer
         {
             IsConnected = true,
-            UserId = user.DiscordId,
+            UserId = user.UserId,
             Username = user.Username,
             AvatarUrl = user.AvatarUrl,
             IsHost = true
         };
 
-        gameRoom.Players.Add(player);
+        game.Players.Add(player);
 
-        return this.GameRoomService.Add(gameRoom);
+        return this.GameService.Add(game);
     }
     
     private string GenerateShortCode()
@@ -67,7 +67,7 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
             .Select(_ => Chars[Random.Shared.Next(Chars.Length)])
             .ToArray());
 
-        Result<GameRoom> getResult = this.GameRoomService.GetByShortCode(shortCode);
+        Result<Game> getResult = this.GameService.GetByShortCode(shortCode);
         
         return getResult.IsSuccess ? GenerateShortCode() : shortCode;
     }

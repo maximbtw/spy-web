@@ -15,7 +15,7 @@ public class GameHub : Hub
     
     public GameHub(
         IHubContext<GameHub> hubContext, 
-        IGameRoomService gameRoomService, 
+        IGameService gameService, 
         ISessionService sessionService,
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService,
@@ -27,7 +27,7 @@ public class GameHub : Hub
             getCallerContext: () => this.Context,
             getCaller: () => this.Clients.Caller);
         
-        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService);
         _connectionService = connectionService;
     }
 
@@ -47,24 +47,24 @@ public class GameHub : Hub
         return base.OnConnectedAsync();
     }
 
-    public async Task JoinRoom(string? shortCode = null, string? roomId = null) =>
-        await _gameModifier.JoinRoom(shortCode, roomId);
+    public async Task JoinGame(string? shortCode = null, string? gameId = null) =>
+        await _gameModifier.JoinGame(shortCode, gameId);
     
-    public async Task LeaveRoom(string roomId)=> await _gameModifier.LeaveRoom(roomId);
+    public async Task LeaveGame(string gameId)=> await _gameModifier.LeaveGame(gameId);
     
-    public async Task StartRound(string roomId) => await _gameModifier.StartRound(roomId);
+    public async Task StartRound(string gameId) => await _gameModifier.StartRound(gameId);
 
-    public async Task StartVoting(string roomId, string targetUserId) => await _gameModifier.StartVoting(roomId, targetUserId);
+    public async Task StartVoting(string gameId, string targetUserId) => await _gameModifier.StartVoting(gameId, targetUserId);
     
-    public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
+    public async Task Vote(string gameId, bool agreeWithVote) =>  await _gameModifier.Vote(gameId, agreeWithVote);
     
-    public async Task SelectTarget(string roomId, int targetId) =>  await _gameModifier.SelectTarget(roomId, targetId);
+    public async Task SelectTarget(string gameId, int targetId) =>  await _gameModifier.SelectTarget(gameId, targetId);
 
-    public async Task SetDataPuckItemState(string roomId, int targetId, DataDataPuckItemCardState state) =>
-        await _gameModifier.SetDataPuckItemState(roomId, targetId, state);
+    public async Task SetDataPuckItemState(string gameId, int targetId, DataDataPuckItemCardState state) =>
+        await _gameModifier.SetDataPuckItemState(gameId, targetId, state);
     
-    public async Task ResetDataPuckItemStates(string roomId) => await _gameModifier.ResetDataPuckItemStates(roomId);
+    public async Task ResetDataPuckItemStates(string gameId) => await _gameModifier.ResetDataPuckItemStates(gameId);
 
-    public async Task AddMessage(string roomId, string content, bool isSpyMessage) =>
-        await _gameModifier.AddMessage(roomId, content, isSpyMessage);
+    public async Task AddMessage(string gameId, string content, bool isSpyMessage) =>
+        await _gameModifier.AddMessage(gameId, content, isSpyMessage);
 }

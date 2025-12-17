@@ -6,7 +6,7 @@ public interface ISessionService
 {
     bool TryGetUserBySessionId(string sessionId, out User? user);
     
-    string CreateSession(string discordId, string username, string avatarUrl);
+    string CreateSession(string userId, string username, string avatarUrl);
     
     void RemoveSession(string sessionId);
 }

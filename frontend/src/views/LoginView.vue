@@ -42,7 +42,7 @@ const authStore = useAuthStore()
 onMounted(async () => {
   const isAuth = await authStore.checkAuth()
   if (isAuth) {
-    await router.push('/rooms')
+    await router.push('/games')
   }
 })
 

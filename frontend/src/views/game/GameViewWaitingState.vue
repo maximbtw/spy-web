@@ -1,9 +1,9 @@
 ﻿<template>
   <div class="modal-overlay">
     <main class="modal">
-      <div class="room-code-display">
+      <div class="game-code-display">
         {{ viewModel.game?.shortCode }}
-        <button @click="copyRoomCode" class="copy-btn">
+        <button @click="copyGameCode" class="copy-btn">
           <v-icon icon="mdi-content-copy" size="30"></v-icon>
         </button>
       </div>
@@ -70,13 +70,13 @@ async function handleStartRound(): Promise<void> {
 }
 
 async function handleCancel(): Promise<void> {
-  await gameStore.leaveRoom()
+  await gameStore.leaveGame()
 }
 
-function copyRoomCode(): void {
-  const roomCode = viewModel.game?.shortCode
-  if (roomCode) {
-    navigator.clipboard.writeText(roomCode)
+function copyGameCode(): void {
+  const code = viewModel.game?.shortCode
+  if (code) {
+    navigator.clipboard.writeText(code)
   }
 }
 
@@ -130,7 +130,7 @@ function copyRoomCode(): void {
   margin-top: 0;
 }
 
-.room-code-display {
+.game-code-display {
   display: flex;
   align-items: center;
   justify-content: center;

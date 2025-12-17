@@ -10,8 +10,8 @@ internal class GameModifierResetDataPuckItemStatesHandler : GameModifierHandlerB
     internal GameModifierResetDataPuckItemStatesHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
@@ -25,32 +25,32 @@ internal class GameModifierResetDataPuckItemStatesHandler : GameModifierHandlerB
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
             }
 
-            GameRoom gameRoom = getRoomResult.Value!;
+            Game game = getResult.Value!;
 
-            if (!await Validate(gameRoom, user.DiscordId))
+            if (!await Validate(game, user.UserId))
             {
                 return;
             }
 
-            foreach (GameDataPuckItem item in gameRoom.DataPuckItems)
+            foreach (GameDataPuckItem item in game.DataPuckItems)
             {
                 item.State = DataDataPuckItemCardState.None;
             }
 
-            await UpdateAndNotifyGameUpdated(gameRoom);
+            await UpdateAndNotifyGameUpdated(game);
         }
     }
 
-    private async Task<bool> Validate(GameRoom gameRoom, string userId)
+    private async Task<bool> Validate(Game game, string userId)
     {
-        Player? player = gameRoom.Players.FirstOrDefault(p => p.UserId == userId);
+        GamePlayer? player = game.Players.FirstOrDefault(p => p.UserId == userId);
         if (player == null)
         {
             await SendUnexpectedErrorToCaller("Player are not host");

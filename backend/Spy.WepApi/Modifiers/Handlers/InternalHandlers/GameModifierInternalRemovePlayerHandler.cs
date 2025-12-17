@@ -4,9 +4,9 @@ namespace Spy.WepApi.Modifiers.Handlers.InternalHandlers;
 
 public class GameModifierInternalRemovePlayerHandler
 {
-    public void RemovePlayer(GameRoom game, string userId)
+    public void RemovePlayer(Game game, string userId)
     {
-        Player? player = game.Players.FirstOrDefault(x => x.UserId == userId);
+        GamePlayer? player = game.Players.FirstOrDefault(x => x.UserId == userId);
         if (player == null)
         {
             return;
@@ -21,7 +21,7 @@ public class GameModifierInternalRemovePlayerHandler
 
         if (player.IsHost)
         {
-            Player? newHostPlayer = game.Players.FirstOrDefault(x => x.UserId != userId);
+            GamePlayer? newHostPlayer = game.Players.FirstOrDefault(x => x.UserId != userId);
             if (newHostPlayer != null)
             {
                 newHostPlayer.IsHost = true;

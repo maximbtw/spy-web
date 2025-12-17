@@ -5,17 +5,17 @@ using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
+internal class GameModifierJoinGameHandler : GameModifierHandlerBase
 {
-    public GameModifierJoinRoomHandler(
+    public GameModifierJoinGameHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
-    internal async Task JoinRoom(string? shortCode = null, string? gameId = null)
+    internal async Task JoinGame(string? shortCode = null, string? gameId = null)
     {
         User? user = await GetUserOrNull();
         if (user == null)
@@ -25,57 +25,57 @@ internal class GameModifierJoinRoomHandler : GameModifierHandlerBase
 
         if (!string.IsNullOrEmpty(shortCode))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.GetByShortCode(shortCode);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.GetByShortCode(shortCode);
+            if (!getResult.IsSuccess)
             {
-                await SendExpectedErrorToCaller(getRoomResult.Error!);
+                await SendExpectedErrorToCaller(getResult.Error!);
                 return; 
             }
             
-            gameId = getRoomResult.Value!.Id;
+            gameId = getResult.Value!.Id;
         }
         
         await using (await this.GameLockProvider.AcquireLock(gameId!))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId!);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId!);
+            if (!getResult.IsSuccess)
             {
-                await SendExpectedErrorToCaller(getRoomResult.Error!);
+                await SendExpectedErrorToCaller(getResult.Error!);
                 return; 
             }
 
-            GameRoom gameRoom = getRoomResult.Value!;
+            Game game = getResult.Value!;
             
-            Player? existPlayer = gameRoom.Players.FirstOrDefault(p => p.UserId == user.DiscordId);
+            GamePlayer? existPlayer = game.Players.FirstOrDefault(p => p.UserId == user.UserId);
             if (existPlayer != null)
             {
                 existPlayer.IsConnected = true;
             }
             else
             {
-                if (gameRoom.State != GameState.WaitingForPlayers)
+                if (game.State != GameState.WaitingForPlayers)
                 {
                     await SendExpectedErrorToCaller("Game started!");
                     return;
                 }
                 
-                var player = new Player
+                var player = new GamePlayer
                 {
                     IsConnected = true,
-                    UserId = user.DiscordId,
+                    UserId = user.UserId,
                     Username = user.Username,
                     AvatarUrl = user.AvatarUrl,
                     IsHost = false
                 };
 
-                gameRoom.Players.Add(player);   
+                game.Players.Add(player);   
             }
 
-            Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
+            Result<Game> gameUpdate = this.GameService.Update(game);
             if (gameUpdate.IsSuccess)
             {
-                await AddUserToGroup(gameRoom);
-                await NotifyGameUpdated(gameRoom);
+                await AddUserToGroup(game);
+                await NotifyGameUpdated(game);
                 
                 return;
             }

@@ -1,12 +1,12 @@
 namespace Spy.WepApi.Models;
 
-public class GameRoom
+public class Game
 {
     public string Id { get; set; } = string.Empty;
     public string ShortCode { get; set; } = string.Empty;
     public GameState State { get; set; }
-    public GameRoomSettings Settings { get; set; } = null!;
-    public List<Player> Players { get; set; } = new();
+    public GameSettings Settings { get; set; } = null!;
+    public List<GamePlayer> Players { get; set; } = new();
     public GameVote? Vote { get; set; }
     public GameChat Chat { get; set; } = null!;
     public int? SpyTargetId { get; set; }
@@ -17,7 +17,7 @@ public class GameRoom
     public List<GameDataPuckItem> DataPuckItems { get; set; } = new();
 }
 
-public class GameRoomSettings
+public class GameSettings
 {
     public int RoundDurationInSeconds { get; set; }
     public int SpiesCount { get; set; }
@@ -26,7 +26,7 @@ public class GameRoomSettings
     public GameDataPuck DataPuck { get; set; }
 }
 
-public class Player
+public class GamePlayer
 {
     public string UserId { get; set; } = string.Empty;
     public string Username { get; set; } = string.Empty;

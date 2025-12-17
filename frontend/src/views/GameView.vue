@@ -23,8 +23,8 @@
     </div>
 
     <div v-else class="game-container">
-      <h1>Room not found</h1>
-      <v-btn @click="handleBack" color="primary" variant="elevated">Go to Rooms</v-btn>
+      <h1>Game not found</h1>
+      <v-btn @click="handleBack" color="primary" variant="elevated">Go to Home</v-btn>
     </div>
   </div>
 </template>
@@ -47,8 +47,8 @@ const gameStore = useGameStore()
 const viewModel = useGameViewModel();
 
 onMounted(async () => {
-  const roomId = route.params.id as string
-  await gameStore.joinRoom(null, roomId)
+  const gameId = route.params.id as string
+  await gameStore.joinGame(null, gameId)
 })
 
 onUnmounted(async () =>{
@@ -56,7 +56,7 @@ onUnmounted(async () =>{
 })
 
 async function handleBack(){
-  await gameStore.leaveRoom();
+  await gameStore.leaveGame();
 }
 
 </script>

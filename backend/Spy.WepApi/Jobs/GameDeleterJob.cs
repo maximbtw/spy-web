@@ -9,12 +9,12 @@ public class GameDeleterJob : IJob
 {
     private const int InactiveMinutesToDelete = 30;
     
-    private readonly IGameRoomService _gameRoomService;
+    private readonly IGameService _gameService;
     private readonly IGameLockProvider _gameLockProvider;
 
-    public GameDeleterJob(IGameRoomService gameRoomService, IGameLockProvider  gameLockProvider)
+    public GameDeleterJob(IGameService gameService, IGameLockProvider  gameLockProvider)
     {
-        _gameRoomService = gameRoomService;
+        _gameService = gameService;
         _gameLockProvider = gameLockProvider;
     }
 
@@ -34,7 +34,7 @@ public class GameDeleterJob : IJob
     {
         DateTime now  = DateTime.UtcNow;
 
-        IEnumerable<string> gameIds = _gameRoomService
+        IEnumerable<string> gameIds = _gameService
             .GetAll()
             .Where(x => x.State != GameState.InProgress)
             .Where(x => (now - x.UpdatedAt).TotalMinutes > InactiveMinutesToDelete)
@@ -43,7 +43,7 @@ public class GameDeleterJob : IJob
         
         foreach (string gameId in gameIds)
         {
-            _gameRoomService.Delete(gameId);
+            _gameService.Delete(gameId);
             _gameLockProvider.RemoveLock(gameId);
         }
         

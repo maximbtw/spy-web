@@ -28,7 +28,7 @@ public class AuthController : ControllerBase
     public AuthController(
         IHubContext<GameHub> hubContext, 
         ISessionService sessionService,
-        IGameRoomService gameRoomService, 
+        IGameService gameService, 
         IConnectionService connectionService, 
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService,
@@ -40,7 +40,7 @@ public class AuthController : ControllerBase
             getCallerContext: () => null,
             getCaller: () => null);
         
-        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService);
         
         _hubContext = hubContext;
         _sessionService = sessionService;
@@ -58,7 +58,7 @@ public class AuthController : ControllerBase
 
         string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
         
-        return await Login(discordId, username, sessionId, "http://localhost:5173/rooms");
+        return await Login(discordId, username, sessionId, "http://localhost:5173/games");
     }
 
     [HttpGet("login")]
@@ -75,7 +75,7 @@ public class AuthController : ControllerBase
     [HttpGet("callback")]
     public async Task<IActionResult> LoginCallback([FromQuery] string? returnUrl = null)
     {
-        returnUrl ??= $"{_configuration.Urls.Web}/rooms";
+        returnUrl ??= $"{_configuration.Urls.Web}/games";
 
         AuthenticateResult result = await HttpContext.AuthenticateAsync(DiscordAuthenticationDefaults.AuthenticationScheme);
         if (!result.Succeeded)
@@ -107,7 +107,7 @@ public class AuthController : ControllerBase
             return Unauthorized();
         }
 
-        var response = new UserInfoResponse(user!.DiscordId, user.Username, user.AvatarUrl);
+        var response = new UserInfoResponse(user!.UserId, user.Username, user.AvatarUrl);
         
         return Ok(response);
     }
@@ -120,9 +120,9 @@ public class AuthController : ControllerBase
         {
             if (_sessionService.TryGetUserBySessionId(sessionId, out User? user))
             {
-                if (_connectionService.TryGetConnectionId(user!.DiscordId, out string connectionId))
+                if (_connectionService.TryGetConnectionId(user!.UserId, out string connectionId))
                 {
-                    await _hubContext.Clients.Client(connectionId).SendAsync(nameof(GameRoomEvent.ForceDisconnect));
+                    await _hubContext.Clients.Client(connectionId).SendAsync(nameof(GameEvent.ForceDisconnect));
                 }
             }
             
@@ -135,11 +135,11 @@ public class AuthController : ControllerBase
         return Ok();
     }
 
-    private async Task<IActionResult> Login(string discordId, string username, string sessionId, string returnUrl)
+    private async Task<IActionResult> Login(string userId, string username, string sessionId, string returnUrl)
     {
         var claims = new List<Claim>
         {
-            new(ClaimTypes.NameIdentifier, discordId),
+            new(ClaimTypes.NameIdentifier, userId),
             new(ClaimTypes.Name, username),
             new(Constants.SessionId, sessionId)
         };

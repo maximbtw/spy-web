@@ -10,8 +10,8 @@ internal class GameModifierAddMessageHandler : GameModifierHandlerBase
     internal GameModifierAddMessageHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
@@ -25,18 +25,18 @@ internal class GameModifierAddMessageHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getGameResult = this.GameRoomService.Get(gameId);
+            Result<Game> getGameResult = this.GameService.Get(gameId);
             if (!getGameResult.IsSuccess)
             {
                 await SendExpectedErrorToCaller(getGameResult.Error!);
                 return; 
             }
 
-            GameRoom game = getGameResult.Value!;
+            Game game = getGameResult.Value!;
 
             var gameMessage = new GameMessage
             {
-                UserId = user.DiscordId,
+                UserId = user.UserId,
                 Username = user.Username,
                 AvatarUrl = user.AvatarUrl,
                 Content = content

@@ -20,7 +20,7 @@ public class GameController : ControllerBase
 
     public GameController(
         IHubContext<GameHub> hubContext, 
-        IGameRoomService gameRoomService, 
+        IGameService gameService, 
         ISessionService sessionService,
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService)
@@ -34,15 +34,15 @@ public class GameController : ControllerBase
         _gameModifier = new GameModifier(
             gameModifierHub,
             sessionService,
-            gameRoomService,
+            gameService,
             gameLockProvider,
             dataPuckService);
     }
 
-    [HttpPost("create-room")]
-    public async Task<IActionResult> CreateRoom([FromBody] CreateRoomRequest request)
+    [HttpPost("create-game")]
+    public async Task<IActionResult> CreateGame([FromBody] CreateGameRequest request)
     {
-        Result<GameRoom> createResult = await _gameModifier.CreateRoom(
+        Result<Game> createResult = await _gameModifier.CreateGame(
             request.RoundDurationInSeconds, 
             request.SpiesCount, 
             request.VoteCount,
@@ -57,5 +57,5 @@ public class GameController : ControllerBase
         return BadRequest(createResult.Error);
     }
     
-    // get-rooms
+    // get-games
 }

@@ -12,9 +12,9 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
     public GameModifierStartRoundHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
+        IGameService gameService, 
         IGameLockProvider gameLockProvider,
-        IDataPuckService dataPuckService) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IDataPuckService dataPuckService) : base(hub, sessionService, gameService, gameLockProvider)
     {
         _dataPuckService = dataPuckService;
     }
@@ -31,16 +31,16 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         DateTime roundStartedAt;
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
             }
 
-            GameRoom game = getRoomResult.Value!;
+            Game game = getResult.Value!;
 
-            if (!await Validate(game, user.DiscordId))
+            if (!await Validate(game, user.UserId))
             {
                 return;
             }
@@ -49,12 +49,12 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
 
             int[] dataPuckItemIds = GetDataPuckItemIds(game.Settings);
             
-            Player[] players = game.Players.ToArray();
+            GamePlayer[] players = game.Players.ToArray();
             Random.Shared.Shuffle(players);
             
             for (int i = 0; i < players.Length; i++)
             {
-                Player player = players[i];
+                GamePlayer player = players[i];
                 player.IsSpy = i < game.Settings.SpiesCount;
             }
             game.SpyTargetId = dataPuckItemIds[Random.Shared.Next(dataPuckItemIds.Length)];
@@ -75,7 +75,7 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         _ = Task.Run(() => FinishRound(gameId, delay, roundStartedAt));
     }
 
-    private int[] GetDataPuckItemIds(GameRoomSettings settings)
+    private int[] GetDataPuckItemIds(GameSettings settings)
     {
         if (settings.DataPuck == GameDataPuck.DotaHeroes)
         {
@@ -97,9 +97,9 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         throw new NotSupportedException($"{settings.DataPuck} is not supported.");
     }
 
-    private static void ResetGame(GameRoom gameRoom)
+    private static void ResetGame(Game game)
     {
-        foreach (Player player in gameRoom.Players)
+        foreach (GamePlayer player in game.Players)
         {
             player.IsSpy = false;
             player.IsEliminated = false;
@@ -107,29 +107,29 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
             player.VoteCount = 0;
         }
 
-        gameRoom.Vote = null;
-        gameRoom.RoundDetails = null;
-        gameRoom.DataPuckItems = [];
-        gameRoom.Chat = new GameChat();
+        game.Vote = null;
+        game.RoundDetails = null;
+        game.DataPuckItems = [];
+        game.Chat = new GameChat();
     }
     
-    private async Task<bool> Validate(GameRoom gameRoom, string userId)
+    private async Task<bool> Validate(Game game, string userId)
     {
-        Player? host = gameRoom.Players.FirstOrDefault(p => p.UserId == userId && p.IsHost);
+        GamePlayer? host = game.Players.FirstOrDefault(p => p.UserId == userId && p.IsHost);
         if (host == null)
         {
             await SendUnexpectedErrorToCaller("Player are not host");
             return false;
         }
  
-        if (gameRoom.State is GameState.InProgress)
+        if (game.State is GameState.InProgress)
         {
             await SendUnexpectedErrorToCaller("Game started!");
             return false;
         }
 
-        int minRequiredPlayers = gameRoom.Settings.SpiesCount * 2 + 1;
-        if (gameRoom.Players.Count < minRequiredPlayers)
+        int minRequiredPlayers = game.Settings.SpiesCount * 2 + 1;
+        if (game.Players.Count < minRequiredPlayers)
         {
             await SendExpectedErrorToCaller($"Required minimum {minRequiredPlayers} players");
             return false;
@@ -144,13 +144,13 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
                 return;
             }
 
-            GameRoom game = getRoomResult.Value!;
+            Game game = getResult.Value!;
             if (roundStartedAt == game.RoundStartedAt)
             {
                 this.InternalModifier.FinishRound(game, GameRoundOutcome.SpiesWonTimeExpired);

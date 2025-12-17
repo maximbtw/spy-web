@@ -30,7 +30,7 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     )
 
     watch(
-        () => gameStore.gameRoom?.dataPuckItems,
+        () => gameStore.game?.dataPuckItems,
         (items) => {
             if (!items) return
 
@@ -66,7 +66,7 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
             ?? GameDataPuckItemState.None
     }
 
-    const showHeroIds = computed(()=> gameStore.gameRoom?.dataPuckItems.map(x=>x.itemId))
+    const showHeroIds = computed(()=> gameStore.game?.dataPuckItems.map(x=>x.itemId))
 
     const loading = computed(()=>dataPuckStore.loading)
     const error = computed(()=>dataPuckStore.error)

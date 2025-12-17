@@ -1,7 +1,7 @@
 ﻿namespace Spy.WepApi.Models.Api;
 
 public record UserInfoResponse(
-    string DiscordId,
+    string UserId,
     string Username,
     string AvatarUrl
 );

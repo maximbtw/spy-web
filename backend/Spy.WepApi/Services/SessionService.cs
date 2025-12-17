@@ -13,12 +13,12 @@ public class SessionService : ISessionService
         return _sessions.TryGetValue(sessionId, out  user);
     }
 
-    public string CreateSession(string discordId, string username, string avatarUrl)
+    public string CreateSession(string userId, string username, string avatarUrl)
     {
         var sessionId = Guid.NewGuid().ToString();
         var user = new User
         {
-            DiscordId = discordId,
+            UserId = userId,
             Username = username,
             AvatarUrl = avatarUrl,
             SessionId = sessionId

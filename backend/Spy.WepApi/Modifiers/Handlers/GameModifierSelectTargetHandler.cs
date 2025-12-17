@@ -10,8 +10,8 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
     internal GameModifierSelectTargetHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
@@ -25,16 +25,16 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
 
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller(getRoomResult.Error!);
+                await SendUnexpectedErrorToCaller(getResult.Error!);
                 return;
             }
             
-            GameRoom gameRoom = getRoomResult.Value!;
+            Game game = getResult.Value!;
             
-            if (!await Validate(gameRoom, user.DiscordId))
+            if (!await Validate(game, user.UserId))
             {
                 return;
             }
@@ -42,8 +42,8 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
             bool needToCompleteRound = false;
             GameRoundOutcome outcome = default;
 
-            Player player = gameRoom.Players.First(p => p.UserId == user.DiscordId);
-            if (gameRoom.SpyTargetId == targetId)
+            GamePlayer player = game.Players.First(p => p.UserId == user.UserId);
+            if (game.SpyTargetId == targetId)
             {
                 player.SpyTargetId = targetId;
                 needToCompleteRound = true;
@@ -52,7 +52,7 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
             else
             {
                 player.IsEliminated = true;
-                if (gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsEliminated))
+                if (game.Players.Where(x => x.IsSpy).All(x => x.IsEliminated))
                 {
                     needToCompleteRound = true;
                     outcome = GameRoundOutcome.CiviliansWonSpiesFailedGuess;
@@ -61,23 +61,23 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
 
             if (needToCompleteRound)
             {
-                this.InternalModifier.FinishRound(gameRoom, outcome);
+                this.InternalModifier.FinishRound(game, outcome);
             }
             
-            await UpdateAndNotifyGameUpdated(gameRoom);
+            await UpdateAndNotifyGameUpdated(game);
         }
     }
     
-    private async Task<bool> Validate(GameRoom gameRoom, string userId)
+    private async Task<bool> Validate(Game game, string userId)
     {
-        Player? player = gameRoom.Players.FirstOrDefault(p => p.UserId == userId );
+        GamePlayer? player = game.Players.FirstOrDefault(p => p.UserId == userId );
         if (player is not { IsSpy: true } || player.IsEliminated)
         {
             await SendUnexpectedErrorToCaller("You cannot perform this action because you are not the spy or caught");
             return false;
         }
 
-        if (gameRoom.SpyTargetId == null)
+        if (game.SpyTargetId == null)
         {
             await SendUnexpectedErrorToCaller("SpyTargetId must be provided");
             return false;

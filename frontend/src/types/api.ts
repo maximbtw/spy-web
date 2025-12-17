@@ -1,19 +1,18 @@
 import {GameDataPack} from "./game/gameDataPack.ts";
 
 export interface UserInfo {
-  discordId: string
+  userId: string
   username: string
   avatarUrl: string
 }
 
-export interface CreateRoomRequest {
+export interface CreateGameRequest {
     roundDurationInSeconds: number,
     spiesCount: number,
     voteCount: number,
     totalDataPuckItems: number | null,
     dataPuck: GameDataPack
 }
-
 
 export interface Dota2Hero {
   id: number

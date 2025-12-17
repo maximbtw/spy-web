@@ -5,7 +5,7 @@ namespace Spy.WepApi.Modifiers.Handlers.InternalHandlers;
 
 internal class GameModifierInternalFinishRoundHandler
 {
-    internal void FinishRound(GameRoom game, GameRoundOutcome outcome)
+    internal void FinishRound(Game game, GameRoundOutcome outcome)
     {
         if (!NeedToExecute(game))
         {
@@ -17,7 +17,7 @@ internal class GameModifierInternalFinishRoundHandler
             ResultMessage = CreateResultMessage(outcome)
         };
 
-        foreach (Player player in game.Players)
+        foreach (GamePlayer player in game.Players)
         {
             int initialPoints = player.Points;
 
@@ -39,7 +39,7 @@ internal class GameModifierInternalFinishRoundHandler
 
     }
 
-    private bool NeedToExecute(GameRoom game)
+    private bool NeedToExecute(Game game)
     {
         if (game.State != GameState.InProgress)
         {
@@ -75,14 +75,14 @@ internal class GameModifierInternalFinishRoundHandler
         };
     }
 
-    private void CalculatePoints(GameRoom gameRoom, Player player, GameRoundOutcome outcome)
+    private void CalculatePoints(Game game, GamePlayer player, GameRoundOutcome outcome)
     {
         DateTime now = DateTime.UtcNow;
 
-        int elapsedSeconds = (int)(now - (DateTime)gameRoom.RoundStartedAt!).TotalSeconds;
-        int totalSeconds = gameRoom.Settings.RoundDurationInSeconds;
+        int elapsedSeconds = (int)(now - (DateTime)game.RoundStartedAt!).TotalSeconds;
+        int totalSeconds = game.Settings.RoundDurationInSeconds;
 
-        int playersCount = gameRoom.Players.Count;
+        int playersCount = game.Players.Count;
 
         // Множители динамики (НЕ ИЗМЕНЯЮТСЯ)
         double timeMultiplier = 1.0 + (double)elapsedSeconds / totalSeconds;

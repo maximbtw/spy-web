@@ -3,7 +3,7 @@ import {computed, ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
 import {Game} from "../types/game/game.ts";
 import GameApi from "../api/gameApi.ts";
-import {CreateRoomRequest} from "../types/api.ts";
+import {CreateGameRequest} from "../types/api.ts";
 import {useDataPuckStore} from "./dataPuckStore.ts";
 import {GameDataPack} from "../types/game/gameDataPack.ts";
 import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
@@ -14,7 +14,7 @@ export const useGameStore = defineStore('game', () => {
 
     const dataPuckStore = useDataPuckStore()
 
-    const gameRoom = ref<Game>()
+    const game = ref<Game>()
 
     const loading = ref(false)
     const error = ref<string | null>(null)
@@ -45,7 +45,7 @@ export const useGameStore = defineStore('game', () => {
         }
     }
 
-    async function connectToRoom(): Promise<void> {
+    async function connectToGame(): Promise<void> {
         connection.value = new signalR.HubConnectionBuilder()
             .withUrl(hubUrl, {
                 withCredentials: true
@@ -58,7 +58,7 @@ export const useGameStore = defineStore('game', () => {
         });
 
         connection.value.on('GameChangedNotify', (game: Game) => {
-            updateGameRoom(game)
+            updateGame(game)
         })
 
         connection.value.on('ExpectedError', (message: string) => {
@@ -70,49 +70,49 @@ export const useGameStore = defineStore('game', () => {
         })
 
         connection.value.onreconnected(async () => {
-            const roomId = gameRoom.value?.id;
+            const gameId = game.value?.id;
 
-            await connection.value!.invoke<Game>('JoinRoom', null, roomId)
+            await connection.value!.invoke<Game>('JoinGame', null, gameId)
         })
 
         connection.value.onclose(() => {
-            updateGameRoom(undefined)
+            updateGame(undefined)
         })
 
         await connection.value.start()
     }
 
-    function updateGameRoom(room?: Game): void {
-        gameRoom.value = room
+    function updateGame(updatedGame?: Game): void {
+        game.value = updatedGame
     }
 
-    async function createRoom(request: CreateRoomRequest) {
+    async function createGame(request: CreateGameRequest) {
         await callExternalOperation(async (): Promise<void> => {
             const response = await GameApi.create(request)
-            updateGameRoom(response.data)
+            updateGame(response.data)
+            
+            await router.push(`/game/${game.value?.id}`)
         });
     }
 
-    async function joinRoom(shortCode: string | null = null, roomId: string | null = null) {
+    async function joinGame(shortCode: string | null = null, gameId: string | null = null) {
         await callExternalOperation(async (): Promise<void> => {
-            await connectToRoom();
-            await connection.value!.invoke('JoinRoom', shortCode, roomId)
+            await connectToGame();
+            await connection.value!.invoke('JoinGame', shortCode, gameId)
 
-            if(gameRoom.value){
-                if(gameRoom.value.settings.dataPuck == GameDataPack.DotaHeroes){
+            if(game.value){
+                if(game.value.settings.dataPuck == GameDataPack.DotaHeroes){
                     await dataPuckStore.loadDota2Heroes()
                 }
-                await router.push(`/room/${gameRoom.value.id}`)
+                await router.push(`/game/${game.value.id}`)
             }
         });
     }
 
-    async function leaveRoom(): Promise<void> {
+    async function leaveGame(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-
-            console.log('Leaving room')
-            await connection.value!.invoke('LeaveRoom', gameRoom.value!.id)
-            await router.push('/rooms')
+            await connection.value!.invoke('LeaveGame', game.value!.id)
+            await router.push('/games')
 
             await disconnect();
         });
@@ -120,54 +120,54 @@ export const useGameStore = defineStore('game', () => {
 
     async function startRound(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('StartRound', gameRoom.value!.id)
+            await connection.value!.invoke('StartRound', game.value!.id)
         }, false);
     }
 
     async function startVoting(targetUserId: string): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('StartVoting', gameRoom.value!.id, targetUserId)
+            await connection.value!.invoke('StartVoting', game.value!.id, targetUserId)
         }, false);
     }
 
     async function vote(agreeWithVote: boolean): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('Vote', gameRoom.value!.id, agreeWithVote)
+            await connection.value!.invoke('Vote', game.value!.id, agreeWithVote)
         }, false);
     }
 
     async function selectTarget(targetId: number): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('SelectTarget', gameRoom.value!.id, targetId)
+            await connection.value!.invoke('SelectTarget', game.value!.id, targetId)
         }, false);
     }
 
     async function setDataPuckItemState(targetId: number, state: GameDataPuckItemState): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('SetDataPuckItemState', gameRoom.value!.id, targetId, state)
+            await connection.value!.invoke('SetDataPuckItemState', game.value!.id, targetId, state)
         }, false);
     }
 
     async function resetDataPuckItemStates(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('ResetDataPuckItemStates', gameRoom.value!.id)
+            await connection.value!.invoke('ResetDataPuckItemStates', game.value!.id)
         }, false);
     }
 
     async function addChatMessage(content: string, isSpyMessage: boolean): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            await connection.value!.invoke('AddMessage', gameRoom.value!.id, content, isSpyMessage)
+            await connection.value!.invoke('AddMessage', game.value!.id, content, isSpyMessage)
         }, false);
     }
 
     return {
         isLoading,
         error,
-        gameRoom,
+        game,
         disconnect,
-        createRoom,
-        joinRoom,
-        leaveRoom,
+        createGame,
+        joinGame,
+        leaveGame,
         startRound,
         startVoting,
         vote,

@@ -22,14 +22,14 @@ const router = createRouter({
             meta: {requiresAuth: false}
         },
         {
-            path: '/rooms',
-            name: 'Rooms',
+            path: '/games',
+            name: 'Games',
             component: HomeView,
             meta: {requiresAuth: true}
         },
         {
-            path: '/room/:id',
-            name: 'Room',
+            path: '/game/:id',
+            name: 'Game',
             component: GameView,
             meta: {requiresAuth: true}
         },
@@ -45,7 +45,7 @@ const router = createRouter({
 router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) => {
     const authStore = useAuthStore()
     if (to.meta.requiresAuth) {
-        if (!authStore.isAuthenticated) {
+        if (!authStore.user) {
             const isAuth = await authStore.checkAuth()
             if (!isAuth) {
                 next('/')

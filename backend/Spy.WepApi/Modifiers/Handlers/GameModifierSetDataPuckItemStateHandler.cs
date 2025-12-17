@@ -10,8 +10,8 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
     internal GameModifierSetDataPuckItemStateHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
@@ -25,31 +25,31 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
             }
 
-            GameRoom gameRoom = getRoomResult.Value!;
+            Game game = getResult.Value!;
 
-            if (!await Validate(gameRoom, user.DiscordId, targetId))
+            if (!await Validate(game, user.UserId, targetId))
             {
                 return;
             }
             
-            GameDataPuckItem item = gameRoom.DataPuckItems.First(x=>x.ItemId == targetId);
+            GameDataPuckItem item = game.DataPuckItems.First(x=>x.ItemId == targetId);
 
             item.State = state;
 
-            await UpdateAndNotifyGameUpdated(gameRoom);
+            await UpdateAndNotifyGameUpdated(game);
         }
     }
 
-    private async Task<bool> Validate(GameRoom gameRoom, string userId, int targetId)
+    private async Task<bool> Validate(Game game, string userId, int targetId)
     {
-        Player? player = gameRoom.Players.FirstOrDefault(p => p.UserId == userId);
+        GamePlayer? player = game.Players.FirstOrDefault(p => p.UserId == userId);
         if (player == null)
         {
             await SendUnexpectedErrorToCaller("Player are not host");
@@ -62,7 +62,7 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
             return false;
         }
 
-        if (gameRoom.DataPuckItems.All(x => x.ItemId != targetId))
+        if (game.DataPuckItems.All(x => x.ItemId != targetId))
         {
             await SendUnexpectedErrorToCaller("Data puck items are not exist");
             return false;

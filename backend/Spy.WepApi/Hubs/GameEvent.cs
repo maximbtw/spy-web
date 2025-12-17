@@ -1,6 +1,6 @@
 ﻿namespace Spy.WepApi.Hubs;
 
-public enum GameRoomEventError
+public enum GameEventError
 {
     UnexpectedError,
     ExpectedError,
@@ -8,7 +8,7 @@ public enum GameRoomEventError
 }
 
 
-public enum GameRoomEvent
+public enum GameEvent
 {
     GameChangedNotify,
     ForceDisconnect

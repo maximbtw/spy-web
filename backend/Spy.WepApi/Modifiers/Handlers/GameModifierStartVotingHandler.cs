@@ -12,8 +12,8 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
     internal GameModifierStartVotingHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
@@ -28,16 +28,16 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
         DateTime voteStartedAt;
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
             }
 
-            GameRoom game = getRoomResult.Value!;
+            Game game = getResult.Value!;
             
-            Player player = game.Players.First(x => x.UserId == user.DiscordId);
+            GamePlayer player = game.Players.First(x => x.UserId == user.UserId);
             if (player.VoteCount == game.Settings.VoteCount)
             {
                 await SendUnexpectedErrorToCaller("Player doesn't have votes.");
@@ -55,7 +55,7 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
             game.Vote = new GameVote
             {
                 TargetUserId = targetUserId,
-                AgreeingUserIds = [user.DiscordId],
+                AgreeingUserIds = [user.UserId],
                 StartedAt = DateTime.UtcNow
             };
 
@@ -73,13 +73,13 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
                 return;
             }
             
-            GameRoom game = getRoomResult.Value!;
+            Game game = getResult.Value!;
             
             if (game.Vote == null)
             {

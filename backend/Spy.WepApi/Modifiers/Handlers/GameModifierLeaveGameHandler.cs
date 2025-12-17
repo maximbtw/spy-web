@@ -5,17 +5,17 @@ using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
+internal class GameModifierLeaveGameHandler : GameModifierHandlerBase
 {
-    internal GameModifierLeaveRoomHandler(
+    internal GameModifierLeaveGameHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
     
-    internal async Task LeaveRoom(string gameId)
+    internal async Task LeaveGame(string gameId)
     {
         User? user = await GetUserOrNull();
         if (user == null)
@@ -25,16 +25,16 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller(getRoomResult.Error!);
+                await SendUnexpectedErrorToCaller(getResult.Error!);
                 return;
             }
 
-            GameRoom game = getRoomResult.Value!;
+            Game game = getResult.Value!;
             
-            this.InternalModifier.RemovePlayer(game, user.DiscordId);
+            this.InternalModifier.RemovePlayer(game, user.UserId);
             
             await UpdateAndNotifyGameUpdated(game);
             await RemoveUserToGroup(game);

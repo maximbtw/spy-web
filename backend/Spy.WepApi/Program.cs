@@ -53,7 +53,7 @@ builder.Services.AddAuthentication(options =>
 
 
 builder.Services.AddSingleton<ISessionService, SessionService>();
-builder.Services.AddSingleton<IGameRoomService, GameRoomService>();
+builder.Services.AddSingleton<IGameService, GameService>();
 builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
 builder.Services.AddSingleton<IConnectionService, ConnectionService>();
 

@@ -1,6 +1,6 @@
 namespace Spy.WepApi.Models.Api;
 
-public class CreateRoomRequest
+public class CreateGameRequest
 {
     public int RoundDurationInSeconds { get; set; } = 60 * 10;
     public int SpiesCount { get; set; } = 1;

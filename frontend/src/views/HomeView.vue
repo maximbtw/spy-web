@@ -8,31 +8,31 @@
         <v-expand-transition mode="out-in">
 
           <div v-if="!showCreateModal" key="menu" class="actions">
-            <div class="create-room">
+            <div class="create-game">
               <v-btn block
                      class="btn-primary"
                      color="primary"
                      prepend-icon="mdi-plus-thick"
                      @click="showCreateModal = true"
               >
-                Create Room
+                Create Game
               </v-btn>
             </div>
 
             <div class="divider">or</div>
 
-            <div class="join-room">
+            <div class="join-game">
               <input
                   v-model="joinCode"
                   @input="onJoinCodeInput"
                   @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
-                  placeholder="Room code"
+                  placeholder="Game code"
                   class="code-input"
                   maxlength="6"
                   style="text-transform: uppercase;"
               />
               <v-btn
-                  class="join-room-btn"
+                  class="join-game-btn"
                   variant="text"
                   icon
                   color="primary"
@@ -45,7 +45,7 @@
           </div>
 
           <div v-else key="settings" class="settings-panel">
-            <h2>Create New Room</h2>
+            <h2>Create New Game</h2>
             <div class="settings-content">
               <div class="setting-group">
                 <label>Round Duration</label>
@@ -123,7 +123,7 @@
                   color="primary"
                   class="btn-primary"
                   variant="elevated"
-                  @click="handleCreateRoom"
+                  @click="handleCreateGame"
                   :loading="gameStore.isLoading"
                   :disabled="gameStore.isLoading"
               >
@@ -140,17 +140,15 @@
 
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
-import {useRouter} from 'vue-router'
 import {useGameStore} from "../stores/gameStore.ts";
 import '../assets/dota2heroes.css'
-import {CreateRoomRequest} from "../types/api.ts";
+import {CreateGameRequest} from "../types/api.ts";
 import {GameDataPack, GameDataPackLabels} from "../types/game/gameDataPack.ts";
 import AppTittle from "../components/AppTittle.vue";
 import AppHeader from "../components/AppHeader.vue";
 import TimePickerSlider from "../components/TimePickerSlider.vue";
 import {useDataPuckStore} from "../stores/dataPuckStore.ts";
 
-const router = useRouter()
 const gameStore = useGameStore()
 const dataPuckStore = useDataPuckStore()
 
@@ -198,8 +196,8 @@ onMounted(async () => {
   await dataPuckStore.loadDota2Heroes()
 })
 
-async function handleCreateRoom(): Promise<void> {
-  const request: CreateRoomRequest = {
+async function handleCreateGame(): Promise<void> {
+  const request: CreateGameRequest = {
     roundDurationInSeconds: gameSettings.value.roundDurationInSeconds,
     spiesCount: gameSettings.value.spiesCount,
     voteCount: gameSettings.value.voteCount,
@@ -207,13 +205,12 @@ async function handleCreateRoom(): Promise<void> {
     dataPuck: gameSettings.value.dataPuck
   };
 
-  await gameStore.createRoom(request)
+  await gameStore.createGame(request)
   showCreateModal.value = false
-  await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
 async function handleJoin(shortCode: string): Promise<void> {
-  await gameStore.joinRoom(shortCode)
+  await gameStore.joinGame(shortCode)
 }
 
 </script>
@@ -255,11 +252,11 @@ async function handleJoin(shortCode: string): Promise<void> {
   align-items: center;
 }
 
-.create-room{
+.create-game{
   width: 100%;
 }
 
-.join-room {
+.join-game {
   display: flex;
   flex-direction: column;
   align-content: center;
@@ -268,7 +265,7 @@ async function handleJoin(shortCode: string): Promise<void> {
   gap: 5px;
 }
 
-.join-room-btn{
+.join-game-btn{
   background: transparent;
   align-self: center;
 }

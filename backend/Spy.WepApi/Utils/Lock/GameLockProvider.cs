@@ -18,9 +18,9 @@ public class GameLockProvider : IGameLockProvider
         return new AsyncReleaser(semaphore);
     }
 
-    public void RemoveLock(string roomId)
+    public void RemoveLock(string gameId)
     {
-        if (_locks.TryRemove(roomId, out SemaphoreSlim? semaphore))
+        if (_locks.TryRemove(gameId, out SemaphoreSlim? semaphore))
         {
             semaphore.Dispose();
         }

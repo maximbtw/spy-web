@@ -13,7 +13,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
 
     const selectedTargetId = ref<number | null>(null);
 
-    const game = computed(() => gameStore.gameRoom)
+    const game = computed(() => gameStore.game)
 
     const roundDetails = computed(() => game.value?.roundDetails)
     const settings = computed(() => game.value?.settings)
@@ -45,7 +45,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Игроки
     // -----------------------------
-    const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user?.discordId)!)
+    const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user?.userId)!)
 
     const players = computed(() => game.value?.players ?? [])
     const activePlayers = computed(() => players.value.filter(p => p.isConnected))
@@ -57,11 +57,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Шпион
     // -----------------------------
-    const spyTargetDota2Hero = computed(() => {
-        console.log(dataPuckStore.dota2Heroes)
-
-        return dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!
-    })
+    const spyTargetDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!)
     const selectedDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === selectedTargetId.value)!)
 
     // -----------------------------

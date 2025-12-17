@@ -10,8 +10,8 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
     internal GameModifierVoteHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
 
@@ -25,14 +25,14 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
-            if (!getRoomResult.IsSuccess)
+            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Room not found!");
+                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
             }
             
-            GameRoom game = getRoomResult.Value!;
+            Game game = getResult.Value!;
             if (game.Vote == null)
             {
                 await SendUnexpectedErrorToCaller("No vote found!");
@@ -44,11 +44,11 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
 
             if (agreeWithVote)
             {
-                game.Vote.AgreeingUserIds.Add(user.DiscordId);   
+                game.Vote.AgreeingUserIds.Add(user.UserId);   
             }
             else
             {
-                game.Vote.DisagreeingUserIds.Add(user.DiscordId);  
+                game.Vote.DisagreeingUserIds.Add(user.UserId);  
             }
             
             int activePlayers = game.Players.Count(x => !x.IsEliminated);
@@ -57,7 +57,7 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             int agreeingPlayersCountToCaught = activePlayers - spiesInGame;
             int disagreeingPlayersCountToReject = game.Settings.SpiesCount;
             
-            Player targetPlayer = game.Players.First(x => x.UserId == game.Vote.TargetUserId);
+            GamePlayer targetPlayer = game.Players.First(x => x.UserId == game.Vote.TargetUserId);
             if (game.Vote.AgreeingUserIds.Count == agreeingPlayersCountToCaught)
             {
                 targetPlayer.IsEliminated = true;

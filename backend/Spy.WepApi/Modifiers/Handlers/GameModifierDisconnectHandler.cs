@@ -9,8 +9,8 @@ internal class GameModifierDisconnectHandler : GameModifierHandlerBase
     internal GameModifierDisconnectHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
-        IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
+        IGameService gameService, 
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
     {
     }
     
@@ -22,14 +22,14 @@ internal class GameModifierDisconnectHandler : GameModifierHandlerBase
             return;
         }
 
-        HashSet<string> gameIds = this.GameRoomService.GetUserGameIds(user.DiscordId);
+        HashSet<string> gameIds = this.GameService.GetUserGameIds(user.UserId);
         foreach (string gameId in gameIds)
         {
             await using (await this.GameLockProvider.AcquireLock(gameId))
             {
-                GameRoom game = this.GameRoomService.Get(gameId).Value!;
+                Game game = this.GameService.Get(gameId).Value!;
 
-                this.InternalModifier.RemovePlayer(game, user.DiscordId);
+                this.InternalModifier.RemovePlayer(game, user.UserId);
 
                 await UpdateAndNotifyGameUpdated(game);
             }
