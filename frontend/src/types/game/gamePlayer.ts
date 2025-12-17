@@ -1,4 +1,4 @@
-﻿export interface GameRoomPlayer {
+﻿export interface GamePlayer {
     userId: string
     username: string
     avatarUrl: string

@@ -2,7 +2,7 @@
   <div class="modal-overlay">
     <main class="modal">
       <div class="room-code-display">
-        {{ gameViewModel.game?.shortCode }}
+        {{ viewModel.game?.shortCode }}
         <button @click="copyRoomCode" class="copy-btn">
           <v-icon icon="mdi-content-copy" size="30"></v-icon>
         </button>
@@ -14,7 +14,7 @@
 
       <div class="players-container">
         <PlayerCard
-            v-for="player in gameViewModel.players"
+            v-for="player in viewModel.players"
             :key="player.userId"
             :player="player"/>
       </div>
@@ -34,8 +34,7 @@
         <v-btn
             class="btn-primary"
             @click="handleStartRound"
-            :loading="gameStore.isLoading"
-            :disabled="!gameViewModel.me!.isHost"
+            :disabled="!viewModel.me!.isHost"
         >start game</v-btn>
       </div>
 
@@ -51,7 +50,7 @@ import PlayerCard from "../../components/PlayerCard.vue";
 
 
 const gameStore = useGameStore()
-const gameViewModel = useGameViewModel();
+const viewModel = useGameViewModel();
 
 const dotCount = ref(0)
 let dotInterval: number
@@ -75,7 +74,7 @@ async function handleCancel(): Promise<void> {
 }
 
 function copyRoomCode(): void {
-  const roomCode = gameViewModel.game?.shortCode
+  const roomCode = viewModel.game?.shortCode
   if (roomCode) {
     navigator.clipboard.writeText(roomCode)
   }

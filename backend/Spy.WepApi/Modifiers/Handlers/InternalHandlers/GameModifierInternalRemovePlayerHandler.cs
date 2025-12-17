@@ -11,11 +11,11 @@ public class GameModifierInternalRemovePlayerHandler
         {
             return;
         }
-        
-        if (game.State == GameState.InProgress)
+
+        if (game.State != GameState.WaitingForPlayers)
         {
-            player.IsConnected = false;   
-            
+            player.IsConnected = false;
+
             return;
         }
 
@@ -28,7 +28,7 @@ public class GameModifierInternalRemovePlayerHandler
                 player.IsHost = false;
             }
         }
-        
-        game.Players.Remove(player);
+
+        game.Players.Remove(player); 
     }
 }

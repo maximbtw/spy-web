@@ -26,8 +26,6 @@ internal class GameModifierInternalFinishRoundHandler
             var item = new GameResultDetailsItem
             {
                 UserId = player.UserId,
-                Username = player.Username,
-                AvatarUrl = player.AvatarUrl,
                 InitialPoints = initialPoints,
                 FinalPoints = player.Points
             };

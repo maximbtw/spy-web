@@ -60,8 +60,6 @@ public class GameRoundResultDetails
 public class GameResultDetailsItem
 {
     public string UserId { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string AvatarUrl { get; set; } = string.Empty;
     public int InitialPoints { get; set; }
     public int FinalPoints { get; set; }
 }

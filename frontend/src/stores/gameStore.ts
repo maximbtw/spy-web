@@ -1,7 +1,7 @@
 import {defineStore} from 'pinia'
 import {computed, ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
-import {GameRoom} from "../types/game/gameRoom.ts";
+import {Game} from "../types/game/game.ts";
 import GameApi from "../api/gameApi.ts";
 import {CreateRoomRequest} from "../types/api.ts";
 import {useDataPuckStore} from "./dataPuckStore.ts";
@@ -14,7 +14,7 @@ export const useGameStore = defineStore('game', () => {
 
     const dataPuckStore = useDataPuckStore()
 
-    const gameRoom = ref<GameRoom>()
+    const gameRoom = ref<Game>()
 
     const loading = ref(false)
     const error = ref<string | null>(null)
@@ -57,7 +57,7 @@ export const useGameStore = defineStore('game', () => {
             await disconnect();
         });
 
-        connection.value.on('GameChangedNotify', (game: GameRoom) => {
+        connection.value.on('GameChangedNotify', (game: Game) => {
             updateGameRoom(game)
         })
 
@@ -72,7 +72,7 @@ export const useGameStore = defineStore('game', () => {
         connection.value.onreconnected(async () => {
             const roomId = gameRoom.value?.id;
 
-            await connection.value!.invoke<GameRoom>('JoinRoom', null, roomId)
+            await connection.value!.invoke<Game>('JoinRoom', null, roomId)
         })
 
         connection.value.onclose(() => {
@@ -82,7 +82,7 @@ export const useGameStore = defineStore('game', () => {
         await connection.value.start()
     }
 
-    function updateGameRoom(room?: GameRoom): void {
+    function updateGameRoom(room?: Game): void {
         gameRoom.value = room
     }
 

@@ -30,7 +30,11 @@
             </div>
 
             <div class="score-arrow">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <v-icon
+                  icon="mdi-arrow-right"
+                  size="24"
+                  color="primary"
+              ></v-icon>
             </div>
 
             <div class="score-box new-score">
@@ -43,8 +47,19 @@
       </div>
 
       <div class="button-group">
-        <v-btn class="btn-secondary" @click="handleCancel" variant="flat">Finish Game</v-btn>
-        <v-btn class="btn-primary" @click="handleStartRound" variant="elevated">Continue</v-btn>
+        <v-btn
+            class="btn-secondary"
+            @click="handleCancel"
+            variant="flat">
+          left
+        </v-btn>
+        <v-btn
+            class="btn-primary"
+            @click="handleStartRound"
+            variant="elevated"
+            :disabled="!viewModel.me!.isHost">
+          Continue
+        </v-btn>
       </div>
 
     </main>
@@ -53,7 +68,6 @@
 
 <script setup lang="ts">
 import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
-import router from "../../router";
 import {useGameStore} from "../../stores/gameStore.ts";
 
 const gameStore = useGameStore();
@@ -200,8 +214,10 @@ async function handleCancel(): Promise<void> {
 
 /* Стрелочка */
 .score-arrow {
-  color: rgba(255, 255, 255, 0.2);
   display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
 }
 
 /* Новые очки */

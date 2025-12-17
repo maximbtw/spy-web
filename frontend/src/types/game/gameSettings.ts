@@ -1,6 +1,6 @@
 ﻿import {GameDataPack} from "./gameDataPack.ts";
 
-export interface GameRoomSettings {
+export interface GameSettings {
     roundDurationInSeconds: number
     spiesCount: number
     voteCount: number

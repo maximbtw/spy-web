@@ -5,8 +5,6 @@
 
 export interface GameResultDetailsItem {
     userId: string
-    username: string
-    avatarUrl: string
     initialPoints: number
     finalPoints: number
 }

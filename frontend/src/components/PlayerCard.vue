@@ -27,11 +27,11 @@
 </template>
 
 <script setup lang="ts">
-import {GameRoomPlayer} from "../types/game/gameRoomPlayer.ts";
+import {GamePlayer} from "../types/game/gamePlayer.ts";
 import star from '../assets/star.png';
 
 interface Props {
-  player: GameRoomPlayer
+  player: GamePlayer
 }
 
 withDefaults(defineProps<Props>(), {})
