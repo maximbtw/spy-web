@@ -70,7 +70,7 @@ const colorPhase = computed(() => {
 function formatTime(sec: number) {
   const total = Math.floor(sec)
   const minutes = Math.floor(total / 60)
-  const seconds = total % 60
+  const seconds = total % 60 + 1
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
 </script>

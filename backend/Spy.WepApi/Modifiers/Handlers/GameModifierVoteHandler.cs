@@ -32,8 +32,8 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 return;
             }
             
-            GameRoom gameRoom = getRoomResult.Value!;
-            if (gameRoom.Vote == null)
+            GameRoom game = getRoomResult.Value!;
+            if (game.Vote == null)
             {
                 await SendUnexpectedErrorToCaller("No vote found!");
                 return;
@@ -44,31 +44,31 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
 
             if (agreeWithVote)
             {
-                gameRoom.Vote.AgreeingUserIds.Add(user.DiscordId);   
+                game.Vote.AgreeingUserIds.Add(user.DiscordId);   
             }
             else
             {
-                gameRoom.Vote.DisagreeingUserIds.Add(user.DiscordId);  
+                game.Vote.DisagreeingUserIds.Add(user.DiscordId);  
             }
             
-            int activePlayers = gameRoom.Players.Count(x => !x.IsEliminated);
-            int spiesInGame = gameRoom.Settings.SpiesCount - (gameRoom.Players.Count - activePlayers);
+            int activePlayers = game.Players.Count(x => !x.IsEliminated);
+            int spiesInGame = game.Settings.SpiesCount - (game.Players.Count - activePlayers);
             
             int agreeingPlayersCountToCaught = activePlayers - spiesInGame;
-            int disagreeingPlayersCountToReject = gameRoom.Settings.SpiesCount;
+            int disagreeingPlayersCountToReject = game.Settings.SpiesCount;
             
-            Player targetPlayer = gameRoom.Players.First(x => x.UserId == gameRoom.Vote.TargetUserId);
-            if (gameRoom.Vote.AgreeingUserIds.Count == agreeingPlayersCountToCaught)
+            Player targetPlayer = game.Players.First(x => x.UserId == game.Vote.TargetUserId);
+            if (game.Vote.AgreeingUserIds.Count == agreeingPlayersCountToCaught)
             {
                 targetPlayer.IsEliminated = true;
             }
-            else if (gameRoom.Vote.DisagreeingUserIds.Count == disagreeingPlayersCountToReject)
+            else if (game.Vote.DisagreeingUserIds.Count == disagreeingPlayersCountToReject)
             {
-                gameRoom.Vote = null;
+                game.Vote = null;
             }
 
-            bool votesExhausted = gameRoom.Vote == null && gameRoom.Players.Where(x => !x.IsEliminated)
-                .All(x => x.VoteCount == gameRoom.Settings.VoteCount);
+            bool votesExhausted = game.Vote == null && game.Players.Where(x => !x.IsEliminated)
+                .All(x => x.VoteCount == game.Settings.VoteCount);
 
             if (votesExhausted)
             {
@@ -76,15 +76,15 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
                 outcome = GameRoundOutcome.SpiesWonVotesExhausted;
             }
 
-            bool wrongGuess = gameRoom.Vote != null && targetPlayer is { IsEliminated: true, IsSpy: false };
+            bool wrongGuess = game.Vote != null && targetPlayer is { IsEliminated: true, IsSpy: false };
             if (wrongGuess)
             {
                 needToCompleteRound = true;
                 outcome = GameRoundOutcome.SpiesWonCivilianWasEliminated;
             }
 
-            bool spyFound = gameRoom.Vote != null &&
-                            gameRoom.Players.Count(x => x.IsEliminated) == gameRoom.Settings.SpiesCount;
+            bool spyFound = game.Vote != null &&
+                            game.Players.Count(x => x.IsEliminated) == game.Settings.SpiesCount;
             if (spyFound)
             {
                 needToCompleteRound = true;
@@ -93,10 +93,10 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
 
             if (needToCompleteRound)
             {
-                this.InternalModifier.FinishRound(gameRoom, outcome);
+                this.InternalModifier.FinishRound(game, outcome);
             }
             
-            await UpdateAndNotifyGameUpdated(gameRoom);
+            await UpdateAndNotifyGameUpdated(game);
         }
     }
 }

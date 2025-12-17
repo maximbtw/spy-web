@@ -7,7 +7,9 @@ namespace Spy.WepApi.Modifiers.Handlers;
 
 internal class GameModifierStartVotingHandler : GameModifierHandlerBase
 {
-    public GameModifierStartVotingHandler(
+    private readonly TimeSpan _voteDelay = TimeSpan.FromSeconds(15);
+    
+    internal GameModifierStartVotingHandler(
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
@@ -15,7 +17,7 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
     {
     }
 
-    internal async Task StartVoting(string roomId, string targetUserId)
+    internal async Task StartVoting(string gameId, string targetUserId)
     {
         User? user = await GetUserOrNull();
         if (user == null)
@@ -23,25 +25,26 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
             return;
         }
         
-        await using (await this.GameLockProvider.AcquireLock(roomId))
+        DateTime voteStartedAt;
+        await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: roomId);
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)
             {
                 await SendUnexpectedErrorToCaller("Room not found!");
                 return;
             }
 
-            GameRoom gameRoom = getRoomResult.Value!;
+            GameRoom game = getRoomResult.Value!;
             
-            Player player = gameRoom.Players.First(x => x.UserId == user.DiscordId);
-            if (player.VoteCount == gameRoom.Settings.VoteCount)
+            Player player = game.Players.First(x => x.UserId == user.DiscordId);
+            if (player.VoteCount == game.Settings.VoteCount)
             {
                 await SendUnexpectedErrorToCaller("Player doesn't have votes.");
                 return;
             }
 
-            if (gameRoom.Vote != null)
+            if (game.Vote != null)
             {
                 await SendUnexpectedErrorToCaller("Voting in process");
                 return;
@@ -49,14 +52,54 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
 
             player.VoteCount++;
 
-            gameRoom.Vote = new GameVote
+            game.Vote = new GameVote
             {
                 TargetUserId = targetUserId,
                 AgreeingUserIds = [user.DiscordId],
                 StartedAt = DateTime.UtcNow
             };
 
-            await UpdateAndNotifyGameUpdated(gameRoom);
+            await UpdateAndNotifyGameUpdated(game);
+            
+            voteStartedAt = game.Vote.StartedAt;
+        }
+        
+        _ = Task.Run(() => FinishVote(gameId, voteStartedAt));
+    }
+    
+    private async Task FinishVote(string gameId, DateTime voteStartedAt)
+    {
+        await Task.Delay(_voteDelay);
+        
+        await using (await this.GameLockProvider.AcquireLock(gameId))
+        {
+            Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
+            if (!getRoomResult.IsSuccess)
+            {
+                return;
+            }
+            
+            GameRoom game = getRoomResult.Value!;
+            
+            if (game.Vote == null)
+            {
+                return;
+            }
+            
+            if (voteStartedAt == game.Vote.StartedAt)
+            {
+                game.Vote = null;
+                
+                bool votesExhausted = game.Vote == null && game.Players.Where(x => !x.IsEliminated)
+                    .All(x => x.VoteCount == game.Settings.VoteCount);
+
+                if (votesExhausted)
+                {
+                    this.InternalModifier.FinishRound(game, GameRoundOutcome.SpiesWonVotesExhausted);
+                }
+
+                await UpdateAndNotifyGameUpdated(game);
+            }
         }
     }
 }
