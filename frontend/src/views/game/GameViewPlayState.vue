@@ -58,7 +58,7 @@
   </main>
 
   <GameVoteModal/>
-  <ConfirmationSelectTargetModal/>
+  <GameConfirmationSelectTargetModal/>
 </template>
 
 <script setup lang="ts">
@@ -70,7 +70,7 @@ import GameTimer from "../../components/GameTimer.vue";
 import {GameDataPack} from "../../types/game/gameDataPack.ts";
 import {useGameStore} from "../../stores/gameStore.ts";
 import GameVoteModal from "./modals/GameVoteModal.vue";
-import ConfirmationSelectTargetModal from "./modals/ConfirmationSelectTargetModal.vue";
+import GameConfirmationSelectTargetModal from "./modals/GameConfirmationSelectTargetModal.vue";
 
 const gameStore = useGameStore();
 const viewModel = useGameViewModel();

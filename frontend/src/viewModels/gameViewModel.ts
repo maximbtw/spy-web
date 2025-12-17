@@ -23,7 +23,6 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const isWaiting = computed(() => game.value?.state === GameState.WaitingForPlayers)
     const isInProgress = computed(() => game.value?.state === GameState.InProgress)
     const isRoundFinished = computed(() => game.value?.state === GameState.RoundFinished)
-    const isGameFinished = computed(() => game.value?.state === GameState.Finished)
 
     const isVoting = computed(() => isInProgress && vote.value !== null)
     const isTargetSelected = computed(() => selectedTargetId.value != null)
@@ -105,7 +104,6 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         isWaiting,
         isInProgress,
         isRoundFinished,
-        isGameFinished,
         isVoting,
 
         // timers

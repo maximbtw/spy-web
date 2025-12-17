@@ -11,16 +11,13 @@
 
     <div v-else-if="viewModel.game" class="not-found-container">
       <div v-if="viewModel.isWaiting">
-        <GameRoomWaiting></GameRoomWaiting>
+        <GameViewWaitingState></GameViewWaitingState>
       </div>
       <div v-else-if="viewModel.isInProgress">
-        <GameRoomPlay></GameRoomPlay>
+        <GameViewPlayState></GameViewPlayState>
       </div>
       <div v-else-if="viewModel.isRoundFinished">
-        <GameRoomFinishRound></GameRoomFinishRound>
-      </div>
-      <div v-else-if="viewModel.isGameFinished">
-        <GameRoomFinish></GameRoomFinish>
+        <GameViewFinishRoundState></GameViewFinishRoundState>
       </div>
       <SpyGameChat/>
     </div>
@@ -36,10 +33,9 @@
 import {onMounted, onUnmounted} from 'vue'
 import {useRoute} from 'vue-router'
 import {useGameStore} from '../stores/gameStore.ts'
-import GameRoomWaiting from "./game/GameRoomWaiting.vue";
-import GameRoomFinishRound from "./game/GameRoomFinishRound.vue";
-import GameRoomPlay from "./game/GameRoomPlay.vue";
-import GameRoomFinish from "./game/GameRoomFinish.vue";
+import GameViewWaitingState from "./game/GameViewWaitingState.vue";
+import GameViewFinishRoundState from "./game/GameViewFinishRoundState.vue";
+import GameViewPlayState from "./game/GameViewPlayState.vue";
 import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
 import AppHeader from "../components/AppHeader.vue";

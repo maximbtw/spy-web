@@ -128,12 +128,6 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
             return false;
         }
 
-        if (gameRoom.State is GameState.Finished)
-        {
-            await SendUnexpectedErrorToCaller("Game finished!");
-            return false;
-        }
-
         int minRequiredPlayers = gameRoom.Settings.SpiesCount * 2 + 1;
         if (gameRoom.Players.Count < minRequiredPlayers)
         {
