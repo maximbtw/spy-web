@@ -85,48 +85,30 @@ function handleCardSelect(id: number) {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
-  margin: 0 auto;
   width: 100%;
-  padding: 0 20px 20px;
+  padding: 24px 24px 24px 24px;
+  box-sizing: border-box;
 }
-
-/* ----------------------------------- */
-/* 1. Блок игроков (СЛЕВА, 2/3 ширины) */
-/* ----------------------------------- */
 .players-section {
-  flex: 2 1 auto;
-  min-width: 400px;
-  padding: 15px;
+  flex: 2 1 400px;
   background: rgb(var(--v-theme-background));
   border-radius: 12px;
 }
 
-/* ----------------------------------- */
-/* 2. Блок статуса (СПРАВА, 1/3 ширины) */
-/* ----------------------------------- */
 .game-status-header {
-  flex: 1 1 auto;
-  min-width: 250px;
+  flex: 1 1 250px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  padding: 15px;
   border-radius: 12px;
 }
 
-/* ----------------------------------- */
-/* 3. Список Героев (ВНИЗУ, 100% ширины) */
-/* ----------------------------------- */
 .hero-list-section {
-  width: 100vw;
+  width: 100%;
   margin-top: 10px;
-  padding: 0 20px 20px;
 }
 
-/* ----------------------------------- */
-/* Стили статуса (Шпион / Цель) */
-/* ----------------------------------- */
 .role-display {
   padding: 15px;
   border-radius: 8px;
@@ -162,9 +144,6 @@ function handleCardSelect(id: number) {
   transform: none !important;
 }
 
-/* ----------------------------------- */
-/* Стили списка игроков */
-/* ----------------------------------- */
 .players-section h3 {
   margin-bottom: 10px;
   font-size: 1.2rem;
@@ -195,5 +174,10 @@ function handleCardSelect(id: number) {
 .player-points span {
   font-size: 1.1em;
   font-weight: 700;
+}
+
+@keyframes text-glow-red {
+  from { text-shadow: 0 0 5px rgba(217, 74, 83, 0.5); }
+  to { text-shadow: 0 0 15px rgba(217, 74, 83, 0.9); }
 }
 </style>
