@@ -14,7 +14,7 @@
         </v-btn>
 
         <v-btn @click="handleLogin" block class="telegram-button" size="x-large" disabled>
-          <v-img class="telegram-img" :src="telegram" alt="telegram"/>
+          <v-img class="telegram-img" :src="telegram" alt="telegram" />
           Login with Telegram
         </v-btn>
 
