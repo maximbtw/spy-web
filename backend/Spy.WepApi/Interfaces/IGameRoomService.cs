@@ -15,5 +15,7 @@ public interface IGameRoomService
     
     Result<GameRoom> Update(GameRoom gameRoom);
     
+    HashSet<string> GetUserGameIds(string userId);
+    
     Result<GameRoom> Delete(string gameId);
 }

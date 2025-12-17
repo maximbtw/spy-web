@@ -5,14 +5,13 @@ using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierResetDataPuckItemStatesHandler: GameModifierHandlerBase
+internal class GameModifierResetDataPuckItemStatesHandler : GameModifierHandlerBase
 {
     internal GameModifierResetDataPuckItemStatesHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -24,7 +23,7 @@ internal class GameModifierResetDataPuckItemStatesHandler: GameModifierHandlerBa
             return;
         }
         
-        using (this.GameLockProvider.AcquireLock(gameId))
+        await using (await this.GameLockProvider.AcquireLock(gameId))
         {
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)

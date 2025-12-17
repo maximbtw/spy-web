@@ -1,9 +1,9 @@
 ﻿import {defineStore} from "pinia";
 import {computed, ref, shallowRef, watch} from "vue";
-import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
-import {useGameStore} from "../../stores/gameStore.ts";
-import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
-import {Dota2Hero} from "../../types/api.ts";
+import {useDataPuckStore} from "../stores/dataPuckStore.ts";
+import {useGameStore} from "../stores/gameStore.ts";
+import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
+import {Dota2Hero} from "../types/api.ts";
 
 export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () => {
     const dataPuckStore = useDataPuckStore();
@@ -43,7 +43,6 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         },
         { immediate: true }
     )
-
 
     const enabledRoles = computed(() => {
         const roles: string[] = []

@@ -55,11 +55,11 @@ function scrollToTop() {
   top: 0;
   z-index: 1000;
   padding: 6px 24px;
-
   backdrop-filter: blur(5px);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
   border-radius: 0;
   overflow: visible;
+  height: var(--header-height);
 }
 
 .page-header::after {
@@ -71,8 +71,8 @@ function scrollToTop() {
   font-weight: 700;
   user-select: none;
   cursor: pointer;
-  color: var(--primary-color);
-  text-shadow: 0 0 5px rgba(255, 74, 74, 0.5);
+  color: rgb(var(--v-theme-primary));
+  text-shadow: 0 0 5px rgb(var(--v-theme-primary));
   transition: text-shadow 0.2s;
 }
 
@@ -101,21 +101,15 @@ function scrollToTop() {
    КНОПКА ВЫХОДА (ИКОНКА MDI)
    ======================================================================== */
 .logout-btn {
-  color: var(--subtitle-color);
   transition: all 0.2s ease;
 }
 
 .logout-btn :deep(.v-icon) {
-  color: var(--subtitle-color);
   transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.logout-btn:hover {
-  background: rgba(255, 74, 74, 0.1) !important;
-}
-
 .logout-btn:hover :deep(.v-icon) {
-  color: var(--primary-color) !important;
-  text-shadow: 0 0 6px var(--primary-color);
+  color: rgb(var(--v-theme-primary)) !important;
+  text-shadow: 0 0 6px rgb(var(--v-theme-primary));
 }
 </style>

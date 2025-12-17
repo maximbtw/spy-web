@@ -40,8 +40,9 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     async function login(): Promise<void> {
-        console.log("login")
+        loading.value = true;
         window.location.href = '/api/auth/dev-login'
+        loading.value = false;
     }
 
     async function logout(): Promise<void> {

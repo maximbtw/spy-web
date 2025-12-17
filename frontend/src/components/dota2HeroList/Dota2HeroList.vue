@@ -3,7 +3,7 @@
     <p>Loading рукщуы...</p>
   </div>
 
-  <div v-else-if="viewModel.error" class="error">
+  <div v-else-if="viewModel.error" class="not-found-container">
     <p>{{ viewModel.error }}</p>
   </div>
 
@@ -28,6 +28,7 @@
             label="Ranged"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -35,6 +36,7 @@
             label="Melee"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
       </div>
@@ -45,6 +47,7 @@
             label="Carry"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -52,6 +55,7 @@
             label="Support"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -59,6 +63,7 @@
             label="Nuker"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -66,6 +71,7 @@
             label="Disabler"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -73,6 +79,7 @@
             label="Escape"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -80,6 +87,7 @@
             label="Durable"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
@@ -87,12 +95,14 @@
             label="Pusher"
             density="compact"
             hide-details
+            color="primary"
             class="filter-checkbox"
         />
         <v-checkbox
             v-model="viewModel.initiatorFilter"
             label="Initiator"
             density="compact"
+            color="primary"
             hide-details
             class="filter-checkbox"
         />
@@ -107,6 +117,7 @@
             v-model="viewModel.showEliminated"
             label="Show Eliminated"
             density="compact"
+            color="primary"
             hide-details
             class="filter-checkbox"
         />
@@ -116,7 +127,10 @@
             thickness="2"
         />
       </div>
-      <v-btn @click="viewModel.reset()" variant="tonal">reset</v-btn>
+      <v-btn
+          @click="viewModel.reset()"
+          variant="tonal"
+      >reset</v-btn>
     </div>
 
     <div class="heroes-container">
@@ -130,6 +144,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -145,6 +160,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -160,6 +176,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -175,6 +192,7 @@
               :item="hero"
               @click="cardClick(hero.id)"
               @right-click="cardRightClick"
+              @select="cardSelect"
               :spy-mode="spyMode"
           />
         </div>
@@ -187,7 +205,7 @@
 
 <script setup lang="ts">
 import {onMounted} from 'vue'
-import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
+import {useDota2HeroLisViewModel} from "../../viewModels/dota2HeroListViewModel.ts";
 import Dota2HeroListCard from "./Dota2HeroListCard.vue";
 import {useDataPuckStore} from "../../stores/dataPuckStore.ts";
 
@@ -200,10 +218,13 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {spyMode: false})
 
+const emit = defineEmits<{
+  selectCard: [id: number]
+}>()
+
 onMounted(async () => {
   await dataPuckStore.loadDota2Heroes()
 })
-
 
 function cardClick(id: number) {
   if (props.spyMode) {
@@ -214,6 +235,12 @@ function cardClick(id: number) {
 function cardRightClick(id: number) {
   if (props.spyMode) {
     viewModel.toggleSpySuspicion(id);
+  }
+}
+
+function cardSelect(id: number) {
+  if (props.spyMode) {
+    emit('selectCard', id)
   }
 }
 
@@ -229,13 +256,13 @@ function cardRightClick(id: number) {
 }
 
 .loading,
-.error,
+.not-found-container,
 .empty {
   text-align: center;
   color: #666;
 }
 
-.error {
+.not-found-container {
   color: var(--validation-error-color);
 }
 
@@ -270,22 +297,22 @@ function cardRightClick(id: number) {
 }
 
 .attr-str {
-  color: var(--strength-color);
+  color: indianred;
   text-shadow: 0 0 10px rgba(255, 100, 100, 0.3);
 }
 
 .attr-agi {
-  color: var(--agility-color);
+  color: darkgreen;
   text-shadow: 0 0 10px rgba(100, 200, 100, 0.3);
 }
 
 .attr-int {
-  color: var(--intelligence-color);
+  color: cornflowerblue;
   text-shadow: 0 0 10px rgba(100, 150, 255, 0.3);
 }
 
 .attr-uni {
-  color: var(--universal-color);
+  color: lightgoldenrodyellow;
   text-shadow: 0 0 10px rgba(200, 200, 100, 0.3);
 }
 
@@ -315,7 +342,6 @@ function cardRightClick(id: number) {
 }
 
 .filter-subtitle {
-  color: var(--title-color);
   text-align: initial;
   padding-left: 4px;
 }
@@ -323,32 +349,12 @@ function cardRightClick(id: number) {
 .filter-checkbox {
   margin-top: -4px;
   margin-bottom: -4px;
-}
-
-.filter-checkbox :deep(.v-label) {
-  color: var(--primary-color) !important;
   font-weight: bold;
-  cursor: pointer;
+  color: rgb(var(--v-theme-primary));
 }
 
-.filter-checkbox :deep(.v-icon) {
-  color: var(--modal-border) !important;
-  opacity: 0.7;
-  transition: all 0.2s ease;
-}
-
-.filter-checkbox :deep(.v-selection-control--dirty .v-icon) {
-  color: var(--primary-color) !important;
-  opacity: 1;
-}
-
-.filter-checkbox :deep(.v-selection-control):hover .v-label {
-  color: var(--title-color) !important; /* Делаем текст ярче */
-}
-
-.filter-checkbox :deep(.v-selection-control):hover .v-icon {
-  color: var(--primary-color) !important;
-  opacity: 1;
+.filter-checkbox:hover {
+  color: rgb(var(--v-theme-subtitle));
 }
 </style>
 

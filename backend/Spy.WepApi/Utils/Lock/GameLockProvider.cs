@@ -6,15 +6,16 @@ public class GameLockProvider : IGameLockProvider
 {
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
 
-    public IDisposable AcquireLock(string roomId)
+    public async Task<IAsyncDisposable> AcquireLock(string gameId)
     {
-        SemaphoreSlim semaphore = _locks.GetOrAdd(roomId, _ => new SemaphoreSlim(1, 1));
-        semaphore.Wait();
+        SemaphoreSlim semaphore = _locks.GetOrAdd(
+            gameId,
+            _ => new SemaphoreSlim(1, 1)
+        );
 
-        return new Releaser(() =>
-        {
-            semaphore.Release();
-        });
+        await semaphore.WaitAsync().ConfigureAwait(false);
+
+        return new AsyncReleaser(semaphore);
     }
 
     public void RemoveLock(string roomId)
@@ -25,23 +26,26 @@ public class GameLockProvider : IGameLockProvider
         }
     }
 
-    private class Releaser : IDisposable
+    private sealed class AsyncReleaser : IAsyncDisposable
     {
-        private readonly Action _release;
-        private bool _disposed;
+        private readonly SemaphoreSlim _semaphore;
+        private bool _released;
 
-        public Releaser(Action release)
+        public AsyncReleaser(SemaphoreSlim semaphore)
         {
-            _release = release;
+            _semaphore = semaphore;
         }
 
-        public void Dispose()
+        public ValueTask DisposeAsync()
         {
-            if (!_disposed)
+            if (_released)
             {
-                _release();
-                _disposed = true;
+                return ValueTask.CompletedTask;
             }
+
+            _released = true;
+            _semaphore.Release();
+            return ValueTask.CompletedTask;
         }
     }
 }

@@ -4,6 +4,7 @@ import {GameState} from "./gameState.ts";
 import {GameVote} from "./gameVote.ts";
 import {GameResultDetails} from "./gameResultDetails.ts";
 import {GameDataPuckItem} from "./gameDataPuckItem.ts";
+import {GameChat} from "./gameChat.ts";
 
 export interface GameRoom {
     id: string
@@ -16,4 +17,5 @@ export interface GameRoom {
     vote: GameVote | null,
     roundDetails: GameResultDetails | null
     dataPuckItems: GameDataPuckItem[]
+    chat: GameChat
 }

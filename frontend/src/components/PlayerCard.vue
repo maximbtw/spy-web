@@ -1,18 +1,29 @@
 ﻿<template>
-  <div class="player-card">
+  <div class="player-card" :class="{ offline: !player.isConnected }">
     <div class="card-content">
-      <img
-          :src="player.avatarUrl"
-          alt="Avatar"
-          class="avatar"
-          :class="{ inactive: !player.isConnected }"
-      />
+      <div class="avatar-wrapper">
+        <img
+            :src="player.avatarUrl"
+            alt="Avatar"
+            class="avatar"
+        />
+        <v-icon
+            v-if="!player.isConnected"
+            class="offline-icon"
+            color="error"
+        >
+          mdi-wifi-off
+        </v-icon>
+      </div>
+
       <div class="player-info">
         <span class="username">{{ player.username }}</span>
       </div>
     </div>
+
     <img v-if="player.isHost" class="host-badge" :src="star" alt="Host Badge"/>
   </div>
+
 </template>
 
 <script setup lang="ts">
@@ -56,7 +67,7 @@ withDefaults(defineProps<Props>(), {})
   border-radius: 50%;
   margin-bottom: 8px;
   object-fit: cover;
-  border: 2px solid var(--modal-border);
+  border: 2px solid rgb(var(--v-theme-border));
 }
 .avatar.inactive {
   filter: grayscale(100%);
@@ -72,7 +83,6 @@ withDefaults(defineProps<Props>(), {})
 
 .username {
   font-weight: 600;
-  color: var(--subtitle-color);
   font-size: 0.85em;
   text-align: center;
   word-break: break-word;
@@ -86,5 +96,24 @@ withDefaults(defineProps<Props>(), {})
   width: 20px;
   height: 20px;
   opacity: 1;
+}
+
+.player-card.offline {
+  opacity: 0.75;
+}
+
+.avatar-wrapper {
+  position: relative;
+}
+
+.player-card.offline .avatar {
+  filter: grayscale(100%) brightness(0.2);
+}
+
+.offline-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 </style>

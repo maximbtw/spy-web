@@ -22,10 +22,13 @@
     </div>
 
     <div class="game-status-header">
-      <GameTimer class="game-timer"></GameTimer>
+      <GameTimer
+          :left-seconds="viewModel.roundTimer.leftSeconds"
+          :total-seconds="viewModel.roundTimer.totalSeconds"
+      />
 
       <div class="role-display" :class="{'is-spy': viewModel.me.isSpy}">
-        <h2 class="role-title">
+        <h2 class="role-title"  :class="{'is-spy': viewModel.me.isSpy}">
           <span v-if="viewModel.me.isSpy">YOU ARE THE SPY!</span>
           <span v-else>target</span>
         </h2>
@@ -46,11 +49,16 @@
       </div>
     </div>
 
-    <Dota2HeroList :spy-mode="viewModel.me.isSpy" class="hero-list-section"></Dota2HeroList>
+    <Dota2HeroList
+        :spy-mode="viewModel.me.isSpy"
+        class="hero-list-section"
+        @selectCard="handleCardSelect"
+    ></Dota2HeroList>
 
   </main>
 
   <GameVoteModal/>
+  <ConfirmationSelectTargetModal/>
 </template>
 
 <script setup lang="ts">
@@ -61,11 +69,15 @@ import Dota2HeroListCard from "../../components/dota2HeroList/Dota2HeroListCard.
 import GameTimer from "../../components/GameTimer.vue";
 import {GameDataPack} from "../../types/game/gameDataPack.ts";
 import {useGameStore} from "../../stores/gameStore.ts";
-import GameVoteModal from "./vote/GameVoteModal.vue";
+import GameVoteModal from "./modals/GameVoteModal.vue";
+import ConfirmationSelectTargetModal from "./modals/ConfirmationSelectTargetModal.vue";
 
 const gameStore = useGameStore();
 const viewModel = useGameViewModel();
 
+function handleCardSelect(id: number) {
+  viewModel.showConfirmationSelectModal(id);
+}
 </script>
 
 <style scoped>
@@ -74,8 +86,8 @@ const viewModel = useGameViewModel();
   flex-wrap: wrap;
   gap: 24px;
   margin: 0 auto;
-  padding: 20px 20px;
   width: 100%;
+  padding: 0 20px 20px;
 }
 
 /* ----------------------------------- */
@@ -85,8 +97,7 @@ const viewModel = useGameViewModel();
   flex: 2 1 auto;
   min-width: 400px;
   padding: 15px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 2px solid var(--modal-border);
+  background: rgb(var(--v-theme-background));
   border-radius: 12px;
 }
 
@@ -96,7 +107,6 @@ const viewModel = useGameViewModel();
 .game-status-header {
   flex: 1 1 auto;
   min-width: 250px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -109,8 +119,9 @@ const viewModel = useGameViewModel();
 /* 3. Список Героев (ВНИЗУ, 100% ширины) */
 /* ----------------------------------- */
 .hero-list-section {
-  width: 100%;
+  width: 100vw;
   margin-top: 10px;
+  padding: 0 20px 20px;
 }
 
 /* ----------------------------------- */
@@ -120,7 +131,6 @@ const viewModel = useGameViewModel();
   padding: 15px;
   border-radius: 8px;
   text-align: center;
-  border: 2px solid var(--subtitle-color);
   transition: all 0.3s ease;
 }
 
@@ -128,21 +138,15 @@ const viewModel = useGameViewModel();
   font-size: 1.4rem;
   font-weight: 700;
   margin-bottom: 10px;
-  color: var(--title-color);
   text-transform: uppercase;
 }
 
-/* Визуальный акцент для Шпиона (агрессивный красный) */
-.role-display.is-spy {
-  border-color: var(--primary-color) !important;
-  background: rgba(217, 74, 83, 0.1);
-  box-shadow: 0 0 10px rgba(217, 74, 83, 0.5);
-  animation: text-glow 2s infinite alternate;
+.role-title.is-spy{
+  color: #D94A53 !important;
+  animation: text-glow-red 2s infinite alternate;
 }
 
 .spy-instruction {
-  color: var(--subtitle-color);
-  font-style: italic;
   font-size: 1.1em;
 }
 
@@ -151,17 +155,20 @@ const viewModel = useGameViewModel();
   max-width: 150px;
   height: auto;
   margin: 0 auto;
+  box-shadow: none !important;
+  background: rgb(var(--v-theme-background));
 }
-
+.target-hero-card:hover {
+  transform: none !important;
+}
 
 /* ----------------------------------- */
 /* Стили списка игроков */
 /* ----------------------------------- */
 .players-section h3 {
-  color: var(--title-color);
   margin-bottom: 10px;
   font-size: 1.2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgb(var(--v-theme-surface));
   padding-bottom: 5px;
 }
 
@@ -181,22 +188,12 @@ const viewModel = useGameViewModel();
 }
 
 .player-points {
-  font-size: 0.9em;
-  color: var(--subtitle-color); /* Серый/менее яркий текст */
-  margin-bottom: 4px; /* Отступ перед кнопкой */
-  font-weight: 500;
+  font-size: 0.8em;
+  margin-bottom: 4px;
 }
 
 .player-points span {
   font-size: 1.1em;
-  color: var(--title-color); /* Яркий/белый цвет для самого значения */
   font-weight: 700;
-}
-
-.accuse-btn {
-  width: 100%;
-  max-width: 120px;
-  font-weight: 700;
-  text-transform: uppercase;
 }
 </style>

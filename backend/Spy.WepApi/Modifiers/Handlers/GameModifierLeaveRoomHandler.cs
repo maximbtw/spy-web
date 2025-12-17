@@ -8,11 +8,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
 {
     internal GameModifierLeaveRoomHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
     
@@ -24,7 +23,7 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
             return;
         }
         
-        using (this.GameLockProvider.AcquireLock(gameId))
+        await using (await this.GameLockProvider.AcquireLock(gameId))
         {
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)
@@ -33,32 +32,12 @@ internal class GameModifierLeaveRoomHandler : GameModifierHandlerBase
                 return;
             }
 
-            GameRoom gameRoom = getRoomResult.Value!;
-
-            Player? playerToRemove = gameRoom.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
-            if (playerToRemove == null)
-            {
-                 await NotifyGameUpdated(gameRoom);
-                 return;
-            }
-
-            if (playerToRemove.IsHost)
-            {
-                Player? newHostPlayer = gameRoom.Players.FirstOrDefault(x => x.UserId != user.DiscordId && x.IsConnected);
-                if (newHostPlayer == null)
-                {
-                    // TODO: Delete room
-
-                    return;
-                }
-
-                newHostPlayer.IsHost = true;
-            }
-
-            gameRoom.Players.Remove(playerToRemove);
+            GameRoom game = getRoomResult.Value!;
             
-            await UpdateAndNotifyGameUpdated(gameRoom);
-            await RemoveUserToGroup(gameRoom);
+            this.InternalModifier.RemovePlayer(game, user.DiscordId);
+            
+            await UpdateAndNotifyGameUpdated(game);
+            await RemoveUserToGroup(game);
         }
     }
 }

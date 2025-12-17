@@ -25,12 +25,23 @@
         <span>{{ item.roles.join(', ') }}</span>
       </div>
     </div>
+    <Transition name="fade">
+      <v-btn
+          v-if="spyMode"
+          @click.stop="handleSelectClick"
+          class="target-overlay-btn"
+          color="surface"
+          variant="flat"
+      >
+        select
+      </v-btn>
+    </Transition>
   </div>
 </template>
 
 <script setup lang="ts">
 import {GameDataPuckItemState} from "../../types/game/gameDataPuckItemState.ts";
-import {useDota2HeroLisViewModel} from "./dota2HeroListViewModel.ts";
+import {useDota2HeroLisViewModel} from "../../viewModels/dota2HeroListViewModel.ts";
 import {Dota2Hero} from "../../types/api.ts";
 
 interface Props {
@@ -43,7 +54,8 @@ const props = withDefaults(defineProps<Props>(), {spyMode: false})
 const viewModel = useDota2HeroLisViewModel();
 
 const emit = defineEmits<{
-  rightClick: [id: number]
+  rightClick: [id: number],
+  select: [id: number]
 }>()
 
 function handleImageError(event: Event): void {
@@ -54,17 +66,21 @@ function handleImageError(event: Event): void {
 function handleRightClick(): void {
   emit('rightClick', props.item.id)
 }
+
+function handleSelectClick(): void {
+  emit('select', props.item.id)
+}
 </script>
 
 <style scoped>
 .hero-card {
-  background: linear-gradient(145deg, var(--modal-gradient-start) 0%, var(--modal-gradient-end) 100%);
-  border: 2px solid #8a8a8a00;
+  background: linear-gradient(145deg, rgb(var(--v-theme-surface)) 0%, rgb(var(--v-theme-surface-darken-1)) 100%);
   border-radius: 16px;
   overflow: hidden;
   user-select: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .hero-card:hover {
@@ -76,12 +92,10 @@ function handleRightClick(): void {
   filter: grayscale(100%) blur(0.5px) brightness(120%);
   transform: none !important;
   box-shadow: none !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .suspicion {
-  border: 2px solid var(--primary-color) !important;
-  animation: box-glow 1.2s ease-in-out infinite alternate !important;
+  animation: box-glow-red 1.2s ease-in-out infinite alternate !important;
 }
 
 .hero-image {
@@ -106,9 +120,8 @@ function handleRightClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--title-color);
+  color: rgb(var(--v-theme-title));
   font-weight: 700;
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
 .hero-link {
@@ -128,7 +141,7 @@ function handleRightClick(): void {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--subtitle-color);
+  color: rgb(var(--v-theme-subtitle));
 }
 
 .character-roles {
@@ -141,7 +154,24 @@ function handleRightClick(): void {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
-  color: var(--info-text-color);
+  color: rgb(var(--v-theme-subtitle));
+}
+
+.target-overlay-btn {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30px !important;
+  z-index: 10;
+
+  transform: translateY(100%);
+  transition: transform 0.3s ease-out;
+  background: linear-gradient(20deg, rgb(var(--v-theme-surface)) 0%, rgb(var(--v-theme-surface-darken-1)) 100%);
+}
+
+.hero-card:hover .target-overlay-btn {
+  transform: translateY(0);
 }
 
 </style>

@@ -10,5 +10,6 @@ public enum GameRoomEventError
 
 public enum GameRoomEvent
 {
-    GameChangedNotify
+    GameChangedNotify,
+    ForceDisconnect
 }

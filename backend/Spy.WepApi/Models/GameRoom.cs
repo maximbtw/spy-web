@@ -7,8 +7,8 @@ public class GameRoom
     public GameState State { get; set; }
     public GameRoomSettings Settings { get; set; } = null!;
     public List<Player> Players { get; set; } = new();
-    public List<int> DataPuckItemIds { get; set; } = new();
     public GameVote? Vote { get; set; }
+    public GameChat Chat { get; set; } = null!;
     public int? SpyTargetId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; } 
@@ -47,23 +47,43 @@ public class GameVote
     public List<string> AgreeingUserIds { get; set; } = new();
     
     public List<string> DisagreeingUserIds { get; set; } = new();
+    
+    public DateTime StartedAt { get; set; } 
 }
 
 public class GameRoundResultDetails
 {
+    public string ResultMessage { get; set; } = string.Empty;
     public List<GameResultDetailsItem> Items { get; set; } = new();
 }
 
 public class GameResultDetailsItem
 {
     public string UserId { get; set; } = string.Empty;
-    public int Difference { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string AvatarUrl { get; set; } = string.Empty;
+    public int InitialPoints { get; set; }
+    public int FinalPoints { get; set; }
 }
 
 public class GameDataPuckItem
 {
     public int ItemId { get; set; }
     public DataDataPuckItemCardState State { get; set; }
+}
+
+public class GameChat
+{
+    public List<GameMessage> GeneralMessages { get; set; } = new();
+    public List<GameMessage> SpyMessages { get; set; } = new();
+}
+
+public class GameMessage
+{
+    public string UserId { get; set; } = string.Empty;
+    public string Username { get; set; } = string.Empty;
+    public string AvatarUrl { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
 }
 
 public enum DataDataPuckItemCardState

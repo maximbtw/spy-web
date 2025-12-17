@@ -4,7 +4,6 @@ import router from './router'
 import './style.css'
 import App from './App.vue'
 
-import 'vuetify/styles'
 import {createVuetify} from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
@@ -23,23 +22,36 @@ const vuetify = createVuetify({
                     background: '#1a1a1a',
                     surface: '#2d2d2d',
                     primary: '#D94A53',
-                    'primary-darken-1': '#B12E36',
-                    secondary: '#242424',
-                    error: '#CF6679',
+                    secondary: '#333333',
+                    error: '#B12E36',
                     info: '#2196F3',
                     success: '#4CAF50',
                     warning: '#FB8C00',
+
+                    'primary-darken-1': '#B12E36',
+                    'on-primary': '#d0d0d0',
+
+                    'on-secondary': '#d0d0d0',
+
+                    'surface-darken-1': '#1f1f1f',
                     'on-surface': '#d0d0d0',
+
+                    'background-darken-1': '#242424',
+                    'background-darken-2': '#2a2a2a',
                     'on-background': '#a8a8a8',
+
+                    'border': '#4a4a4a',
+                    'title': '#d0d0d0',
+                    'subtitle': '#a8a8a8',
                 },
             },
         }
     }
 })
 
+import 'vuetify/styles'
+
 app.use(pinia)
 app.use(router)
 app.use(vuetify)
 app.mount('#app')
-
-

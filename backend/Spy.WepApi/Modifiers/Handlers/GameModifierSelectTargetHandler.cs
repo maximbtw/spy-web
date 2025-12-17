@@ -8,11 +8,10 @@ namespace Spy.WepApi.Modifiers.Handlers;
 internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
 {
     internal GameModifierSelectTargetHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -23,10 +22,8 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
         {
             return;
         }
-        
-        bool needToCompleteRound = false;
 
-        using (this.GameLockProvider.AcquireLock(gameId))
+        await using (await this.GameLockProvider.AcquireLock(gameId))
         {
             Result<GameRoom> getRoomResult = this.GameRoomService.Get(gameId: gameId);
             if (!getRoomResult.IsSuccess)
@@ -41,12 +38,16 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
             {
                 return;
             }
+            
+            bool needToCompleteRound = false;
+            GameRoundOutcome outcome = default;
 
             Player player = gameRoom.Players.First(p => p.UserId == user.DiscordId);
             if (gameRoom.SpyTargetId == targetId)
             {
                 player.SpyTargetId = targetId;
                 needToCompleteRound = true;
+                outcome = GameRoundOutcome.SpiesWonTargetGuessed;
             }
             else
             {
@@ -54,21 +55,16 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
                 if (gameRoom.Players.Where(x => x.IsSpy).All(x => x.IsEliminated))
                 {
                     needToCompleteRound = true;
+                    outcome = GameRoundOutcome.CiviliansWonSpiesFailedGuess;
                 }
             }
-            
-            bool updated = await UpdateAndNotifyGameUpdated(gameRoom);
-            if (!updated)
-            {
-                needToCompleteRound = false;
-            }
-        }
-        
-        if (needToCompleteRound)
-        {
-            await Task.Delay(100);
 
-            await this.GameModifier.FinishGame(gameId);
+            if (needToCompleteRound)
+            {
+                this.InternalModifier.FinishRound(gameRoom, outcome);
+            }
+            
+            await UpdateAndNotifyGameUpdated(gameRoom);
         }
     }
     

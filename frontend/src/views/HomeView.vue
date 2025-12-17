@@ -11,6 +11,7 @@
             <div class="create-room">
               <v-btn block
                      class="btn-primary"
+                     color="primary"
                      prepend-icon="mdi-plus-thick"
                      @click="showCreateModal = true"
               >
@@ -23,12 +24,23 @@
             <div class="join-room">
               <input
                   v-model="joinCode"
-                  @keyup.enter="handleJoin(joinCode)"
+                  @input="onJoinCodeInput"
+                  @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
                   placeholder="Room code"
                   class="code-input"
                   maxlength="6"
                   style="text-transform: uppercase;"
               />
+              <v-btn
+                  class="join-room-btn"
+                  variant="text"
+                  icon
+                  color="primary"
+                  :disabled="!isJoinCodeValid"
+                  @click="handleJoin(joinCode)"
+              >
+                <v-icon size="24">mdi-arrow-right</v-icon>
+              </v-btn>
             </div>
           </div>
 
@@ -91,6 +103,7 @@
                     :inset="false"
                     :min="12"
                     :max="maxDataPuckItems"
+                    color="primary"
                     variant="solo"
                     density="compact"/>
               </div>
@@ -98,15 +111,18 @@
 
             <div class="modal-actions">
               <v-btn
-                  variant="text"
+                  color="secondary"
                   class="btn-secondary"
+                  variant="flat"
                   @click="showCreateModal = false"
               >
                 back
               </v-btn>
 
               <v-btn
+                  color="primary"
                   class="btn-primary"
+                  variant="elevated"
                   @click="handleCreateRoom"
                   :loading="gameStore.loading"
                   :disabled="gameStore.loading"
@@ -141,6 +157,21 @@ const dataPuckStore = useDataPuckStore()
 const showCreateModal = ref(false)
 const joinCode = ref('')
 
+const isJoinCodeValid = computed(() => /^[A-Za-z0-9]{6}$/.test(joinCode.value))
+
+function onJoinCodeInput(e: Event) {
+  const target = e.target as HTMLInputElement
+  const masked = (target.value || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 6)
+
+  if (masked !== target.value) {
+    target.value = masked
+  }
+  joinCode.value = masked
+}
+
 const dataPuckOptions = computed(() => {
   return Object.entries(GameDataPackLabels).map(([key, value]) => ({
     value: parseInt(key, 10),
@@ -159,7 +190,7 @@ const gameSettings = ref({
   roundDurationInSeconds: 10 * 60,
   spiesCount: 1,
   voteCount: 1,
-  totalDataPuckItems: null,
+  totalDataPuckItems: maxDataPuckItems,
   dataPuck: GameDataPack.DotaHeroes
 })
 
@@ -183,7 +214,6 @@ async function handleCreateRoom(): Promise<void> {
 
 async function handleJoin(shortCode: string): Promise<void> {
   await gameStore.joinRoom(shortCode)
-  await router.push(`/room/${gameStore.gameRoom?.id}`)
 }
 
 </script>
@@ -192,8 +222,10 @@ async function handleJoin(shortCode: string): Promise<void> {
 
 .modal {
   max-width: 400px;
+  min-width: 200px;
   width: 100%;
   text-align: center;
+  padding-bottom: 10px !important;
 }
 
 .settings-panel {
@@ -223,18 +255,26 @@ async function handleJoin(shortCode: string): Promise<void> {
   align-items: center;
 }
 
-.create-room,
-.join-room {
+.create-room{
   width: 100%;
 }
 
 .join-room {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.join-room-btn{
+  background: transparent;
+  align-self: center;
 }
 
 .divider {
   font-size: 1.1em;
-  color: var(--info-text-color);
   font-weight: 700;
   opacity: 0.3;
 }
@@ -242,26 +282,21 @@ async function handleJoin(shortCode: string): Promise<void> {
 .code-input {
   flex: 1;
   padding: 12px;
-  background: var(--bg-gradient-start);
-  border: 2px solid var(--modal-border);
+  background: rgb(var(--v-theme-background));
+  border: 2px solid rgb(var(--v-theme-border));
   border-radius: 8px;
   font-size: 14px;
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
-  color: var(--info-text-color);
   transition: all 0.3s ease;
 }
-
 .code-input:focus {
   outline: none;
-  animation: box-glow 1.2s ease-in-out infinite alternate;
-  border-color: var(--modal-gradient-start);
+  animation: box-glow-primary 1.2s ease-in-out infinite alternate;
+  border-color: rgb(var(--v-theme-primary));
 }
 
-.code-input::placeholder {
-  color: var(--info-text-color);
-}
 
 .btn-primary {
   width: 100%;
@@ -273,8 +308,6 @@ async function handleJoin(shortCode: string): Promise<void> {
 }
 
 .settings-panel h2 {
-  color: var(--subtitle-color);
-  text-shadow: 0 0 10px var(--title-shadow);
   font-size: 1.8em;
   font-weight: 700;
 }
@@ -296,7 +329,6 @@ async function handleJoin(shortCode: string): Promise<void> {
 }
 
 .setting-group label {
-  color: var(--subtitle-color);
   font-size: 0.9em;
   font-weight: bold;
   text-align: left;

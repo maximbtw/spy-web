@@ -19,9 +19,11 @@
             :player="player"/>
       </div>
 
-      <div v-if="gameStore.error" class="error">
-        {{ gameStore.error }}
-      </div>
+      <Transition>
+        <div v-if="gameStore.error" class="not-found-container">
+          {{ gameStore.error }}
+        </div>
+      </Transition>
 
       <div class="button-group">
         <v-btn
@@ -32,7 +34,7 @@
         <v-btn
             class="btn-primary"
             @click="handleStartRound"
-            :loading="gameStore.loading"
+            :loading="gameStore.isLoading"
             :disabled="!gameViewModel.me!.isHost"
         >start game</v-btn>
       </div>
@@ -43,12 +45,10 @@
 
 <script setup lang="ts">
 import {useGameStore} from "../../stores/gameStore.ts";
-import {useRouter} from "vue-router";
 import {computed, ref, onMounted, onUnmounted} from "vue";
 import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
 
-const router = useRouter()
 
 const gameStore = useGameStore()
 const gameViewModel = useGameViewModel();
@@ -72,7 +72,6 @@ async function handleStartRound(): Promise<void> {
 
 async function handleCancel(): Promise<void> {
   await gameStore.leaveRoom()
-  await router.push('/rooms')
 }
 
 function copyRoomCode(): void {
@@ -90,15 +89,14 @@ function copyRoomCode(): void {
   width: 100%;
 }
 
-.error {
-  color: var(--validation-error-color);
+.not-found-container {
+  color: rgb(var(--v-theme-error));
 }
 
 .status-text {
   font-size: 1.2rem;
   margin-bottom: 24px;
   font-weight: 500;
-  color: var(--subtitle-color);
   text-align: center;
   user-select: none;
 }
@@ -139,13 +137,11 @@ function copyRoomCode(): void {
   justify-content: center;
   font-size: 2.5em;
   font-weight: 700;
-  color: var(--title-color);
-  text-shadow: 0 0 15px var(--title-shadow), 0 2px 4px rgba(0, 0, 0, 0.6);
   letter-spacing: 4px;
   margin-bottom: 32px;
   padding: 16px;
   background: rgba(0, 0, 0, 0.2);
-  border: 2px solid var(--modal-border);
+  border: 2px solid rgb(var(--v-theme-border));
   border-radius: 8px;
   font-family: 'Courier New', monospace;
   position: relative;
@@ -155,7 +151,7 @@ function copyRoomCode(): void {
   position: absolute;
   right: 16px;
   background: none;
-  color: var(--subtitle-color);
+  color: rgb(var(--v-theme-border));
   border: none;
   padding: 4px;
   cursor: pointer;
@@ -165,15 +161,12 @@ function copyRoomCode(): void {
   justify-content: center;
   margin: 0;
 }
-
 .copy-btn:hover {
-  color: var(--primary-color);
+  color: rgb(var(--v-theme-primary));
   transform: scale(1.1);
 }
 
 .copy-btn:active {
   transform: scale(0.95);
 }
-
-
 </style>

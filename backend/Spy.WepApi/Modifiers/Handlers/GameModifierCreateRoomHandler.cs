@@ -10,11 +10,10 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
     private const string Chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     internal GameModifierCreateRoomHandler(
-        GameModifier gameModifier,
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameRoomService gameRoomService, 
-        IGameLockProvider gameLockProvider) : base(gameModifier, hub, sessionService, gameRoomService, gameLockProvider)
+        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameRoomService, gameLockProvider)
     {
     }
 
@@ -44,7 +43,8 @@ internal class GameModifierCreateRoomHandler : GameModifierHandlerBase
                 VoteCount = voteCount,
                 TotalDataPuckItems = totalDataPuckItems,
                 DataPuck = dataPuck
-            }
+            },
+            Chat = new GameChat()
         };
 
         var player = new Player

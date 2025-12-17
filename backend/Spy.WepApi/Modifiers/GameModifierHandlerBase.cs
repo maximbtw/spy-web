@@ -4,6 +4,7 @@ using Spy.WepApi.Configuration;
 using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Modifiers.Handlers.InternalHandlers;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -13,25 +14,25 @@ internal abstract class GameModifierHandlerBase
 {
     private readonly GameModifierHub _gameModifierHub;
     
-    protected readonly GameModifier GameModifier;
     protected readonly ISessionService SessionService;
     protected readonly IGameRoomService GameRoomService;
     protected readonly IGameLockProvider GameLockProvider;
+    protected readonly GameModifierInternal InternalModifier;
 
 
     public GameModifierHandlerBase(
-        GameModifier gameModifier,
         GameModifierHub gameModifierHub,
         ISessionService sessionService,
         IGameRoomService gameRoomService,
         IGameLockProvider gameLockProvider)
     {
         _gameModifierHub = gameModifierHub;
-
-        GameModifier = gameModifier;
+        
         SessionService = sessionService;
         GameRoomService = gameRoomService;
         GameLockProvider = gameLockProvider;
+
+        InternalModifier = new GameModifierInternal();
     }
 
     protected async ValueTask<User?> GetUserOrNull(bool call = true)
@@ -71,17 +72,17 @@ internal abstract class GameModifierHandlerBase
         await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId, gameRoom.Id);
     }
 
-    protected async Task<bool> UpdateAndNotifyGameUpdated(GameRoom gameRoom)
+    protected async Task<bool> UpdateAndNotifyGameUpdated(GameRoom game)
     {
-        Result<GameRoom> gameUpdate = this.GameRoomService.Update(gameRoom);
-        if (gameUpdate.IsSuccess)
+        Result<GameRoom> gameUpdateResult = this.GameRoomService.Update(game);
+        if (gameUpdateResult.IsSuccess)
         {
-            await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameRoom);
+            await NotifySubscribers(nameof(GameRoomEvent.GameChangedNotify), gameUpdateResult.Value!);
             
             return true;
         }
 
-        await SendUnexpectedErrorToCaller(gameUpdate.Error!);
+        await SendUnexpectedErrorToCaller(gameUpdateResult.Error!);
 
         return false;
     }

@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Spy.WepApi.Configuration;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Modifiers;
-using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Hubs;
@@ -13,16 +11,15 @@ namespace Spy.WepApi.Hubs;
 public class GameHub : Hub
 {
     private readonly GameModifier _gameModifier;
+    private readonly IConnectionService _connectionService;
     
-    private static readonly TimeSpan DisconnectDelay = TimeSpan.FromSeconds(10);
-    
-
     public GameHub(
         IHubContext<GameHub> hubContext, 
         IGameRoomService gameRoomService, 
         ISessionService sessionService,
         IGameLockProvider gameLockProvider,
-        IDataPuckService dataPuckService)
+        IDataPuckService dataPuckService,
+        IConnectionService connectionService)
     {
         var gameModifierHub = new GameModifierHub(
             hubContext,
@@ -31,40 +28,23 @@ public class GameHub : Hub
             getCaller: () => this.Clients.Caller);
         
         _gameModifier = new GameModifier(gameModifierHub, sessionService, gameRoomService, gameLockProvider, dataPuckService);
+        _connectionService = connectionService;
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     { 
-        // TODO
-        /*User? user = await GetUserOrNull(call: false);
-        if (user != null)
-        {
-            List<string> roomIds = _roomService.DisconnectPlayer(user);
-            
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(DisconnectDelay);
-                
-                foreach (string roomId in roomIds)
-                {
-                    _roomService.DisconnectPlayer(user);
-                    Result<GameRoom> result = _roomService.GetRoom(roomId);
-                    
-                    if (!result.IsSuccess)
-                    {
-                        continue;
-                    }
-                    
-                    Player? player = result.Value!.Players.FirstOrDefault(x => x.UserId == user.DiscordId);
-                    if (player is not { IsActive: true })
-                    {
-                        await Clients.Group(roomId).SendAsync(nameof(GameRoomEvent.UpdateState), result.Value!);   
-                    }
-                }
-            });
-        }*/
+        await _gameModifier.Disconnect();
+        
+        _connectionService.Remove(Context.ConnectionId);
 
         await base.OnDisconnectedAsync(exception);
+    }
+
+    public override Task OnConnectedAsync()
+    {
+        _connectionService.Add(Context.UserIdentifier!, Context.ConnectionId);
+        
+        return base.OnConnectedAsync();
     }
 
     public async Task JoinRoom(string? shortCode = null, string? roomId = null) =>
@@ -74,8 +54,7 @@ public class GameHub : Hub
     
     public async Task StartRound(string roomId) => await _gameModifier.StartRound(roomId);
 
-    public async Task StartVoting(string roomId, string targetUserId) =>
-        await _gameModifier.StartVoting(roomId, targetUserId);
+    public async Task StartVoting(string roomId, string targetUserId) => await _gameModifier.StartVoting(roomId, targetUserId);
     
     public async Task Vote(string roomId, bool agreeWithVote) =>  await _gameModifier.Vote(roomId, agreeWithVote);
     
@@ -85,5 +64,7 @@ public class GameHub : Hub
         await _gameModifier.SetDataPuckItemState(roomId, targetId, state);
     
     public async Task ResetDataPuckItemStates(string roomId) => await _gameModifier.ResetDataPuckItemStates(roomId);
-}
 
+    public async Task AddMessage(string roomId, string content, bool isSpyMessage) =>
+        await _gameModifier.AddMessage(roomId, content, isSpyMessage);
+}

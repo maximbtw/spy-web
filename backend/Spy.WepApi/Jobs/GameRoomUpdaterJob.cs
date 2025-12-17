@@ -52,9 +52,11 @@ public class GameRoomUpdaterJob : IJob
         }
     }
 
-    private async Task ExecuteCore(IJobExecutionContext context)
+    private Task ExecuteCore(IJobExecutionContext context)
     {
-        IEnumerable<string> gameIds = _gameRoomService
+        return Task.CompletedTask;
+
+        /*IEnumerable<string> gameIds = _gameRoomService
             .GetAll()
             .Where(x => x.State == GameState.InProgress)
             .Select(x=>x.Id)
@@ -74,12 +76,12 @@ public class GameRoomUpdaterJob : IJob
             {
                 continue;
             }
-                
+
             double gameTimeTotalSeconds = (now - game.RoundStartedAt!).Value.TotalSeconds;
             if (gameTimeTotalSeconds > game.Settings.RoundDurationInSeconds)
             {
-                await _gameModifier.FinishGame(gameId);
+                await _gameModifier.FinishRound(gameId, GameRoundOutcome.SpiesWonTimeExpired);
             }
-        }
+        }*/
     }
 }
