@@ -78,12 +78,11 @@
   </div>
 </template>
 
-
 <script setup lang="ts">
-import {useGameViewModel} from "../../viewModels/gameViewModel.ts";
-import {useGameStore} from "../../stores/gameStore.ts";
+import { useGameViewModel } from "../../viewModels/gameViewModel.ts";
+import { useGameStore } from "../../stores/gameStore.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
-import {computed} from "vue";
+import { computed } from "vue";
 
 const gameStore = useGameStore();
 const viewModel = useGameViewModel();
@@ -103,6 +102,17 @@ async function handleCancel(): Promise<void> {
 </script>
 
 <style scoped>
+.modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1000px;
+  max-height: 75vh;
+  border-radius: 16px;
+  padding: 24px;
+}
+
 .summary-title {
   color: rgb(var(--v-theme-primary));
   border-bottom: 2px solid rgb(var(--v-theme-primary));
@@ -112,37 +122,36 @@ async function handleCancel(): Promise<void> {
   font-weight: 800;
   margin-bottom: 24px;
   text-align: center;
-}
-
-.modal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
   width: 100%;
-  max-width: 1000px;
-  max-height: 70vh;
 }
 
 .players-grid {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-evenly;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 8px 4px;
+  flex-wrap: wrap; /* Разрешаем перенос карточек */
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  overflow-y: auto; /* Включаем вертикальный скролл */
+  padding: 16px 16px;
+  flex: 1; /* Позволяет сетке занимать всё свободное место в модалке */
 
-  flex: 1;
+  /* Кастомный скроллбар для красоты */
+  overflow-x: hidden;
+  scrollbar-color: rgb(var(--v-theme-primary)) transparent;
 }
 
 .player-card {
   position: relative;
-  flex: 0 0 200px;
+  /* flex-grow: 1 позволяет карточкам чуть расширяться,
+     flex-shrink: 0 не дает им сжиматься меньше 200px,
+     flex-basis: 200px задает базовый размер.
+  */
+  flex: 1 0 200px;
+  max-width: 250px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-
   border-radius: 8px;
 
   animation: cardAppear 0.4s both;
@@ -180,15 +189,16 @@ async function handleCancel(): Promise<void> {
   position: absolute;
   top: 0;
   right: 0;
-  transform: translate(40%, -40%);
+  transform: translate(20%, -40%);
 
-  padding: 4px 6px;
+  padding: 4px 8px;
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 900;
   display: flex;
   align-items: center;
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  z-index: 1;
 }
 
 .badge-positive { background: rgb(var(--v-theme-success)); color: white;  }
@@ -220,8 +230,10 @@ async function handleCancel(): Promise<void> {
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
-  margin: 24px 0 8px;
+  margin-top: 24px;
+  width: 100%;
 }
-
 </style>
