@@ -3,7 +3,7 @@
     <p>Loading рукщуы...</p>
   </div>
 
-  <div v-else-if="viewModel.error" class="not-found-container">
+  <div v-else-if="viewModel.error" class="game-container">
     <p>{{ viewModel.error }}</p>
   </div>
 
@@ -256,13 +256,13 @@ function cardSelect(id: number) {
 }
 
 .loading,
-.not-found-container,
+.game-container,
 .empty {
   text-align: center;
   color: #666;
 }
 
-.not-found-container {
+.game-container {
   color: var(--validation-error-color);
 }
 

@@ -124,8 +124,8 @@
                   class="btn-primary"
                   variant="elevated"
                   @click="handleCreateRoom"
-                  :loading="gameStore.loading"
-                  :disabled="gameStore.loading"
+                  :loading="gameStore.isLoading"
+                  :disabled="gameStore.isLoading"
               >
                 Create
               </v-btn>

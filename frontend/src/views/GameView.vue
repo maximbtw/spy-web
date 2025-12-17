@@ -9,7 +9,7 @@
       ></v-progress-circular>
     </div>
 
-    <div v-else-if="viewModel.game" class="not-found-container">
+    <div v-else-if="viewModel.game" class="game-container">
       <div v-if="viewModel.isWaiting">
         <GameViewWaitingState></GameViewWaitingState>
       </div>
@@ -22,7 +22,7 @@
       <SpyGameChat/>
     </div>
 
-    <div v-else class="not-found-container">
+    <div v-else class="game-container">
       <h1>Room not found</h1>
       <v-btn @click="handleBack" color="primary" variant="elevated">Go to Rooms</v-btn>
     </div>
@@ -70,7 +70,7 @@ async function handleBack(){
   align-items: center;
 }
 
-.not-found-container{
+.game-container{
   min-height: calc(100vh - var(--header-height));
   display: flex;
   flex-direction: column;
@@ -78,7 +78,7 @@ async function handleBack(){
   justify-content: center;
 }
 
-.not-found-container h1{
+.game-container h1{
   font-size: 1.5rem;
   text-transform: uppercase;
   margin-bottom: 20px;

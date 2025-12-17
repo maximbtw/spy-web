@@ -20,12 +20,12 @@
       </div>
 
       <Transition>
-        <div v-if="gameStore.error" class="not-found-container">
+        <div v-if="gameStore.error" class="game-container">
           {{ gameStore.error }}
         </div>
       </Transition>
 
-      <div class="button-group">
+      <div class="modal-actions">
         <v-btn
             variant="text"
             class="btn-secondary"
@@ -88,7 +88,7 @@ function copyRoomCode(): void {
   width: 100%;
 }
 
-.not-found-container {
+.game-container {
   color: rgb(var(--v-theme-error));
 }
 
@@ -115,7 +115,7 @@ function copyRoomCode(): void {
   margin-bottom: 16px;
 }
 
-.button-group {
+.modal-actions {
   display: flex;
   gap: 12px;
   margin-top: 16px;
@@ -125,7 +125,7 @@ function copyRoomCode(): void {
   flex: 1;
 }
 
-.button-group .btn-primary {
+.modal-actions .btn-primary {
   flex: 1;
   margin-top: 0;
 }

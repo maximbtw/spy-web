@@ -87,6 +87,10 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         selectedTargetId.value = null;
     }
 
+    function getPlayer(userId: string) {
+        return game.value?.players.find(p => p.userId === userId)
+    }
+
     // -----------------------------
     // Чат
     // -----------------------------
@@ -132,6 +136,8 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
         isTargetSelected,
 
         chatGeneralMessages,
-        chatSpyMessages
+        chatSpyMessages,
+
+        getPlayer
     }
 })
