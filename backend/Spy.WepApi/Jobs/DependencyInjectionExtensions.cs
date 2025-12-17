@@ -8,8 +8,8 @@ public static class DependencyInjectionExtensions
     {
         services.AddQuartz(q =>
         {
-            q.ScheduleJob<GameRoomUpdaterJob>(trigger => trigger
-                .WithIdentity(nameof(GameRoomUpdaterJob))
+            q.ScheduleJob<GameDeleterJob>(trigger => trigger
+                .WithIdentity(nameof(GameDeleterJob))
                 .StartNow()
                 .WithSimpleSchedule(x => x.WithIntervalInSeconds(1).RepeatForever())
             );
