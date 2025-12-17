@@ -12,6 +12,7 @@
 
     <div v-else class="messenger-container">
       <div class="messenger-header" @click="isOpen = false">
+        <v-icon icon="mdi-chat-processing" size="20" color="title" />
         <div class="header-icon">
           <v-icon
               icon="mdi-chevron-down"
@@ -291,7 +292,7 @@ onBeforeUnmount(() => {
 .messenger-header {
   padding: 5px 10px;
   display: flex;
-  justify-content: right;
+  justify-content: space-between;
   align-items: center;
   cursor: pointer;
 }

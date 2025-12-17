@@ -24,19 +24,19 @@
             <div class="join-game">
               <input
                   v-model="joinCode"
-                  @input="onJoinCodeInput"
-                  @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
-                  placeholder="Game code"
                   class="code-input"
                   maxlength="6"
+                  placeholder="Game code"
                   style="text-transform: uppercase;"
+                  @input="onJoinCodeInput"
+                  @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
               />
               <v-btn
-                  class="join-game-btn"
-                  variant="text"
-                  icon
-                  color="primary"
                   :disabled="!isJoinCodeValid"
+                  class="join-game-btn"
+                  color="primary"
+                  icon
+                  variant="text"
                   @click="handleJoin(joinCode)"
               >
                 <v-icon size="24">mdi-arrow-right</v-icon>
@@ -54,65 +54,56 @@
               <div class="setting-group">
                 <label>Number of spies</label>
                 <v-number-input
-                    class="input-primary"
                     v-model="gameSettings.spiesCount"
-                    :reverse="false"
-                    controlVariant="stacked"
-                    :hideInput="false"
-                    :inset="false"
-                    :min="1"
                     :max="10"
-                    variant="solo"
-                    density="compact"/>
+                    :min="1"
+                    class="input-primary"
+                    controlVariant="stacked"
+                    density="compact"
+                    variant="solo"/>
               </div>
               <div class="setting-group">
                 <label>Votes per player</label>
                 <v-number-input
-                    class="input-primary"
                     v-model="gameSettings.voteCount"
-                    :reverse="false"
-                    controlVariant="stacked"
-                    :hideInput="false"
-                    :inset="false"
-                    :min="1"
                     :max="10"
-                    variant="solo"
-                    density="compact"/>
+                    :min="1"
+                    class="input-primary"
+                    controlVariant="stacked"
+                    density="compact"
+                    variant="solo"/>
               </div>
               <div class="setting-group">
                 <label>Data Puck</label>
                 <v-select
-                    class="select-primary"
                     v-model="gameSettings.dataPuck"
                     :items="dataPuckOptions"
+                    class="select-primary"
+                    density="compact"
                     item-title="title"
                     item-value="value"
                     variant="solo"
-                    density="compact"
-                    disabled
                 />
               </div>
               <div class="setting-group">
                 <label>Entities Count</label>
                 <v-number-input
-                    class="input-primary"
-                    v-model.number="gameSettings.totalDataPuckItems"
-                    :reverse="false"
-                    controlVariant="stacked"
-                    :hideInput="false"
-                    :inset="false"
-                    :min="12"
+                    v-model="gameSettings.totalDataPuckItems"
                     :max="maxDataPuckItems"
+                    :min="12"
+                    :step="1"
+                    class="input-primary"
                     color="primary"
-                    variant="solo"
-                    density="compact"/>
+                    controlVariant="stacked"
+                    density="compact"
+                    variant="solo"/>
               </div>
             </div>
 
             <div class="modal-actions">
               <v-btn
-                  color="secondary"
                   class="btn-secondary"
+                  color="secondary"
                   variant="flat"
                   @click="showCreateModal = false"
               >
@@ -120,12 +111,12 @@
               </v-btn>
 
               <v-btn
-                  color="primary"
+                  :disabled="gameStore.isLoading"
+                  :loading="gameStore.isLoading"
                   class="btn-primary"
+                  color="primary"
                   variant="elevated"
                   @click="handleCreateGame"
-                  :loading="gameStore.isLoading"
-                  :disabled="gameStore.isLoading"
               >
                 Create
               </v-btn>
@@ -138,8 +129,8 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
+<script lang="ts" setup>
+import {computed, onMounted, ref, watch} from 'vue'
 import {useGameStore} from "../stores/gameStore.ts";
 import '../assets/dota2heroes.css'
 import {CreateGameRequest} from "../types/api.ts";
@@ -178,8 +169,8 @@ const dataPuckOptions = computed(() => {
 });
 
 const maxDataPuckItems = computed(() => {
-  if(gameSettings.value.dataPuck === GameDataPack.DotaHeroes) {
-    return dataPuckStore.dota2Heroes.length
+  if (gameSettings.value.dataPuck === GameDataPack.DotaHeroes) {
+    return dataPuckStore.dota2Heroes.length || 120
   }
   return 1000
 });
@@ -188,12 +179,19 @@ const gameSettings = ref({
   roundDurationInSeconds: 10 * 60,
   spiesCount: 1,
   voteCount: 1,
-  totalDataPuckItems: maxDataPuckItems,
+  totalDataPuckItems: 12, // Начальное значение
   dataPuck: GameDataPack.DotaHeroes
 })
 
+watch(maxDataPuckItems, (newMax) => {
+  if (gameSettings.value.totalDataPuckItems > newMax) {
+    gameSettings.value.totalDataPuckItems = newMax;
+  }
+}, { immediate: true });
+
 onMounted(async () => {
   await dataPuckStore.loadDota2Heroes()
+  gameSettings.value.totalDataPuckItems = maxDataPuckItems.value;
 })
 
 async function handleCreateGame(): Promise<void> {
@@ -212,11 +210,9 @@ async function handleCreateGame(): Promise<void> {
 async function handleJoin(shortCode: string): Promise<void> {
   await gameStore.joinGame(shortCode)
 }
-
 </script>
 
 <style scoped>
-
 .modal {
   max-width: 400px;
   min-width: 200px;
@@ -224,23 +220,14 @@ async function handleJoin(shortCode: string): Promise<void> {
   text-align: center;
   padding-bottom: 10px !important;
 }
-
 .settings-panel {
   animation: fadeIn 0.5s ease;
   width: 100%;
 }
-
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
 .app-tittle {
   margin-bottom: 32px;
 }
@@ -259,15 +246,12 @@ async function handleJoin(shortCode: string): Promise<void> {
 .join-game {
   display: flex;
   flex-direction: column;
-  align-content: center;
-  justify-content: center;
   align-items: center;
   gap: 5px;
 }
 
 .join-game-btn{
   background: transparent;
-  align-self: center;
 }
 
 .divider {
@@ -286,20 +270,11 @@ async function handleJoin(shortCode: string): Promise<void> {
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
-  transition: all 0.3s ease;
 }
-.code-input:focus {
-  outline: none;
-  animation: box-glow-primary 1.2s ease-in-out infinite alternate;
-  border-color: rgb(var(--v-theme-primary));
-}
-
-
 .btn-primary {
   width: 100%;
 }
 
-/* Settings Panel */
 .settings-content {
   margin: 24px 0;
 }
@@ -315,8 +290,7 @@ async function handleJoin(shortCode: string): Promise<void> {
   margin-top: 36px;
 }
 
-.modal-actions .btn-primary,
-.modal-actions .btn-secondary {
+.modal-actions .btn-primary, .modal-actions .btn-secondary {
   flex: 1;
 }
 
@@ -328,7 +302,7 @@ async function handleJoin(shortCode: string): Promise<void> {
 .setting-group label {
   font-size: 0.9em;
   font-weight: bold;
-  text-align: left;
   margin: 8px;
+  display: block;
 }
 </style>
