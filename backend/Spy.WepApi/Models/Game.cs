@@ -54,10 +54,10 @@ public class GameVote
 public class GameRoundResultDetails
 {
     public string ResultMessage { get; set; } = string.Empty;
-    public List<GameResultDetailsItem> Items { get; set; } = new();
+    public List<GameRoundResultDetailsItem> Items { get; set; } = new();
 }
 
-public class GameResultDetailsItem
+public class GameRoundResultDetailsItem
 {
     public string UserId { get; set; } = string.Empty;
     public int InitialPoints { get; set; }

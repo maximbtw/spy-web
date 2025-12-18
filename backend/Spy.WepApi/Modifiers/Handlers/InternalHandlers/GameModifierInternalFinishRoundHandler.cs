@@ -23,7 +23,7 @@ internal class GameModifierInternalFinishRoundHandler
 
             CalculatePoints(game, player, outcome);
 
-            var item = new GameResultDetailsItem
+            var item = new GameRoundResultDetailsItem
             {
                 UserId = player.UserId,
                 InitialPoints = initialPoints,
