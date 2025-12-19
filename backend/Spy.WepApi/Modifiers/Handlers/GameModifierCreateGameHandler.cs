@@ -63,7 +63,7 @@ internal class GameModifierCreateGameHandler : GameModifierHandlerBase
         Result<Game> result = this.GameService.Add(game);
         if (result.IsSuccess)
         {
-            Logger.LogInformation("Game {GameId} created with short code {ShortCode} by user {UserId}", game.Id, game.ShortCode, user.UserId);
+            Logger.LogInformation("Game {GameId} created with short code {ShortCode} by user {UserId}", game.Id, game.ShortCode, user.Username);
         }
         else
         {

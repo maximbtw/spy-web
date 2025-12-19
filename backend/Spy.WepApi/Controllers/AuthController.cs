@@ -34,13 +34,13 @@ public class AuthController : ControllerBase
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService,
         IConfiguration configuration,
-        ILogger<AuthController> logger)
+        ILoggerFactory loggerFactory)
     {
         _hubContext = hubContext;
         _sessionService = sessionService;
         _connectionService = connectionService;
         _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
-        _logger = logger;
+        _logger =  loggerFactory.CreateLogger<AuthController>();
 
         var gameModifierHub = new GameModifierHub(
             hubContext,
@@ -48,8 +48,13 @@ public class AuthController : ControllerBase
             getCallerContext: () => null,
             getCaller: () => null);
 
-        _gameModifier =
-            new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService, HttpContext.RequestServices.GetRequiredService<ILoggerFactory>());
+        _gameModifier = new GameModifier(
+            gameModifierHub, 
+            sessionService, 
+            gameService, 
+            gameLockProvider, 
+            dataPuckService, 
+            loggerFactory);
     }
 
     private string ClientUrl => _configuration.Urls.Web;
