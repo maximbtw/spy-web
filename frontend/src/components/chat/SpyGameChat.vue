@@ -1,14 +1,25 @@
 <template>
   <div class="chat-wrapper" :class="{ 'is-closed': !isOpen }">
-    <v-btn
+    <v-badge
         v-if="!isOpen"
-        class="chat-trigger"
-        color="primary"
-        icon="mdi-chat-processing"
-        size="large"
-        elevation="8"
-        @click="isOpen = true"
-    />
+        :model-value="totalUnread > 0"
+        :content="totalUnread > 99 ? '99+' : totalUnread"
+        color="error"
+        location="top end"
+        offset-x="-2"
+        offset-y="-2"
+        bordered
+        overlap
+    >
+      <v-btn
+          class="chat-trigger"
+          color="primary"
+          icon="mdi-chat-processing"
+          size="large"
+          elevation="8"
+          @click="isOpen = true"
+      />
+    </v-badge>
 
     <div v-else class="messenger-container">
       <div class="messenger-header" @click="isOpen = false">
@@ -173,6 +184,14 @@ const secretMessages = computed(() => viewModel.chatSpyMessages)
 // Локальное состояние «рядом с низом» по вкладкам
 const isNearBottom = ref({ general: true, secret: true })
 
+
+const unreadGeneral = ref(0)
+const unreadSecret = ref(0)
+const totalUnread = computed(() => unreadGeneral.value + unreadSecret.value)
+
+const prevGeneralLen = ref(0)
+const prevSecretLen = ref(0)
+
 function computeIsNearBottom(el, threshold = 16) {
   if (!el) return true
   const distance = el.scrollHeight - (el.scrollTop + el.clientHeight)
@@ -183,6 +202,11 @@ function updateNearBottom(tab) {
   const el = tab === 'general' ? generalContainer.value : secretContainer.value
   if (!el) return
   isNearBottom.value[tab] = computeIsNearBottom(el)
+
+  if (isOpen.value && activeTab.value === tab && isNearBottom.value[tab]) {
+    if (tab === 'general') unreadGeneral.value = 0
+    else unreadSecret.value = 0
+  }
 }
 
 function onGenScroll() { updateNearBottom('general') }
@@ -210,39 +234,71 @@ watch([isOpen, activeTab], async () => {
   await nextTick()
   const tab = activeTab.value
   if (isNearBottom.value[tab]) scrollToBottom(tab)
+
+  if (isOpen.value && isNearBottom.value[tab]) {
+    if (tab === 'general') unreadGeneral.value = 0
+    else unreadSecret.value = 0
+  }
 })
 
-// Автоскролл для General
+function shouldCountUnread(tab) {
+
+  if (!isOpen.value) return true
+  if (activeTab.value !== tab) return true
+  return !isNearBottom.value[tab]
+}
+
+
 watch(() => generalMessages.value?.length, async () => {
   const el = generalContainer.value
-  if (!el) return
-  const prev = el.scrollHeight
+  const newLen = generalMessages.value?.length || 0
+  const inc = Math.max(0, newLen - (prevGeneralLen.value || 0))
+  const prev = el ? el.scrollHeight : 0
   await nextTick()
-  if (isOpen.value && isNearBottom.value.general) {
-    scrollToBottom('general')
-  } else if (isOpen.value) {
-    const delta = el.scrollHeight - prev
-    if (delta > 0) el.scrollTop = el.scrollTop + delta
+
+  if (el) {
+    if (isOpen.value && isNearBottom.value.general) {
+      scrollToBottom('general')
+    } else if (isOpen.value) {
+      const delta = el.scrollHeight - prev
+      if (delta > 0) el.scrollTop = el.scrollTop + delta
+    }
   }
+
+  if (inc > 0 && shouldCountUnread('general')) {
+    unreadGeneral.value += inc
+  }
+  prevGeneralLen.value = newLen
 })
 
-// Автоскролл для Secret
 watch(() => secretMessages.value?.length, async () => {
   const el = secretContainer.value
-  if (!el) return
-  const prev = el.scrollHeight
+  const newLen = secretMessages.value?.length || 0
+  const inc = Math.max(0, newLen - (prevSecretLen.value || 0))
+  const prev = el ? el.scrollHeight : 0
   await nextTick()
-  if (isOpen.value && isNearBottom.value.secret) {
-    scrollToBottom('secret')
-  } else if (isOpen.value) {
-    const delta = el.scrollHeight - prev
-    if (delta > 0) el.scrollTop = el.scrollTop + delta
+
+  if (el) {
+    if (isOpen.value && isNearBottom.value.secret) {
+      scrollToBottom('secret')
+    } else if (isOpen.value) {
+      const delta = el.scrollHeight - prev
+      if (delta > 0) el.scrollTop = el.scrollTop + delta
+    }
   }
+
+  if (inc > 0 && shouldCountUnread('secret')) {
+    unreadSecret.value += inc
+  }
+  prevSecretLen.value = newLen
 })
 
 onMounted(() => {
   if (generalContainer.value) generalContainer.value.addEventListener('scroll', onGenScroll)
   if (secretContainer.value) secretContainer.value.addEventListener('scroll', onSecScroll)
+  // Инициализируем предыдущие длины при первом монтировании
+  prevGeneralLen.value = generalMessages.value?.length || 0
+  prevSecretLen.value = secretMessages.value?.length || 0
 })
 
 onBeforeUnmount(() => {
