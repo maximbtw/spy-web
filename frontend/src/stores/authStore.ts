@@ -37,9 +37,15 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
+    const isDev = import.meta.env.VITE_AUTH_TYPE === 'dev';
+
     async function login(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
-            window.location.href = '/api/auth/dev-login'
+            const authEndpoint = isDev ? '/api/auth/dev-login' : '/api/auth/login';
+            const returnPath = '/games';
+
+            console.log(`${authEndpoint}?returnPath=${encodeURIComponent(returnPath)}`)
+            window.location.href = `${authEndpoint}?returnPath=${encodeURIComponent(returnPath)}`;
         });
     }
 

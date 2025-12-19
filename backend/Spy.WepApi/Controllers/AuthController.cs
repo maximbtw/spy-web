@@ -19,17 +19,17 @@ namespace Spy.WepApi.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly GameModifier _gameModifier;
-    
+
     private readonly IHubContext<GameHub> _hubContext;
     private readonly ISessionService _sessionService;
     private readonly IConnectionService _connectionService;
     private readonly ApiConfiguration _configuration;
 
     public AuthController(
-        IHubContext<GameHub> hubContext, 
+        IHubContext<GameHub> hubContext,
         ISessionService sessionService,
-        IGameService gameService, 
-        IConnectionService connectionService, 
+        IGameService gameService,
+        IConnectionService connectionService,
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService,
         IConfiguration configuration)
@@ -39,60 +39,66 @@ public class AuthController : ControllerBase
             getUser: () => this.User,
             getCallerContext: () => null,
             getCaller: () => null);
-        
-        _gameModifier = new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService);
-        
+
+        _gameModifier =
+            new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService);
+
         _hubContext = hubContext;
         _sessionService = sessionService;
         _connectionService = connectionService;
         _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
     }
 
+    private string ClientUrl => _configuration.Urls.Web;
+
     [HttpGet("dev-login")]
-    public async Task<IActionResult> DevLogin()
+    public async Task<IActionResult> DevLogin([FromQuery] string returnPath = "/games")
     {
-        var username = "test" + Guid.NewGuid().ToString().Substring(0, 5);
-        
-        string discordId = Guid.NewGuid().ToString();
-        string avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";
+#if !DEBUG
+    return NotFound();
+#endif
+        var username = CreateFakeUserName();
+        var discordId = "dev_id_" + Guid.NewGuid();
+        var avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";
 
         string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
         
-        return await Login(discordId, username, sessionId, "http://localhost:5173/games");
+        var redirectUrl = $"{ClientUrl.TrimEnd('/')}/{returnPath.TrimStart('/')}";
+        return await CompleteSignIn(discordId, username, sessionId, redirectUrl);
     }
 
-    [HttpGet("login")]
-    public IActionResult Login(string redirectUri = "/api/auth/callback")
+    [HttpGet("login")] 
+    public IActionResult Login([FromQuery] string returnPath = "/games")
     {
+        string? callbackUrl = Url.Action("LoginCallback", "Auth", new { returnPath });
         var properties = new AuthenticationProperties
         {
-            RedirectUri = redirectUri,
+            RedirectUri = callbackUrl,
             IsPersistent = true
         };
         return Challenge(properties, DiscordAuthenticationDefaults.AuthenticationScheme);
     }
 
     [HttpGet("callback")]
-    public async Task<IActionResult> LoginCallback([FromQuery] string? returnUrl = null)
+    public async Task<IActionResult> LoginCallback([FromQuery] string returnPath = "/games")
     {
-        returnUrl ??= $"{_configuration.Urls.Web}/games";
-
         AuthenticateResult result = await HttpContext.AuthenticateAsync(DiscordAuthenticationDefaults.AuthenticationScheme);
         if (!result.Succeeded)
         {
-            return Redirect("/");
+            return Redirect($"{ClientUrl}/");
         }
-        
-        string discordId = result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? Guid.NewGuid().ToString();
-        var username = result.Principal?.FindFirstValue(ClaimTypes.Name) ?? "Unknown";
-        string? avatarHash = result.Principal?.FindFirstValue("urn:discord:avatar");
 
-        string avatarUrl = GetDiscordAvatarUrl(discordId, avatarHash);
+        string discordId = result.Principal?.FindFirstValue(ClaimTypes.NameIdentifier) ?? Guid.NewGuid().ToString();
+        string username = result.Principal?.FindFirstValue(ClaimTypes.Name) ?? CreateFakeUserName();
+        string avatarUrl = GetDiscordAvatarUrl(discordId, result.Principal?.FindFirstValue("urn:discord:avatar"));
+
         string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
 
-        return await Login(discordId, username, sessionId, returnUrl);
+        var redirectUrl = $"{ClientUrl.TrimEnd('/')}/{returnPath.TrimStart('/')}";
+        
+        return await CompleteSignIn(discordId, username, sessionId, redirectUrl);
     }
-    
+
     [HttpGet("me")]
     public IActionResult GetCurrentUser()
     {
@@ -101,14 +107,14 @@ public class AuthController : ControllerBase
         {
             return Unauthorized();
         }
-        
+
         if (!_sessionService.TryGetUserBySessionId(sessionId, out User? user))
         {
             return Unauthorized();
         }
 
         var response = new UserInfoResponse(user!.UserId, user.Username, user.AvatarUrl);
-        
+
         return Ok(response);
     }
 
@@ -125,23 +131,23 @@ public class AuthController : ControllerBase
                     await _hubContext.Clients.Client(connectionId).SendAsync(nameof(GameEvent.ForceDisconnect));
                 }
             }
-            
+
             await _gameModifier.Disconnect();
             _sessionService.RemoveSession(sessionId);
         }
-        
 
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Ok();
     }
 
-    private async Task<IActionResult> Login(string userId, string username, string sessionId, string returnUrl)
+    
+    private async Task<IActionResult> CompleteSignIn(string userId, string username, string sessionId, string returnUrl)
     {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, userId),
             new(ClaimTypes.Name, username),
-            new(Constants.SessionId, sessionId)
+            new(Constants.SessionId, sessionId) 
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -150,12 +156,21 @@ public class AuthController : ControllerBase
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal,
-            new AuthenticationProperties { IsPersistent = true }
+            new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+            }
         );
-        
+
         return Redirect(returnUrl);
     }
-    
+
+    private string CreateFakeUserName()
+    {
+        return string.Concat("User_", Guid.NewGuid().ToString().AsSpan(0, 5));
+    }
+
     private static string GetDiscordAvatarUrl(string discordId, string? avatarHash)
     {
         return !string.IsNullOrEmpty(avatarHash) && avatarHash != "null"
