@@ -11,7 +11,8 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameService gameService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        ILogger<GameModifierSetDataPuckItemStateHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
     {
     }
 

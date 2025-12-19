@@ -24,6 +24,7 @@ public class AuthController : ControllerBase
     private readonly ISessionService _sessionService;
     private readonly IConnectionService _connectionService;
     private readonly ApiConfiguration _configuration;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         IHubContext<GameHub> hubContext,
@@ -32,8 +33,15 @@ public class AuthController : ControllerBase
         IConnectionService connectionService,
         IGameLockProvider gameLockProvider,
         IDataPuckService dataPuckService,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<AuthController> logger)
     {
+        _hubContext = hubContext;
+        _sessionService = sessionService;
+        _connectionService = connectionService;
+        _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
+        _logger = logger;
+
         var gameModifierHub = new GameModifierHub(
             hubContext,
             getUser: () => this.User,
@@ -41,12 +49,7 @@ public class AuthController : ControllerBase
             getCaller: () => null);
 
         _gameModifier =
-            new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService);
-
-        _hubContext = hubContext;
-        _sessionService = sessionService;
-        _connectionService = connectionService;
-        _configuration = configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
+            new GameModifier(gameModifierHub, sessionService, gameService, gameLockProvider, dataPuckService, HttpContext.RequestServices.GetRequiredService<ILoggerFactory>());
     }
 
     private string ClientUrl => _configuration.Urls.Web;
@@ -63,6 +66,8 @@ public class AuthController : ControllerBase
 
         string sessionId = _sessionService.CreateSession(discordId, username, avatarUrl);
         
+        _logger.LogInformation("Dev Session created for {DiscordId}", discordId);
+
         var redirectUrl = $"{ClientUrl.TrimEnd('/')}/{returnPath.TrimStart('/')}";
         return await CompleteSignIn(discordId, username, sessionId, redirectUrl);
     }
@@ -85,6 +90,7 @@ public class AuthController : ControllerBase
         AuthenticateResult result = await HttpContext.AuthenticateAsync(DiscordAuthenticationDefaults.AuthenticationScheme);
         if (!result.Succeeded)
         {
+            _logger.LogWarning("Failed login attempt for Discord authentication");
             return Redirect($"{ClientUrl}/");
         }
 

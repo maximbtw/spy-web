@@ -14,7 +14,8 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         ISessionService sessionService, 
         IGameService gameService, 
         IGameLockProvider gameLockProvider,
-        IDataPuckService dataPuckService) : base(hub, sessionService, gameService, gameLockProvider)
+        IDataPuckService dataPuckService,
+        ILogger<GameModifierStartRoundHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
     {
         _dataPuckService = dataPuckService;
     }

@@ -10,7 +10,8 @@ internal class GameModifierDisconnectHandler : GameModifierHandlerBase
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameService gameService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        ILogger<GameModifierDisconnectHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
     {
     }
     

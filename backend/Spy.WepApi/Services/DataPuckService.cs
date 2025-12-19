@@ -14,12 +14,18 @@ public class DataPuckService : IDataPuckService
     private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private readonly ConcurrentDictionary<GameDataPuck, List<IDataPuckItem>> _index = new();
+    private readonly ILogger<DataPuckService> _logger;
 
     private readonly FrozenDictionary<GameDataPuck, string> _dataPuckTypeToResourceName =
         new Dictionary<GameDataPuck, string>
         {
             { GameDataPuck.DotaHeroes, "Spy.WepApi.Data.dota2_heroes.json" },
         }.ToFrozenDictionary();
+
+    public DataPuckService(ILogger<DataPuckService> logger)
+    {
+        _logger = logger;
+    }
 
     public List<T> GetData<T>(GameDataPuck type) where T : IDataPuckItem
     {
@@ -28,12 +34,20 @@ public class DataPuckService : IDataPuckService
             return list.Cast<T>().ToList();
         }
 
-        string json = GetResourceStringFromResourceByName(_dataPuckTypeToResourceName[type]);
-        var result = JsonSerializer.Deserialize<List<T>>(json, _jsonOptions);
+        try
+        {
+            string json = GetResourceStringFromResourceByName(_dataPuckTypeToResourceName[type]);
+            var result = JsonSerializer.Deserialize<List<T>>(json, _jsonOptions);
 
-        _index[type] = result!.Cast<IDataPuckItem>().ToList();
+            _index[type] = result!.Cast<IDataPuckItem>().ToList();
 
-        return result!;
+            return result!;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load data puck for type {DataPuckType}", type);
+            throw;
+        }
     }
 
     private string GetResourceStringFromResourceByName(string resourceName)

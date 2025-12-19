@@ -17,13 +17,16 @@ namespace Spy.WepApi.Controllers;
 public class GameController : ControllerBase
 {
     private readonly GameModifier _gameModifier;
+    private readonly ILogger<GameController> _logger;
 
     public GameController(
         IHubContext<GameHub> hubContext, 
         IGameService gameService, 
         ISessionService sessionService,
         IGameLockProvider gameLockProvider,
-        IDataPuckService dataPuckService)
+        IDataPuckService dataPuckService,
+        ILogger<GameController> logger,
+        ILoggerFactory loggerFactory)
     {
         var gameModifierHub = new GameModifierHub(
             hubContext,
@@ -36,7 +39,10 @@ public class GameController : ControllerBase
             sessionService,
             gameService,
             gameLockProvider,
-            dataPuckService);
+            dataPuckService,
+            loggerFactory);
+
+        _logger = logger;
     }
 
     [HttpPost("create-game")]
@@ -54,6 +60,7 @@ public class GameController : ControllerBase
             return Ok(createResult.Value);   
         }
         
+        _logger.LogWarning("Failed to create game: {Error}", createResult.Error);
         return BadRequest(createResult.Error);
     }
     

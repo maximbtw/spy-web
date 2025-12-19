@@ -18,19 +18,22 @@ internal abstract class GameModifierHandlerBase
     protected readonly IGameService GameService;
     protected readonly IGameLockProvider GameLockProvider;
     protected readonly GameModifierInternal InternalModifier;
+    protected readonly ILogger Logger;
 
 
     public GameModifierHandlerBase(
         GameModifierHub gameModifierHub,
         ISessionService sessionService,
         IGameService gameService,
-        IGameLockProvider gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        ILogger logger)
     {
         _gameModifierHub = gameModifierHub;
         
         SessionService = sessionService;
         GameService = gameService;
         GameLockProvider = gameLockProvider;
+        Logger = logger;
 
         InternalModifier = new GameModifierInternal();
     }
@@ -110,7 +113,8 @@ internal abstract class GameModifierHandlerBase
 
     protected async Task LogInvalidGameStateAndNotify(Game game, string error)
     {
-        // TODO: Log error
+        Logger.LogWarning("Invalid game state for game {GameId}: {Error}", game.Id, error);
+        
         await TrySendMessageToCaller(nameof(GameEventError.Error), "Something went wrong!");
         await NotifySubscribers(nameof(GameEvent.GameChangedNotify), game);
     }

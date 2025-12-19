@@ -10,17 +10,26 @@ public class GameService : IGameService
     private readonly ConcurrentDictionary<string, Game> _gameIdToModelIndex = new();
     private readonly ConcurrentDictionary<string, string> _shortCodeToGameIdIndex = new();
     private readonly ConcurrentDictionary<string, HashSet<string>> _userIdToGameIdsIndex = new();
+    private readonly ILogger<GameService> _logger;
+
+    public GameService(ILogger<GameService> logger)
+    {
+        _logger = logger;
+    }
 
     public Result<Game> Add(Game game)
     {
         if (!_gameIdToModelIndex.TryAdd(game.Id, game))
         {
+            _logger.LogWarning("Failed to add game {GameId}: Game already exists", game.Id);
             return Result<Game>.Fail("Game already exists");
         }
         
         UpdateUserIndex(null, game);
 
         _shortCodeToGameIdIndex[game.ShortCode] = game.Id;
+        
+        _logger.LogInformation("Game {GameId} added with short code {ShortCode}", game.Id, game.ShortCode);
         
         return Result<Game>.Ok(game);
     }
@@ -79,6 +88,7 @@ public class GameService : IGameService
             return Result<Game>.Ok(game);
         }
         
+        _logger.LogWarning("Failed to delete game {GameId}: Game not found", gameId);
         return Result<Game>.Fail("Game not found");
     }
 

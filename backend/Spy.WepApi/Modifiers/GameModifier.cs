@@ -1,4 +1,5 @@
-﻿using Spy.WepApi.Interfaces;
+﻿using Microsoft.Extensions.Logging;
+using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Modifiers.Handlers;
 using Spy.WepApi.Utils;
@@ -26,19 +27,20 @@ internal class GameModifier
         ISessionService sessionService,
         IGameService gameService,
         IGameLockProvider gameLockProvider,
-        IDataPuckService dataPuckService)
+        IDataPuckService dataPuckService,
+        ILoggerFactory loggerFactory)
     {
-        _createGameHandler = new GameModifierCreateGameHandler(hub, sessionService, gameService, gameLockProvider);
-        _joinGameHandler = new GameModifierJoinGameHandler(hub, sessionService, gameService, gameLockProvider);
-        _leaveGameHandler = new GameModifierLeaveGameHandler(hub, sessionService, gameService, gameLockProvider);
-        _startRoundHandler = new GameModifierStartRoundHandler(hub, sessionService, gameService, gameLockProvider, dataPuckService);
-        _startVotingHandler = new GameModifierStartVotingHandler(hub, sessionService, gameService, gameLockProvider);
-        _voteHandler = new GameModifierVoteHandler(hub, sessionService, gameService, gameLockProvider);
-        _selectTargetHandler = new GameModifierSelectTargetHandler(hub, sessionService, gameService, gameLockProvider);
-        _setDataPuckItemStateHandler = new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameService, gameLockProvider);
-        _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(hub, sessionService, gameService, gameLockProvider);
-        _disconnectHandler = new GameModifierDisconnectHandler(hub, sessionService, gameService, gameLockProvider);
-        _addMessageHandler = new GameModifierAddMessageHandler(hub, sessionService, gameService, gameLockProvider);
+        _createGameHandler = new GameModifierCreateGameHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierCreateGameHandler>());
+        _joinGameHandler = new GameModifierJoinGameHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierJoinGameHandler>());
+        _leaveGameHandler = new GameModifierLeaveGameHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierLeaveGameHandler>());
+        _startRoundHandler = new GameModifierStartRoundHandler(hub, sessionService, gameService, gameLockProvider, dataPuckService, loggerFactory.CreateLogger<GameModifierStartRoundHandler>());
+        _startVotingHandler = new GameModifierStartVotingHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierStartVotingHandler>());
+        _voteHandler = new GameModifierVoteHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierVoteHandler>());
+        _selectTargetHandler = new GameModifierSelectTargetHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierSelectTargetHandler>());
+        _setDataPuckItemStateHandler = new GameModifierSetDataPuckItemStateHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierSetDataPuckItemStateHandler>());
+        _resetDataPuckItemStatesHandler = new GameModifierResetDataPuckItemStatesHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierResetDataPuckItemStatesHandler>());
+        _disconnectHandler = new GameModifierDisconnectHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierDisconnectHandler>());
+        _addMessageHandler = new GameModifierAddMessageHandler(hub, sessionService, gameService, gameLockProvider, loggerFactory.CreateLogger<GameModifierAddMessageHandler>());
     }
 
     internal Task<Result<Game>> CreateGame(

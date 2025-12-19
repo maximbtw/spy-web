@@ -11,11 +11,13 @@ public class GameDeleterJob : IJob
     
     private readonly IGameService _gameService;
     private readonly IGameLockProvider _gameLockProvider;
+    private readonly ILogger<GameDeleterJob> _logger;
 
-    public GameDeleterJob(IGameService gameService, IGameLockProvider  gameLockProvider)
+    public GameDeleterJob(IGameService gameService, IGameLockProvider gameLockProvider, ILogger<GameDeleterJob> logger)
     {
         _gameService = gameService;
         _gameLockProvider = gameLockProvider;
+        _logger = logger;
     }
 
     public async Task Execute(IJobExecutionContext context)
@@ -24,9 +26,9 @@ public class GameDeleterJob : IJob
         {
             await ExecuteCore(context);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-
+            _logger.LogError(ex, "Error occurred while executing GameDeleterJob");
         }
     }
 

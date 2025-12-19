@@ -1,4 +1,5 @@
-﻿using Spy.WepApi.Interfaces;
+﻿using Microsoft.Extensions.Logging;
+using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
@@ -13,7 +14,8 @@ internal class GameModifierCreateGameHandler : GameModifierHandlerBase
         GameModifierHub hub,
         ISessionService sessionService, 
         IGameService gameService, 
-        IGameLockProvider gameLockProvider) : base(hub, sessionService, gameService, gameLockProvider)
+        IGameLockProvider gameLockProvider,
+        ILogger<GameModifierCreateGameHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
     {
     }
 
@@ -58,7 +60,17 @@ internal class GameModifierCreateGameHandler : GameModifierHandlerBase
 
         game.Players.Add(player);
 
-        return this.GameService.Add(game);
+        Result<Game> result = this.GameService.Add(game);
+        if (result.IsSuccess)
+        {
+            Logger.LogInformation("Game {GameId} created with short code {ShortCode} by user {UserId}", game.Id, game.ShortCode, user.UserId);
+        }
+        else
+        {
+            Logger.LogWarning("Failed to add game {GameId} to GameService: {Error}", game.Id, result.Error);
+        }
+
+        return result;
     }
     
     private string GenerateShortCode()
