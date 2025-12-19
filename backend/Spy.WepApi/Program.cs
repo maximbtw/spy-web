@@ -20,13 +20,11 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-builder.Services.AddOpenApi();
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(Constants.CorsPolicyName, policy =>
     {
-        policy.WithOrigins(apiConfiguration.Urls.Web, apiConfiguration.Urls.Web)
+        policy.WithOrigins(apiConfiguration.Urls.Web) 
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -36,11 +34,21 @@ builder.Services.AddCors(options =>
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-}).AddCookie(options =>
+})
+.AddCookie(options =>
 {
-    options.LoginPath = "/api/auth/login";
-    options.LogoutPath = "/api/auth/logout";
-}) .AddDiscord(options =>
+    options.Cookie.Name = "SpyGame.Auth";
+    options.Cookie.SameSite = SameSiteMode.Lax; 
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+})
+.AddDiscord(options =>
 {
     options.ClientId = discordOptions.ClientId;
     options.ClientSecret = discordOptions.ClientSecret;
@@ -48,15 +56,12 @@ builder.Services.AddAuthentication(options =>
     options.SaveTokens = true;
     
     options.ClaimActions.MapJsonKey("urn:discord:avatar", "avatar");
-    options.ClaimActions.MapJsonKey("urn:discord:user:discriminator", "discriminator");
 });
-
 
 builder.Services.AddSingleton<ISessionService, SessionService>();
 builder.Services.AddSingleton<IGameService, GameService>();
 builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
 builder.Services.AddSingleton<IConnectionService, ConnectionService>();
-
 builder.Services.AddSingleton<IGameLockProvider, GameLockProvider>();
 
 builder.Services.RegisterJobs();
@@ -66,10 +71,11 @@ WebApplication app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseDeveloperExceptionPage();
 }
 
 app.UseCors(Constants.CorsPolicyName);
+
 app.UseAuthentication();
 app.UseAuthorization();
 
