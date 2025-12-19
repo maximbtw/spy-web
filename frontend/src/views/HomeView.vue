@@ -126,8 +126,6 @@
               </v-btn>
 
               <v-btn
-                  :disabled="gameStore.isLoading"
-                  :loading="gameStore.isLoading"
                   class="btn-primary"
                   color="primary"
                   variant="elevated"

@@ -3,20 +3,22 @@ import {ref} from 'vue'
 import type {UserInfo} from '../types/api'
 import AuthApi from "../api/authApi.ts";
 import router from "../config/router.ts";
+import {useLoadingStore} from "./loadingStore.ts";
 
 export const useAuthStore = defineStore('auth', () => {
     const user = ref<UserInfo | null>(null)
-    const loading = ref(false)
+
+    const loadingStore = useLoadingStore()
 
     async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
-        loading.value = true;
+        loadingStore.start('auth')
         try {
             return await action();
         }catch (err: any) {
             return null
         }
         finally {
-            loading.value = false;
+            loadingStore.stop('auth')
         }
     }
 
@@ -36,9 +38,9 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     async function login(): Promise<void> {
-        loading.value = true;
-        window.location.href = '/api/auth/dev-login'
-        loading.value = false;
+        await callExternalOperation(async (): Promise<void> => {
+            window.location.href = '/api/auth/dev-login'
+        });
     }
 
     async function logout(): Promise<void> {
@@ -51,7 +53,6 @@ export const useAuthStore = defineStore('auth', () => {
 
     return {
         user,
-        loading,
         checkAuth,
         login,
         logout

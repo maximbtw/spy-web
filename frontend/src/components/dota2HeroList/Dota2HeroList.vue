@@ -1,8 +1,5 @@
 ﻿<template>
-  <div v-if="viewModel.loading" class="loading">
-    <p>Loading...</p>
-  </div>
-  <div v-else-if="viewModel.heroes.length === 0" class="empty">
+  <div v-if="viewModel.heroes.length === 0" class="empty">
     <p>No heroes found</p>
   </div>
   <div v-else class="list-container">
@@ -252,7 +249,6 @@ function cardSelect(id: number) {
   width: 100%;
 }
 
-.loading,
 .empty {
   text-align: center;
   color: #666;

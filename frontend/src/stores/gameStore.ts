@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import {computed, ref} from 'vue'
+import {ref} from 'vue'
 import * as signalR from '@microsoft/signalr'
 import {Game} from "../types/game/game.ts";
 import GameApi from "../api/gameApi.ts";
@@ -9,29 +9,32 @@ import {GameDataPack} from "../types/game/gameDataPack.ts";
 import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
 import router from "../config/router.ts";
 import {useNotificationStore} from "./notificationStore.ts";
+import {useLoadingStore} from "./loadingStore.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
 
     const dataPuckStore = useDataPuckStore()
     const notificationStore = useNotificationStore()
+    const loadingStore = useLoadingStore()
 
     const game = ref<Game>()
 
-    const loading = ref(false)
     const connection = ref<signalR.HubConnection | null>(null)
 
-    const isLoading = computed(() => loading.value || dataPuckStore.loading)
-
     async function callExternalOperation<T>(action: () => Promise<T>, withLoading: boolean = true): Promise<T | null> {
-        if (withLoading) loading.value = true;
+        if (withLoading){
+            loadingStore.start('game')
+        }
 
         try {
             return await action();
         } catch (err) {
             return null;
         } finally {
-            if (withLoading) loading.value = false;
+            if (withLoading){
+                loadingStore.stop('game')
+            }
         }
     }
 
@@ -168,7 +171,6 @@ export const useGameStore = defineStore('game', () => {
     }
 
     return {
-        isLoading,
         game,
         disconnect,
         createGame,

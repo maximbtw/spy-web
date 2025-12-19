@@ -2,25 +2,27 @@
 import {ref} from "vue";
 import {Dota2Hero} from "../types/api.ts";
 import DataApi from "../api/dataApi.ts";
+import {useLoadingStore} from "./loadingStore.ts";
 
 export const useDataPuckStore = defineStore('DataPuckStore', () => {
     const dota2Heroes = ref<Dota2Hero[]>([])
-    const loading = ref(false)
 
-    async function callExternalOperation<T>(action: () => Promise<T>, withLoading: boolean = true): Promise<T | null> {
-        if (withLoading) loading.value = true;
+    const loadingStore = useLoadingStore()
+
+    async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
+        loadingStore.start('dataPuck')
 
         try {
             return await action();
         } catch (err) {
             return null;
         } finally {
-            if (withLoading) loading.value = false;
+            loadingStore.stop('dataPuck')
         }
     }
 
     async function loadDota2Heroes(): Promise<Dota2Hero[]> {
-        if (!dota2Heroes.value.length && !loading.value) {
+        if (!dota2Heroes.value.length && !loadingStore.isLoading('dataPuck')) {
             await callExternalOperation(async (): Promise<void> => {
                 const response = await DataApi.getDota2Heroes()
                 dota2Heroes.value = response.data
@@ -30,7 +32,6 @@ export const useDataPuckStore = defineStore('DataPuckStore', () => {
     }
 
     return {
-        loading,
         dota2Heroes,
         loadDota2Heroes
     }

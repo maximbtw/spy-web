@@ -1,15 +1,7 @@
 <template>
-  <div class="container">
+  <div v-if="!loadingStore.isAnyLoading" class="container">
     <AppHeader/>
-    <div v-if="gameStore.isLoading" class="full-loading">
-      <v-progress-circular
-          indeterminate
-          color="primary"
-          size="48"
-      ></v-progress-circular>
-    </div>
-
-    <div v-else-if="viewModel.game" class="game-container">
+    <div v-if="viewModel.game" class="game-container">
       <div v-if="viewModel.isWaiting">
         <GameViewWaitingState></GameViewWaitingState>
       </div>
@@ -40,10 +32,13 @@ import '../assets/dota2heroes.css'
 import {useGameViewModel} from "../viewModels/gameViewModel.ts";
 import AppHeader from "../components/AppHeader.vue";
 import SpyGameChat from "../components/chat/SpyGameChat.vue";
+import {useLoadingStore} from "../stores/loadingStore.ts";
 
 const route = useRoute()
 
 const gameStore = useGameStore()
+const loadingStore = useLoadingStore()
+
 const viewModel = useGameViewModel();
 
 onMounted(async () => {
@@ -62,13 +57,6 @@ async function handleBack(){
 </script>
 
 <style scoped>
-.full-loading {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
 
 .game-container{
   min-height: calc(100vh - var(--header-height));
