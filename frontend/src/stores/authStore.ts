@@ -2,22 +2,21 @@ import {defineStore} from 'pinia'
 import {ref} from 'vue'
 import type {UserInfo} from '../types/api'
 import AuthApi from "../api/authApi.ts";
+import router from "../config/router.ts";
+import {useNotificationStore} from "./notificationStore.ts";
 
 export const useAuthStore = defineStore('auth', () => {
     const user = ref<UserInfo | null>(null)
-
     const loading = ref(false)
-    const error = ref<string | null>(null)
 
+    const notificationStore= useNotificationStore()
 
     async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
         loading.value = true;
-        error.value = null
         try {
             return await action();
         }catch (err: any) {
-            error.value = err.response?.data?.message
-            //throw err
+            notificationStore.notify(err.response?.data?.message, 'error')
             return null
         }
         finally {
@@ -50,7 +49,7 @@ export const useAuthStore = defineStore('auth', () => {
         await callExternalOperation(async (): Promise<void> => {
             await AuthApi.Logout()
             user.value = null
-            window.location.href = '/'
+            await router.push({ name: 'Login' })
         });
     }
 

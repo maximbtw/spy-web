@@ -28,7 +28,7 @@ instance.interceptors.response.use(
 
         else if (status === 404) {
             if (router.currentRoute.value.name !== 'NotFound') {
-                await router.push('/not-found');
+                await router.push({ name: 'NotFound' });
             }
         }
 

@@ -66,7 +66,7 @@ export const useGameStore = defineStore('game', () => {
         })
 
         connection.value.on('UnauthorizedError', async () => {
-            await router.push('/')
+            await router.push({ name: 'Login' })
         })
 
         connection.value.on('GameNotFoundError', () => {
@@ -98,7 +98,7 @@ export const useGameStore = defineStore('game', () => {
             const response = await GameApi.create(request)
             updateGame(response.data)
             
-            await router.push(`/game/${game.value?.id}`)
+            await router.push({ name: 'Game', params: { id: game.value?.id } })
         });
     }
 
@@ -111,7 +111,7 @@ export const useGameStore = defineStore('game', () => {
                 if(game.value.settings.dataPuck == GameDataPack.DotaHeroes){
                     await dataPuckStore.loadDota2Heroes()
                 }
-                await router.push(`/game/${game.value.id}`)
+                await router.push({ name: 'Game', params: { id: game.value.id } })
             }
         });
     }
@@ -119,7 +119,7 @@ export const useGameStore = defineStore('game', () => {
     async function leaveGame(): Promise<void> {
         await callExternalOperation(async (): Promise<void> => {
             await connection.value!.invoke('LeaveGame', game.value!.id)
-            await router.push('/games')
+            await router.push({ name: 'Games' })
 
             await disconnect();
         });

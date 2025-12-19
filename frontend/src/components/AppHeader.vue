@@ -28,7 +28,7 @@ import router from "../config/router.ts";
 const authStore = useAuthStore()
 
 async function handleToHomeClick() {
-  await router.push('/games')
+  await router.push({ name: 'Games' })
 }
 
 function handleLogout(): void {
