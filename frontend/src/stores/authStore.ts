@@ -17,7 +17,8 @@ export const useAuthStore = defineStore('auth', () => {
             return await action();
         }catch (err: any) {
             error.value = err.response?.data?.message
-            throw err
+            //throw err
+            return null
         }
         finally {
             loading.value = false;

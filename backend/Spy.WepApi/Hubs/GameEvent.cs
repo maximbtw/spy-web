@@ -2,9 +2,10 @@
 
 public enum GameEventError
 {
-    UnexpectedError,
-    ExpectedError,
+    Error,
     UnauthorizedError,
+    GameNotFoundError,
+    Warning
 }
 
 

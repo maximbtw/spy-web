@@ -28,25 +28,24 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
         DateTime voteStartedAt;
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
-            }
+            } 
 
             Game game = getResult.Value!;
             
             GamePlayer player = game.Players.First(x => x.UserId == user.UserId);
             if (player.VoteCount == game.Settings.VoteCount)
             {
-                await SendUnexpectedErrorToCaller("Player doesn't have votes.");
+                await LogInvalidGameStateAndNotify(game, "Player doesn't have votes.");
                 return;
             }
 
             if (game.Vote != null)
             {
-                await SendUnexpectedErrorToCaller("Voting in process");
+                await LogInvalidGameStateAndNotify(game, "Voting is already in process");
                 return;
             }
 

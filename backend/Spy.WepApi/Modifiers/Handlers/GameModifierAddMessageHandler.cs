@@ -25,14 +25,13 @@ internal class GameModifierAddMessageHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getGameResult = this.GameService.Get(gameId);
-            if (!getGameResult.IsSuccess)
+            Result<Game> getResult = await GetGame(gameId);
+            if (!getResult.IsSuccess)
             {
-                await SendExpectedErrorToCaller(getGameResult.Error!);
-                return; 
+                return;
             }
 
-            Game game = getGameResult.Value!;
+            Game game = getResult.Value!;
 
             var gameMessage = new GameMessage
             {

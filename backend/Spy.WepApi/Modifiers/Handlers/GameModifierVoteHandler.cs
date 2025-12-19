@@ -25,17 +25,16 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
-            }
+            } 
             
             Game game = getResult.Value!;
             if (game.Vote == null)
             {
-                await SendUnexpectedErrorToCaller("No vote found!");
+                await LogInvalidGameStateAndNotify(game, "No vote found!");
                 return;
             }
             

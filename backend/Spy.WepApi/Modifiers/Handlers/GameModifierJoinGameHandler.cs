@@ -28,7 +28,7 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
             Result<Game> getResult = this.GameService.GetByShortCode(shortCode);
             if (!getResult.IsSuccess)
             {
-                await SendExpectedErrorToCaller(getResult.Error!);
+                await SendValidationErrorToCaller(getResult.Error!);
                 return; 
             }
             
@@ -37,12 +37,11 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId!))
         {
-            Result<Game> getResult = this.GameService.Get(gameId!);
+            Result<Game> getResult = await GetGame(gameId!);
             if (!getResult.IsSuccess)
             {
-                await SendExpectedErrorToCaller(getResult.Error!);
-                return; 
-            }
+                return;
+            } 
 
             Game game = getResult.Value!;
             
@@ -55,7 +54,7 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
             {
                 if (game.State != GameState.WaitingForPlayers)
                 {
-                    await SendExpectedErrorToCaller("Game started!");
+                    await SendValidationErrorToCaller("Game already started!");
                     return;
                 }
                 
@@ -80,7 +79,7 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
                 return;
             }
 
-            await SendUnexpectedErrorToCaller(gameUpdate.Error!);
+            await SendValidationErrorToCaller(gameUpdate.Error!);
         }
     }
 }

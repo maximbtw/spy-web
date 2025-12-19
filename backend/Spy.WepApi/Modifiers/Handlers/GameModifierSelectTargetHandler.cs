@@ -25,12 +25,11 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
 
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller(getResult.Error!);
                 return;
-            }
+            } 
             
             Game game = getResult.Value!;
             
@@ -73,13 +72,13 @@ internal class GameModifierSelectTargetHandler : GameModifierHandlerBase
         GamePlayer? player = game.Players.FirstOrDefault(p => p.UserId == userId );
         if (player is not { IsSpy: true } || player.IsEliminated)
         {
-            await SendUnexpectedErrorToCaller("You cannot perform this action because you are not the spy or caught");
+            await LogInvalidGameStateAndNotify(game,"Player is not the spy or eliminated");
             return false;
         }
 
         if (game.SpyTargetId == null)
         {
-            await SendUnexpectedErrorToCaller("SpyTargetId must be provided");
+            await LogInvalidGameStateAndNotify(game,"SpyTargetId must be provided");
             return false;
         }
         

@@ -31,12 +31,11 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         DateTime roundStartedAt;
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
-            }
+            } 
 
             Game game = getResult.Value!;
 
@@ -118,20 +117,20 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         GamePlayer? host = game.Players.FirstOrDefault(p => p.UserId == userId && p.IsHost);
         if (host == null)
         {
-            await SendUnexpectedErrorToCaller("Player are not host");
+            await LogInvalidGameStateAndNotify(game," Player is not the host");
             return false;
         }
  
         if (game.State is GameState.InProgress)
         {
-            await SendUnexpectedErrorToCaller("Game started!");
+            await LogInvalidGameStateAndNotify(game,"Game already started!");
             return false;
         }
 
         int minRequiredPlayers = game.Settings.SpiesCount * 2 + 1;
         if (game.Players.Count < minRequiredPlayers)
         {
-            await SendExpectedErrorToCaller($"Required minimum {minRequiredPlayers} players");
+            await SendValidationErrorToCaller($"Not enough players to start the game. Minimum required: {minRequiredPlayers}");
             return false;
         }
 

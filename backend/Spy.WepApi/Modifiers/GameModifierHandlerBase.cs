@@ -58,6 +58,17 @@ internal abstract class GameModifierHandlerBase
         return null;
     }
 
+    protected async Task<Result<Game>> GetGame(string gameId)
+    {
+        Result<Game> getResult = this.GameService.Get(gameId);
+        if (!getResult.IsSuccess)
+        {
+            await TrySendMessageToCaller(nameof(GameEventError.GameNotFoundError));
+        }
+
+        return getResult;
+    }
+
     protected async Task AddUserToGroup(Game game)
     {
         HubCallerContext context = _gameModifierHub.GetCallerContext()!;
@@ -82,7 +93,7 @@ internal abstract class GameModifierHandlerBase
             return true;
         }
 
-        await SendUnexpectedErrorToCaller(gameUpdateResult.Error!);
+        await TrySendMessageToCaller(nameof(GameEventError.Error), gameUpdateResult.Error);
 
         return false;
     }
@@ -92,19 +103,21 @@ internal abstract class GameModifierHandlerBase
         await NotifySubscribers(nameof(GameEvent.GameChangedNotify), game);
     }
     
-    protected async Task NotifySubscribers(string @event, Game game)
+    private async Task NotifySubscribers(string @event, Game game)
     {
         await _gameModifierHub.HubContext.Clients.Group(game.Id).SendAsync(@event, game);
     }
 
-    protected async Task SendUnexpectedErrorToCaller(string error)
+    protected async Task LogInvalidGameStateAndNotify(Game game, string error)
     {
-        await TrySendMessageToCaller(nameof(GameEventError.UnexpectedError), error);
+        // TODO: Log error
+        await TrySendMessageToCaller(nameof(GameEventError.Error), "Something went wrong!");
+        await NotifySubscribers(nameof(GameEvent.GameChangedNotify), game);
     }
 
-    protected async Task SendExpectedErrorToCaller(string error)
+    protected async Task SendValidationErrorToCaller(string error)
     {
-        await TrySendMessageToCaller(nameof(GameEventError.ExpectedError), error);
+        await TrySendMessageToCaller(nameof(GameEventError.Error), error);
     }
 
     private async Task TrySendMessageToCaller(string name, string? message = null)

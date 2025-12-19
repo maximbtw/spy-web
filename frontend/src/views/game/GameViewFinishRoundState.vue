@@ -127,25 +127,19 @@ async function handleCancel(): Promise<void> {
 
 .players-grid {
   display: flex;
-  flex-wrap: wrap; /* Разрешаем перенос карточек */
+  flex-wrap: wrap;
   justify-content: center;
   gap: 24px;
   width: 100%;
-  overflow-y: auto; /* Включаем вертикальный скролл */
+  overflow-y: auto;
   padding: 16px 16px;
-  flex: 1; /* Позволяет сетке занимать всё свободное место в модалке */
-
-  /* Кастомный скроллбар для красоты */
+  flex: 1;
   overflow-x: hidden;
   scrollbar-color: rgb(var(--v-theme-primary)) transparent;
 }
 
 .player-card {
   position: relative;
-  /* flex-grow: 1 позволяет карточкам чуть расширяться,
-     flex-shrink: 0 не дает им сжиматься меньше 200px,
-     flex-basis: 200px задает базовый размер.
-  */
   flex: 1 0 200px;
   max-width: 250px;
 
@@ -163,13 +157,11 @@ async function handleCancel(): Promise<void> {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* AVATAR */
 .avatar-container {
   position: relative;
   margin-bottom: 8px;
 }
 
-/* SCORE */
 .score-container {
   position: relative;
   display: flex;
@@ -184,7 +176,6 @@ async function handleCancel(): Promise<void> {
   border: 1px solid rgba(255,255,255,0.05);
 }
 
-/* DELTA */
 .delta-badge {
   position: absolute;
   top: 0;
@@ -204,7 +195,6 @@ async function handleCancel(): Promise<void> {
 .badge-positive { background: rgb(var(--v-theme-success)); color: white;  }
 .badge-negative { background: rgb(var(--v-theme-error)); color: white;  }
 
-/* SCORE TEXT */
 .score-segment {
   display: flex;
   flex-direction: column;

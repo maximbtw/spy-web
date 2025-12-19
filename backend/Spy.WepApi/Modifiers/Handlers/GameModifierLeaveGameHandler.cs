@@ -25,12 +25,11 @@ internal class GameModifierLeaveGameHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller(getResult.Error!);
                 return;
-            }
+            } 
 
             Game game = getResult.Value!;
             

@@ -7,35 +7,31 @@ import {CreateGameRequest} from "../types/api.ts";
 import {useDataPuckStore} from "./dataPuckStore.ts";
 import {GameDataPack} from "../types/game/gameDataPack.ts";
 import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
-import router from "../router";
+import router from "../config/router.ts";
+import {useNotificationStore} from "./notificationStore.ts";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
 
     const dataPuckStore = useDataPuckStore()
+    const notificationStore = useNotificationStore()
 
     const game = ref<Game>()
 
     const loading = ref(false)
-    const error = ref<string | null>(null)
     const connection = ref<signalR.HubConnection | null>(null)
 
     const isLoading = computed(() => loading.value || dataPuckStore.loading)
 
     async function callExternalOperation<T>(action: () => Promise<T>, withLoading: boolean = true): Promise<T | null> {
-        if(withLoading){
-            loading.value = true;
-        }
-        error.value = null
+        if (withLoading) loading.value = true;
+
         try {
             return await action();
-        } catch (err: any) {
-            error.value = err.response?.data?.message
-            throw err
+        } catch (err) {
+            return null;
         } finally {
-            if(withLoading){
-                loading.value = false;
-            }
+            if (withLoading) loading.value = false;
         }
     }
 
@@ -61,9 +57,20 @@ export const useGameStore = defineStore('game', () => {
             updateGame(game)
         })
 
-        connection.value.on('ExpectedError', (message: string) => {
-            error.value = message
-            console.error(message)
+        connection.value.on('Error', (message: string) => {
+            notificationStore.notify(message, 'error')
+        })
+
+        connection.value.on('Warning', (message: string) => {
+            notificationStore.notify(message, 'warning')
+        })
+
+        connection.value.on('UnauthorizedError', async () => {
+            await router.push('/')
+        })
+
+        connection.value.on('GameNotFoundError', () => {
+            updateGame(undefined)
         })
 
         connection.value.onreconnecting(() => {
@@ -162,7 +169,6 @@ export const useGameStore = defineStore('game', () => {
 
     return {
         isLoading,
-        error,
         game,
         disconnect,
         createGame,

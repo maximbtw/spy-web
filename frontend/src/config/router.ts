@@ -1,6 +1,5 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import {useAuthStore} from '../stores/authStore.ts'
-import type {RouteLocationNormalized, NavigationGuardNext} from 'vue-router'
 import LoginView from "../views/LoginView.vue";
 import HomeView from "../views/HomeView.vue";
 import GameView from "../views/GameView.vue";
@@ -42,20 +41,20 @@ const router = createRouter({
     ]
 })
 
-router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) => {
-    const authStore = useAuthStore()
-    if (to.meta.requiresAuth) {
-        if (!authStore.user) {
-            const isAuth = await authStore.checkAuth()
-            if (!isAuth) {
-                next('/')
-                return
-            }
-        }
+router.beforeEach((to, _, next) => {
+    const authStore = useAuthStore();
+    const isAuthenticated = !!authStore.user;
+
+    if (to.meta.requiresAuth && !isAuthenticated) {
+        return next({ name: 'Login' });
     }
 
-    next()
-})
+    if (to.name === 'Login' && isAuthenticated) {
+        return next({ name: 'Games' });
+    }
+
+    next();
+});
 
 export default router
 

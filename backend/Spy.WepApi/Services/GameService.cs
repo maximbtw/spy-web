@@ -39,7 +39,7 @@ public class GameService : IGameService
     {
         return _gameIdToModelIndex.TryGetValue(gameId, out Game? game)
             ? Result<Game>.Ok(CloneHelper.CloneDeep(game))
-            : Result<Game>.Fail("Game not found");
+            : Result<Game>.Fail($"Game {gameId} not found");
     }
 
     public IEnumerable<Game> GetAll()

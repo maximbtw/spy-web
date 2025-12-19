@@ -6,19 +6,16 @@ import DataApi from "../api/dataApi.ts";
 export const useDataPuckStore = defineStore('DataPuckStore', () => {
     const dota2Heroes = ref<Dota2Hero[]>([])
     const loading = ref(false)
-    const error = ref<string | null>(null)
 
-    async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
-        loading.value = true;
-        error.value = null
+    async function callExternalOperation<T>(action: () => Promise<T>, withLoading: boolean = true): Promise<T | null> {
+        if (withLoading) loading.value = true;
+
         try {
             return await action();
-        }catch (err: any) {
-            error.value = err.response?.data?.message
-            throw err
-        }
-        finally {
-            loading.value = false;
+        } catch (err) {
+            return null;
+        } finally {
+            if (withLoading) loading.value = false;
         }
     }
 
@@ -34,7 +31,6 @@ export const useDataPuckStore = defineStore('DataPuckStore', () => {
 
     return {
         loading,
-        error,
         dota2Heroes,
         loadDota2Heroes
     }

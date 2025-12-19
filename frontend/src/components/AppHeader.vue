@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import {useAuthStore} from "../stores/authStore.ts";
 import AppTittle from "./AppTittle.vue";
-import router from "../router";
+import router from "../config/router.ts";
 
 const authStore = useAuthStore()
 

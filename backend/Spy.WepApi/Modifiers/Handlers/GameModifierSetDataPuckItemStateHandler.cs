@@ -25,12 +25,11 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
-            }
+            } 
 
             Game game = getResult.Value!;
 
@@ -52,19 +51,19 @@ internal class GameModifierSetDataPuckItemStateHandler : GameModifierHandlerBase
         GamePlayer? player = game.Players.FirstOrDefault(p => p.UserId == userId);
         if (player == null)
         {
-            await SendUnexpectedErrorToCaller("Player are not host");
+            await LogInvalidGameStateAndNotify(game,"Player is not host");
             return false;
         }
         
         if (!player.IsSpy)
         {
-            await SendUnexpectedErrorToCaller("Player is not spy");
+            await LogInvalidGameStateAndNotify(game,"Player is not spy");
             return false;
         }
 
         if (game.DataPuckItems.All(x => x.ItemId != targetId))
         {
-            await SendUnexpectedErrorToCaller("Data puck items are not exist");
+            await LogInvalidGameStateAndNotify(game,"Data puck items are not exist");
             return false;
         }
 

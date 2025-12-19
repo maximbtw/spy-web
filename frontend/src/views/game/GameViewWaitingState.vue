@@ -19,12 +19,6 @@
             :player="player"/>
       </div>
 
-      <Transition>
-        <div v-if="gameStore.error" class="game-container">
-          {{ gameStore.error }}
-        </div>
-      </Transition>
-
       <div class="modal-actions">
         <v-btn
             variant="text"
@@ -86,10 +80,6 @@ function copyGameCode(): void {
 .modal {
   max-width: 600px;
   width: 100%;
-}
-
-.game-container {
-  color: rgb(var(--v-theme-error));
 }
 
 .status-text {

@@ -25,10 +25,9 @@ internal class GameModifierResetDataPuckItemStatesHandler : GameModifierHandlerB
         
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
-            Result<Game> getResult = this.GameService.Get(gameId: gameId);
+            Result<Game> getResult = await GetGame(gameId);
             if (!getResult.IsSuccess)
             {
-                await SendUnexpectedErrorToCaller("Game not found!");
                 return;
             }
 
@@ -53,16 +52,15 @@ internal class GameModifierResetDataPuckItemStatesHandler : GameModifierHandlerB
         GamePlayer? player = game.Players.FirstOrDefault(p => p.UserId == userId);
         if (player == null)
         {
-            await SendUnexpectedErrorToCaller("Player are not host");
+            await LogInvalidGameStateAndNotify(game,"Player are not host");
             return false;
         }
         
         if (!player.IsSpy)
         {
-            await SendUnexpectedErrorToCaller("Player is not spy");
+            await LogInvalidGameStateAndNotify(game,"Player is not spy");
             return false;
         }
-        
 
         return true;
     }
