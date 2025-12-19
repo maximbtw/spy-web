@@ -3,20 +3,16 @@ import {ref} from 'vue'
 import type {UserInfo} from '../types/api'
 import AuthApi from "../api/authApi.ts";
 import router from "../config/router.ts";
-import {useNotificationStore} from "./notificationStore.ts";
 
 export const useAuthStore = defineStore('auth', () => {
     const user = ref<UserInfo | null>(null)
     const loading = ref(false)
-
-    const notificationStore= useNotificationStore()
 
     async function callExternalOperation<T>(action: () => Promise<T>): Promise<T | null> {
         loading.value = true;
         try {
             return await action();
         }catch (err: any) {
-            notificationStore.notify(err.response?.data?.message, 'error')
             return null
         }
         finally {

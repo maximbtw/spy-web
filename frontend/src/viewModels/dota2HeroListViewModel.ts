@@ -69,7 +69,6 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
     const showHeroIds = computed(()=> gameStore.game?.dataPuckItems.map(x=>x.itemId))
 
     const loading = computed(()=>dataPuckStore.loading)
-    const error = computed(()=>dataPuckStore.error)
 
     const heroTypes = computed(() => Object.keys(groupedHeroes.value).sort())
 
@@ -172,7 +171,6 @@ export const useDota2HeroLisViewModel = defineStore('dota2HeroesViewModel', () =
         groupedHeroes,
         heroTypes,
         loading,
-        error,
         toggleEliminated,
         toggleSpySuspicion,
         getHeroState,

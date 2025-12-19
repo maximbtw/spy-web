@@ -1,12 +1,7 @@
 ﻿<template>
   <div v-if="viewModel.loading" class="loading">
-    <p>Loading рукщуы...</p>
+    <p>Loading...</p>
   </div>
-
-  <div v-else-if="viewModel.error" class="game-container">
-    <p>{{ viewModel.error }}</p>
-  </div>
-
   <div v-else-if="viewModel.heroes.length === 0" class="empty">
     <p>No heroes found</p>
   </div>
@@ -258,14 +253,9 @@ function cardSelect(id: number) {
 }
 
 .loading,
-.game-container,
 .empty {
   text-align: center;
   color: #666;
-}
-
-.game-container {
-  color: var(--validation-error-color);
 }
 
 .heroes-container {
