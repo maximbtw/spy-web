@@ -63,8 +63,8 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> DevLogin([FromQuery] string returnPath = "/games")
     {
 #if !DEBUG
-    return NotFound();
-#endif
+        return NotFound();
+#else
         var username = CreateFakeUserName();
         var discordId = "dev_id_" + Guid.NewGuid();
         var avatarUrl = $"https://api.dicebear.com/6.x/bottts/svg?seed={username}";
@@ -75,6 +75,7 @@ public class AuthController : ControllerBase
 
         var redirectUrl = $"{ClientUrl.TrimEnd('/')}/{returnPath.TrimStart('/')}";
         return await CompleteSignIn(discordId, username, sessionId, redirectUrl);
+#endif
     }
 
     [HttpGet("login")] 

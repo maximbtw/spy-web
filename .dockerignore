@@ -1,0 +1,11 @@
+﻿**/.dockerignore
+**/bin
+**/obj
+**/out
+.git
+.gitignore
+.vs
+.vscode
+spy-web.sln.DotSettings.user
+frontend/node_modules
+frontend/dist

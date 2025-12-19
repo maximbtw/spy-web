@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -12,6 +13,10 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 var discordOptions = builder.Configuration.GetSection(nameof(DiscordOptions)).Get<DiscordOptions>()!;
 var apiConfiguration = builder.Configuration.GetSection(nameof(ApiConfiguration)).Get<ApiConfiguration>()!;
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo("/app/dp-keys"))
+    .SetApplicationName("SpyGame");
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>

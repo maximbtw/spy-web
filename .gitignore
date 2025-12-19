@@ -83,3 +83,7 @@ yarn-error.log*
 # OS Files
 .DS_Store
 Thumbs.db
+
+# ASP.NET Core Data Protection Keys
+dp-keys/
+key-*.xml
