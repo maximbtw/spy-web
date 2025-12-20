@@ -1,17 +1,31 @@
 ﻿services:
+  # --- Менеджер прокси и SSL (NPM) ---
+  nginx-proxy:
+    image: 'jc21/nginx-proxy-manager:latest'
+    container_name: nginx-proxy
+    restart: always
+    ports:
+      - '80:80'   # Публичный HTTP
+      - '443:443' # Публичный HTTPS
+      - '81:81'   # Админка NPM
+    volumes:
+      - ./npm-data:/data
+      - ./npm-letsencrypt:/etc/letsencrypt
+
   backend:
     build:
       context: .
       dockerfile: backend/Spy.WepApi/Dockerfile
-    ports:
-      - "5144:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ASPNETCORE_HTTP_PORTS=8080 
-      - ApiConfiguration__Urls__Web=http://localhost:8080
+      - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+      - ApiConfiguration__Urls__Web=${WEB_URL}
+      - DiscordOptions__ClientId=${DISCORD_CLIENT_ID}
+      - DiscordOptions__ClientSecret=${DISCORD_CLIENT_SECRET}
     volumes:
       - dp-keys:/app/dp-keys
+    restart: always
 
   frontend:
     build:
@@ -21,9 +35,12 @@
         - VITE_API_URL=/api
         - VITE_AUTH_TYPE=pro
     ports:
-      - "8080:80"
+      - "8081:80"
     depends_on:
       - backend
+    restart: always
 
 volumes:
   dp-keys:
+  npm-data:
+  npm-letsencrypt:
