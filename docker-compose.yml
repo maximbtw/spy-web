@@ -1,0 +1,29 @@
+﻿services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Spy.WepApi/Dockerfile
+    ports:
+      - "5144:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=8080 
+      - ApiConfiguration__Urls__Web=http://localhost:8080
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+    volumes:
+      - dp-keys:/app/dp-keys
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=/api
+        - VITE_AUTH_TYPE=pro
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  dp-keys:

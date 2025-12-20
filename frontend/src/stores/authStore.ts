@@ -44,7 +44,6 @@ export const useAuthStore = defineStore('auth', () => {
             const authEndpoint = isDev ? '/api/auth/dev-login' : '/api/auth/login';
             const returnPath = '/games';
 
-            console.log(`${authEndpoint}?returnPath=${encodeURIComponent(returnPath)}`)
             window.location.href = `${authEndpoint}?returnPath=${encodeURIComponent(returnPath)}`;
         });
     }

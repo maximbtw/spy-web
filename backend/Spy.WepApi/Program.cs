@@ -8,6 +8,7 @@ using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Jobs;
 using Spy.WepApi.Utils.Lock;
+using Microsoft.AspNetCore.HttpOverrides;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +58,7 @@ builder.Services.AddAuthentication(options =>
 {
     options.ClientId = discordOptions.ClientId;
     options.ClientSecret = discordOptions.ClientSecret;
+    options.CallbackPath = new PathString("/api/signin-discord");
     options.Scope.Add("identify");
     options.SaveTokens = true;
     
@@ -77,6 +79,17 @@ WebApplication app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
+}
+
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
+});
+
+var pathBase = Environment.GetEnvironmentVariable("ASPNETCORE_PATHBASE");
+if (!string.IsNullOrWhiteSpace(pathBase))
+{
+    app.UsePathBase(pathBase);
 }
 
 app.UseCors(Constants.CorsPolicyName);
