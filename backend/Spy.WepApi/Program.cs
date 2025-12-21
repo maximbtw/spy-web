@@ -86,20 +86,6 @@ forwardedOptions.KnownIPNetworks.Clear();
 forwardedOptions.KnownProxies.Clear();    
 app.UseForwardedHeaders(forwardedOptions);
 
-app.Use((context, next) =>
-{
-    if (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out StringValues proto))
-    {
-        context.Request.Scheme = proto.ToString();
-    }
-    return next();
-});
-
-app.Use((context, next) => {
-    Console.WriteLine($"Scheme: {context.Request.Scheme}"); 
-    return next();
-});
-
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
