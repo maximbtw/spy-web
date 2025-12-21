@@ -9,6 +9,7 @@ using Spy.WepApi.Interfaces;
 using Spy.WepApi.Jobs;
 using Spy.WepApi.Utils.Lock;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Primitives;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -76,30 +77,34 @@ builder.Services.AddSignalR();
 
 WebApplication app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-
 var forwardedOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
 };
-
 forwardedOptions.KnownIPNetworks.Clear(); 
 forwardedOptions.KnownProxies.Clear();    
-
 app.UseForwardedHeaders(forwardedOptions);
+
+app.Use((context, next) =>
+{
+    if (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out StringValues proto))
+    {
+        context.Request.Scheme = proto.ToString();
+    }
+    return next();
+});
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
 
 string? pathBase = Environment.GetEnvironmentVariable("ASPNETCORE_PATHBASE");
 if (!string.IsNullOrWhiteSpace(pathBase))
 {
     app.UsePathBase(pathBase);
 }
-else 
-{
-    app.UseHttpsRedirection(); 
-}
+
 app.UseCors(Constants.CorsPolicyName);
 
 app.UseAuthentication();
