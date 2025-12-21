@@ -13,6 +13,7 @@
       - ./npm-letsencrypt:/etc/letsencrypt
 
   backend:
+    container_name: backend
     build:
       context: .
       dockerfile: backend/Spy.WepApi/Dockerfile
@@ -20,6 +21,7 @@
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+      - ASPNETCORE_FORWARDEDHEADERS_FORWARDLIMIT=0
       - ApiConfiguration__Urls__Web=${WEB_URL}
       - DiscordOptions__ClientId=${DISCORD_CLIENT_ID}
       - DiscordOptions__ClientSecret=${DISCORD_CLIENT_SECRET}
@@ -28,6 +30,7 @@
     restart: always
 
   frontend:
+    container_name: frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
