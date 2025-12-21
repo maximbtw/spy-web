@@ -72,6 +72,8 @@ builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
 builder.Services.AddSingleton<IConnectionService, ConnectionService>();
 builder.Services.AddSingleton<IGameLockProvider, GameLockProvider>();
 
+builder.Services.AddHealthChecks();
+
 builder.Services.RegisterJobs();
 builder.Services.AddSignalR();
 
@@ -101,6 +103,8 @@ app.UseCors(Constants.CorsPolicyName);
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health");
 
 app.MapControllers();
 app.MapHub<GameHub>("/hubs/game");
