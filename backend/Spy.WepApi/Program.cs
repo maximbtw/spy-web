@@ -63,6 +63,17 @@ builder.Services.AddAuthentication(options =>
     options.Scope.Add("identify");
     options.SaveTokens = true;
     
+    // TODO: по какой-то причине с nginx приходит http заголовок. Разобраться с этим не поулчилось
+    options.Events.OnRedirectToAuthorizationEndpoint = context =>
+    {
+        string url = context.RedirectUri;
+        url = url.Replace("redirect_uri=http://", "redirect_uri=https://");
+        url = url.Replace("redirect_uri=http%3A%2F%2F", "redirect_uri=https%3A%2F%2F");
+
+        context.Response.Redirect(url);
+        return Task.CompletedTask;
+    };
+    
     options.ClaimActions.MapJsonKey("urn:discord:avatar", "avatar");
 });
 
