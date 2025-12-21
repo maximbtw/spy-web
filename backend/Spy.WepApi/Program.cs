@@ -81,17 +81,25 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+var forwardedOptions = new ForwardedHeadersOptions
 {
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
-});
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
 
-var pathBase = Environment.GetEnvironmentVariable("ASPNETCORE_PATHBASE");
+forwardedOptions.KnownIPNetworks.Clear(); 
+forwardedOptions.KnownProxies.Clear();    
+
+app.UseForwardedHeaders(forwardedOptions);
+
+string? pathBase = Environment.GetEnvironmentVariable("ASPNETCORE_PATHBASE");
 if (!string.IsNullOrWhiteSpace(pathBase))
 {
     app.UsePathBase(pathBase);
 }
-
+else 
+{
+    app.UseHttpsRedirection(); 
+}
 app.UseCors(Constants.CorsPolicyName);
 
 app.UseAuthentication();
