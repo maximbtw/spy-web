@@ -66,11 +66,14 @@ builder.Services.AddAuthentication(options =>
     // TODO: удалить
     options.Events.OnRedirectToAuthorizationEndpoint = context =>
     {
+        Console.WriteLine($"[OAUTH DEBUG] Original URI: {context.RedirectUri}");
+    
         if (context.RedirectUri.Contains("http://dota-2-spy.ru"))
         {
             context.RedirectUri = context.RedirectUri.Replace("http://dota-2-spy.ru", "https://dota-2-spy.ru");
         }
-
+    
+        Console.WriteLine($"[OAUTH DEBUG] Modified URI: {context.RedirectUri}");
         context.Response.Redirect(context.RedirectUri);
         return Task.CompletedTask;
     };
