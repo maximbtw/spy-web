@@ -63,21 +63,6 @@ builder.Services.AddAuthentication(options =>
     options.Scope.Add("identify");
     options.SaveTokens = true;
     
-    // TODO: удалить
-    options.Events.OnRedirectToAuthorizationEndpoint = context =>
-    {
-        Console.WriteLine($"[OAUTH DEBUG] Original URI: {context.RedirectUri}");
-    
-        if (context.RedirectUri.Contains("http://dota-2-spy.ru"))
-        {
-            context.RedirectUri = context.RedirectUri.Replace("http://dota-2-spy.ru", "https://dota-2-spy.ru");
-        }
-    
-        Console.WriteLine($"[OAUTH DEBUG] Modified URI: {context.RedirectUri}");
-        context.Response.Redirect(context.RedirectUri);
-        return Task.CompletedTask;
-    };
-    
     options.ClaimActions.MapJsonKey("urn:discord:avatar", "avatar");
 });
 
@@ -94,7 +79,8 @@ WebApplication app = builder.Build();
 
 var forwardedOptions = new ForwardedHeadersOptions
 {
-    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    ForwardLimit = null 
 };
 forwardedOptions.KnownIPNetworks.Clear(); 
 forwardedOptions.KnownProxies.Clear();    
@@ -106,6 +92,11 @@ app.Use((context, next) =>
     {
         context.Request.Scheme = proto.ToString();
     }
+    return next();
+});
+
+app.Use((context, next) => {
+    Console.WriteLine($"Scheme: {context.Request.Scheme}"); 
     return next();
 });
 
