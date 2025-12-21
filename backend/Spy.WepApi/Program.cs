@@ -63,6 +63,18 @@ builder.Services.AddAuthentication(options =>
     options.Scope.Add("identify");
     options.SaveTokens = true;
     
+    // TODO: удалить
+    options.Events.OnRedirectToAuthorizationEndpoint = context =>
+    {
+        if (context.RedirectUri.Contains("http://dota-2-spy.ru"))
+        {
+            context.RedirectUri = context.RedirectUri.Replace("http://dota-2-spy.ru", "https://dota-2-spy.ru");
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    
     options.ClaimActions.MapJsonKey("urn:discord:avatar", "avatar");
 });
 
