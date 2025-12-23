@@ -22,7 +22,6 @@
             <div class="divider">or</div>
 
             <div class="join-game">
-              <label id="joinCodeLabel" for="joinCodeInput">Game code</label>
               <input
                   v-model="joinCode"
                   class="code-input"
@@ -30,7 +29,6 @@
                   placeholder="Game code"
                   style="text-transform: uppercase;"
                   id="joinCodeInput"
-                  :aria-labelledby="'joinCodeLabel'"
                   @input="onJoinCodeInput"
                   @keyup.enter="isJoinCodeValid && handleJoin(joinCode)"
               />
@@ -283,7 +281,14 @@ async function handleJoin(shortCode: string): Promise<void> {
   text-align: center;
   letter-spacing: 4px;
   font-weight: 600;
+  transition: all 0.3s ease;
 }
+.code-input:focus {
+  outline: none;
+  animation: box-glow-primary 1.2s ease-in-out infinite alternate;
+  border-color: rgb(var(--v-theme-primary));
+}
+
 .btn-primary {
   width: 100%;
 }

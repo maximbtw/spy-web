@@ -5,7 +5,7 @@
         class="align-center justify-center app-global-overlay"
         persistent
         scrim="#000000"
-        :opacity="0.01"
+        :opacity="0.7"
         :z-index="11000"
     >
       <v-progress-circular
@@ -34,7 +34,8 @@ const loadingStore = useLoadingStore();
 </script>
 
 <style>
-.app-global-overlay {
-  z-index: 11000 !important;
+.app-global-overlay :deep(.v-overlay__scrim) {
+  backdrop-filter: blur(4px);
+  transition: backdrop-filter 0.3s ease-in-out;
 }
 </style>

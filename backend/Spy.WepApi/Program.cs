@@ -9,7 +9,6 @@ using Spy.WepApi.Interfaces;
 using Spy.WepApi.Jobs;
 using Spy.WepApi.Utils.Lock;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.Extensions.Primitives;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
