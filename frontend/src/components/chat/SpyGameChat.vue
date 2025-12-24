@@ -39,7 +39,7 @@
             :class="{ active: activeTab === 'general' }"
             @click="activeTab = 'general'"
         >
-          General
+          {{$t('chat.general')}}
         </div>
 
         <div
@@ -49,7 +49,7 @@
             @click="activeTab = 'secret'"
         >
           <span class="lock-icon"></span>
-          Secret
+          {{$t('chat.secret')}}
         </div>
       </div>
 
@@ -127,10 +127,10 @@
             class="msg-input"
             v-model="currentContent"
             :placeholder="activeTab === 'general'
-                        ? 'Message everyone...'
-                        : 'Send a secret message...'"
+                        ? $t('chat.messageEveryonePlaceholder')
+                        : $t('chat.sendSecretPlaceholder')"
             id="chatMessageInput"
-            :aria-label="activeTab === 'general' ? 'Message everyone' : 'Send a secret message'"
+            :aria-label="activeTab === 'general' ? 'messageEveryoneAria' : 'sendSecretAria'"
             density="comfortable"
             variant="outlined"
             color="primary"

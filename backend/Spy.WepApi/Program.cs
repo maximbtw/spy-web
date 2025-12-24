@@ -9,6 +9,7 @@ using Spy.WepApi.Interfaces;
 using Spy.WepApi.Jobs;
 using Spy.WepApi.Utils.Lock;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +66,8 @@ builder.Services.AddAuthentication(options =>
     options.ClaimActions.MapJsonKey("urn:discord:avatar", "avatar");
 });
 
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+
 builder.Services.AddSingleton<ISessionService, SessionService>();
 builder.Services.AddSingleton<IGameService, GameService>();
 builder.Services.AddSingleton<IDataPuckService, DataPuckService>();
@@ -99,6 +102,18 @@ if (!string.IsNullOrWhiteSpace(pathBase))
 }
 
 app.UseCors(Constants.CorsPolicyName);
+
+var supportedCultures = new[] { "en", "ru" };
+RequestLocalizationOptions localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture(supportedCultures[0])
+    .AddSupportedCultures(supportedCultures)
+    .AddSupportedUICultures(supportedCultures);
+
+localizationOptions.RequestCultureProviders.Clear();
+localizationOptions.RequestCultureProviders.Add(new QueryStringRequestCultureProvider());
+localizationOptions.RequestCultureProviders.Add(new AcceptLanguageHeaderRequestCultureProvider());
+
+app.UseRequestLocalization(localizationOptions);
 
 app.UseAuthentication();
 app.UseAuthorization();

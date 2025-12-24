@@ -33,7 +33,7 @@
           color="surface"
           variant="flat"
       >
-        select
+        {{$t('heroes.select')}}
       </v-btn>
     </Transition>
   </div>

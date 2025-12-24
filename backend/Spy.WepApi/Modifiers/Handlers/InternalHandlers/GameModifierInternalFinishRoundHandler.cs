@@ -14,7 +14,7 @@ internal class GameModifierInternalFinishRoundHandler
         
         game.RoundDetails = new GameRoundResultDetails
         {
-            ResultMessage = CreateResultMessage(outcome)
+            Outcome = outcome
         };
 
         foreach (GamePlayer player in game.Players)
@@ -47,32 +47,6 @@ internal class GameModifierInternalFinishRoundHandler
         }
         
         return true;
-    }
-
-    private string CreateResultMessage(GameRoundOutcome outcome)
-    {
-        return outcome switch
-        {
-            GameRoundOutcome.CiviliansWonSpyFound =>
-                "VICTORY! The Spy was exposed.",
-
-            GameRoundOutcome.CiviliansWonSpiesFailedGuess =>
-                "VICTORY! The Spy guessed wrong.",
-
-            GameRoundOutcome.SpiesWonTargetGuessed =>
-                "DEFEAT! The Spy guessed the target.",
-
-            GameRoundOutcome.SpiesWonTimeExpired =>
-                "DEFEAT! Time ran out.",
-
-            GameRoundOutcome.SpiesWonVotesExhausted =>
-                "DEFEAT! No votes left.",
-
-            GameRoundOutcome.SpiesWonCivilianWasEliminated =>
-                "DEFEAT! A civilian was eliminated.",
-
-            _ => "Round ended."
-        };
     }
 
     private void CalculatePoints(Game game, GamePlayer player, GameRoundOutcome outcome)

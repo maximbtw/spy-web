@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Spy.WepApi.Interfaces;
+﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;

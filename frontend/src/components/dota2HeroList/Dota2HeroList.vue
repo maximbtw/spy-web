@@ -1,25 +1,25 @@
 ﻿<template>
   <div v-if="viewModel.heroes.length === 0" class="empty">
-    <p>No heroes found</p>
+    <p>{{ $t('heroes.empty') }}</p>
   </div>
   <div v-else class="list-container">
     <div class="filters">
       <div class="filters-group">
-        <label id="heroSearchLabel">Search hero</label>
+        <label id="heroSearchLabel">{{ $t('heroes.searchLabel') }}</label>
         <v-text-field
             v-model="viewModel.searchText"
             class="hero-search-input"
-            placeholder="Search hero..."
+            :placeholder="$t('heroes.searchPlaceholder')"
             variant="solo-filled"
             density="compact"
             :aria-labelledby="'heroSearchLabel'"
             hide-details/>
       </div>
       <div class="filters-group">
-        <h2 class="filter-subtitle">Attack</h2>
+        <h2 class="filter-subtitle">{{ $t('heroes.filters.attack') }}</h2>
         <v-checkbox
             v-model="viewModel.rangedFilter"
-            label="Ranged"
+            :label="$t('heroes.filters.ranged')"
             density="compact"
             hide-details
             color="primary"
@@ -27,7 +27,7 @@
         />
         <v-checkbox
             v-model="viewModel.meleeFilter"
-            label="Melee"
+            :label="$t('heroes.filters.melee')"
             density="compact"
             hide-details
             color="primary"
@@ -35,10 +35,10 @@
         />
       </div>
       <div class="filters-group">
-        <h2 class="filter-subtitle">Roles</h2>
+        <h2 class="filter-subtitle">{{ $t('heroes.filters.roles') }}</h2>
         <v-checkbox
             v-model="viewModel.carryFilter"
-            label="Carry"
+            :label="$t('heroes.filters.carry')"
             density="compact"
             hide-details
             color="primary"
@@ -46,7 +46,7 @@
         />
         <v-checkbox
             v-model="viewModel.supportFilter"
-            label="Support"
+            :label="$t('heroes.filters.support')"
             density="compact"
             hide-details
             color="primary"
@@ -54,7 +54,7 @@
         />
         <v-checkbox
             v-model="viewModel.nukerFilter"
-            label="Nuker"
+            :label="$t('heroes.filters.nuker')"
             density="compact"
             hide-details
             color="primary"
@@ -62,7 +62,7 @@
         />
         <v-checkbox
             v-model="viewModel.disablerFilter"
-            label="Disabler"
+            :label="$t('heroes.filters.disabler')"
             density="compact"
             hide-details
             color="primary"
@@ -70,7 +70,7 @@
         />
         <v-checkbox
             v-model="viewModel.escapeFilter"
-            label="Escape"
+            :label="$t('heroes.filters.escape')"
             density="compact"
             hide-details
             color="primary"
@@ -78,7 +78,7 @@
         />
         <v-checkbox
             v-model="viewModel.durableFilter"
-            label="Durable"
+            :label="$t('heroes.filters.durable')"
             density="compact"
             hide-details
             color="primary"
@@ -86,7 +86,7 @@
         />
         <v-checkbox
             v-model="viewModel.pusherFilter"
-            label="Pusher"
+            :label="$t('heroes.filters.pusher')"
             density="compact"
             hide-details
             color="primary"
@@ -94,7 +94,7 @@
         />
         <v-checkbox
             v-model="viewModel.initiatorFilter"
-            label="Initiator"
+            :label="$t('heroes.filters.initiator')"
             density="compact"
             color="primary"
             hide-details
@@ -109,7 +109,7 @@
       <div v-if="props.spyMode" class="filters-group">
         <v-checkbox
             v-model="viewModel.showEliminated"
-            label="Show Eliminated"
+            :label="$t('heroes.filters.showEliminated')"
             density="compact"
             color="primary"
             hide-details
@@ -124,12 +124,12 @@
       <v-btn
           @click="viewModel.reset()"
           variant="tonal"
-      >reset</v-btn>
+      >{{ $t('heroes.filters.reset') }}</v-btn>
     </div>
 
     <div class="heroes-container">
       <div class="attr-row">
-        <div class="attr-header attr-str">Strength</div>
+        <div class="attr-header attr-str">{{ $t('heroes.attr.str') }}</div>
         <div id="container-Strength" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in viewModel.groupedHeroes['Strength']"
@@ -145,7 +145,7 @@
       </div>
 
       <div class="attr-row">
-        <div class="attr-header attr-agi">Agility</div>
+        <div class="attr-header attr-agi">{{ $t('heroes.attr.agi') }}</div>
         <div id="container-Agility" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in viewModel.groupedHeroes['Agility']"
@@ -161,7 +161,7 @@
       </div>
 
       <div class="attr-row">
-        <div class="attr-header attr-int">Intelligence</div>
+        <div class="attr-header attr-int">{{ $t('heroes.attr.int') }}</div>
         <div id="container-Intelligence" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in viewModel.groupedHeroes['Intelligence']"
@@ -177,7 +177,7 @@
       </div>
 
       <div class="attr-row">
-        <div class="attr-header attr-uni">Universal</div>
+        <div class="attr-header attr-uni">{{ $t('heroes.attr.uni') }}</div>
         <div id="container-Universal" class="heroes-list">
           <Dota2HeroListCard
               v-for="hero in viewModel.groupedHeroes['Universal']"
