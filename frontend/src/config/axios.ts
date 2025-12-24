@@ -2,6 +2,7 @@
 import router from "./router.ts";
 import {useAuthStore} from "../stores/authStore.ts";
 import {useNotificationStore} from "../stores/notificationStore.ts";
+import i18n from "./i18n";
 
 const instance: AxiosInstance  = axios.create({
     baseURL: '/api',
@@ -10,6 +11,16 @@ const instance: AxiosInstance  = axios.create({
         'Content-Type': 'application/json'
     }
 });
+
+instance.interceptors.request.use((config) => {
+    try {
+        const locale = (i18n as any)?.global?.locale?.value ?? 'en'
+        if (!config.headers) config.headers = {}
+        ;(config.headers as any)['Accept-Language'] = locale
+    } catch {
+    }
+    return config
+})
 
 instance.interceptors.response.use(
     (response) => response,

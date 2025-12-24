@@ -26,9 +26,16 @@ public class GameModifierInternalRemovePlayerHandler
             {
                 newHostPlayer.IsHost = true;
                 player.IsHost = false;
+                game.Players.Remove(player); 
+            }
+            else
+            {
+                player.IsConnected = false;
             }
         }
-
-        game.Players.Remove(player); 
+        else
+        {
+            game.Players.Remove(player);    
+        }
     }
 }

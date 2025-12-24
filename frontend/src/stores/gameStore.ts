@@ -10,6 +10,7 @@ import {GameDataPuckItemState} from "../types/game/gameDataPuckItemState.ts";
 import router from "../config/router.ts";
 import {useNotificationStore} from "./notificationStore.ts";
 import {useLoadingStore} from "./loadingStore.ts";
+import i18n from "../config/i18n";
 
 export const useGameStore = defineStore('game', () => {
     const hubUrl = '/hubs/game'
@@ -45,8 +46,10 @@ export const useGameStore = defineStore('game', () => {
     }
 
     async function connectToGame(): Promise<void> {
+        const locale = (i18n as any)?.global?.locale?.value ?? 'en'
+
         connection.value = new signalR.HubConnectionBuilder()
-            .withUrl(hubUrl, {
+            .withUrl(`${hubUrl}?culture=${encodeURIComponent(locale)}`, {
                 withCredentials: true
             })
             .withAutomaticReconnect()
@@ -170,9 +173,20 @@ export const useGameStore = defineStore('game', () => {
         }, false);
     }
 
+    async function reconnect(): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            if(connection.value){
+                const gameId = game.value?.id;
+                await disconnect()
+                await joinGame(null, gameId);
+            }
+        }, false);
+    }
+
     return {
         game,
         disconnect,
+        reconnect,
         createGame,
         joinGame,
         leaveGame,

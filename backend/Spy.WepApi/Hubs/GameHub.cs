@@ -59,8 +59,15 @@ public class GameHub : Hub
         await _gameModifier.JoinGame(shortCode, gameId);
     
     public async Task LeaveGame(string gameId)=> await _gameModifier.LeaveGame(gameId);
-    
-    public async Task StartRound(string gameId) => await _gameModifier.StartRound(gameId);
+
+    public async Task StartRound(string gameId)
+    {
+        var culture = this.Context.GetHttpContext()!.Request.Headers["Accept-Language"].ToString();
+        
+        Console.WriteLine(culture);
+        
+        await _gameModifier.StartRound(gameId);
+    }
 
     public async Task StartVoting(string gameId, string targetUserId) => await _gameModifier.StartVoting(gameId, targetUserId);
     

@@ -43,8 +43,10 @@ import AppTittle from "./AppTittle.vue";
 import router from "../config/router.ts";
 import {useI18n} from 'vue-i18n'
 import {setLocale} from '../config/i18n'
+import {useGameStore} from "../stores/gameStore.ts";
 
 const authStore = useAuthStore()
+const gameStore = useGameStore()
 
 const { locale } = useI18n()
 
@@ -63,9 +65,10 @@ function scrollToTop() {
   });
 }
 
-function changeLang(l: 'en' | 'ru') {
+async function changeLang(l: 'en' | 'ru') {
   if (locale.value !== l) {
     setLocale(l)
+    await gameStore.reconnect();
   }
 }
 </script>
