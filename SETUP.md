@@ -1,26 +1,40 @@
-# Setup Guide
+# 🛠 Setup Guide
 
-This guide explains how to set up and run the Spy Web application.
+This guide explains how to set up and run the **Spy Web** application.
 
-## 1. Authentication Configuration
+---
 
-For the authentication to work properly, you have two options:
+## Prerequisites
 
-### Option A: Discord OAuth (Production/Full local)
-You need to specify `DiscordOptions` in `backend/Spy.WepApi/appsettings.json`.
+Before you begin, ensure you have the following installed:
 
-1. Visit [Discord Developer Portal](https://discord.com/developers/applications).
+| Requirement | Version |
+| :--- | :--- |
+| **.NET SDK** | 10.0+ |
+| **Node.js** | 20.x or 22.x (LTS) |
+| **Docker** | Desktop or Engine with Compose |
+| **Package Manager** | npm (comes with Node.js) |
+
+---
+
+##  1. Authentication Configuration
+
+For authentication to work, choose one of the following options:
+
+### Option A: Discord OAuth (Production / Full Local)
+Required for testing the real login flow.
+
+1. Visit the [Discord Developer Portal](https://discord.com/developers/applications).
 2. Create a new application.
 3. Go to **OAuth2** → **General**.
-4. In the **Redirects** section, add your redirect URI (e.g., `http://localhost:5144/signin-discord`).
-5. Copy **Client ID** and **Client Secret**.
-6. Update `appsettings.json`:
+4. In the **Redirects** section, add: `http://localhost:5144/signin-discord`.
+5. Copy your **Client ID** and **Client Secret**.
+6. Update `backend/Spy.WebApi/appsettings.json`:
    ```json
    "DiscordOptions": {
      "ClientId": "YOUR_CLIENT_ID",
      "ClientSecret": "YOUR_CLIENT_SECRET"
    }
-   ```
 
 ### Option B: Development Auth (Local Debug only)
 If you want to skip Discord setup for local development:
@@ -30,10 +44,6 @@ If you want to skip Discord setup for local development:
 ---
 
 ## 2. Running Locally
-
-### Prerequisites
-- .NET 10 SDK
-- Node.js & npm
 
 ### Steps
 1. **Backend:**
