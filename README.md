@@ -14,7 +14,7 @@ Play it now: [**dota-2-spy.ru**](https://dota-2-spy.ru/games)
 ## Quick Start
 To get a local copy up and running, please follow the steps in our [**SETUP.md**](SETUP.md) guide.
 
-## 🛠 Tech Stack
+## Tech Stack
 - **Backend:** .NET 10 (C#)
 - **Frontend:** Vue 3 + Vite + TypeScript
 
