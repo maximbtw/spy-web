@@ -181,7 +181,7 @@ async function handleCancel(): Promise<void> {
   position: absolute;
   top: 0;
   right: 0;
-  transform: translate(20%, -40%);
+  transform: translate(37%, -40%);
 
   padding: 4px 8px;
   border-radius: 20px;
