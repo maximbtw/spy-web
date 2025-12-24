@@ -1,5 +1,6 @@
 ﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -131,7 +132,7 @@ internal class GameModifierStartRoundHandler : GameModifierHandlerBase
         int minRequiredPlayers = game.Settings.SpiesCount * 2 + 1;
         if (game.Players.Count < minRequiredPlayers)
         {
-            await SendValidationErrorToCaller($"Not enough players to start the game. Minimum required: {minRequiredPlayers}");
+            await SendValidationErrorToCaller(string.Format(Res.Error_NotEnoughPlayers, minRequiredPlayers));
             return false;
         }
 

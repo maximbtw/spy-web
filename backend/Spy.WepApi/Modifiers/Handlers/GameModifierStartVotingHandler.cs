@@ -1,5 +1,6 @@
 ﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -46,7 +47,7 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
 
             if (game.Vote != null)
             {
-                await LogInvalidGameStateAndNotify(game, "Voting is already in process");
+                await LogInvalidGameStateAndNotify(game, "Voting is already in proces");
                 return;
             }
 

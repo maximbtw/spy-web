@@ -1,4 +1,5 @@
 ﻿using Spy.WepApi.Models;
+using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 
 namespace Spy.WepApi.Modifiers.Handlers.InternalHandlers;
@@ -53,25 +54,14 @@ internal class GameModifierInternalFinishRoundHandler
     {
         return outcome switch
         {
-            GameRoundOutcome.CiviliansWonSpyFound =>
-                "VICTORY! The Spy was exposed.",
+            GameRoundOutcome.CiviliansWonSpyFound => Res.GameRoundOutcome_VictorySpyExposed,
+            GameRoundOutcome.CiviliansWonSpiesFailedGuess => Res.GameRoundOutcome_VictorySpyGuessedWrong,
+            GameRoundOutcome.SpiesWonTargetGuessed => Res.GameRoundOutcome_DefeatSpyGuessedTarget,
+            GameRoundOutcome.SpiesWonTimeExpired => Res.GameRoundOutcome_DefeatTimeRanOut,
+            GameRoundOutcome.SpiesWonVotesExhausted => Res.GameRoundOutcome_DefeatNoVotesLeft,
+            GameRoundOutcome.SpiesWonCivilianWasEliminated => Res.GameRoundOutcome_DefeatCivilianEliminated,
 
-            GameRoundOutcome.CiviliansWonSpiesFailedGuess =>
-                "VICTORY! The Spy guessed wrong.",
-
-            GameRoundOutcome.SpiesWonTargetGuessed =>
-                "DEFEAT! The Spy guessed the target.",
-
-            GameRoundOutcome.SpiesWonTimeExpired =>
-                "DEFEAT! Time ran out.",
-
-            GameRoundOutcome.SpiesWonVotesExhausted =>
-                "DEFEAT! No votes left.",
-
-            GameRoundOutcome.SpiesWonCivilianWasEliminated =>
-                "DEFEAT! A civilian was eliminated.",
-
-            _ => "Round ended."
+            _ => throw new NotImplementedException()
         };
     }
 
