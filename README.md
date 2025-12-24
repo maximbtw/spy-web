@@ -24,7 +24,6 @@ To get a local copy up and running, please follow the steps in our [**SETUP.md**
 ---
 
 ## Roadmap
-- [ ] **Multi-language Support:** Localization for different regions.
 - [ ] **Custom Game Packs:** Tools for users to create their own packs.
 - [ ] **Theming:** Dark/Light mode and Dota-inspired visual skins.
 - [ ] **Spectator Mode:** Watch the drama unfold without participating.
