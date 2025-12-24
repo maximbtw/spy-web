@@ -1,68 +1,75 @@
-# Quick Setup Guide
+# Setup Guide
 
-## 1. Discord OAuth Configuration
+This guide explains how to set up and run the Spy Web application.
 
-1. Visit https://discord.com/developers/applications
-2. Create a new application
-3. Go to **OAuth2** → **General**
-4. In **Redirects** section, add the following redirect URI:
-   - `http://localhost:5144/api/auth/callback`
-   - (If using HTTPS, also add: `https://localhost:7039/api/auth/callback`)
-5. **Important**: Make sure the redirect URI matches EXACTLY (including http/https and port)
-6. Copy **Client ID** and **Client Secret**
+## 1. Authentication Configuration
 
-## 2. Backend Configuration
+For the authentication to work properly, you have two options:
 
-Edit `backend/Spy.WepApi/appsettings.json`:
+### Option A: Discord OAuth (Production/Full local)
+You need to specify `DiscordOptions` in `backend/Spy.WepApi/appsettings.json`.
 
-```json
-{
-  "Discord": {
-    "ClientId": "YOUR_CLIENT_ID_HERE",
-    "ClientSecret": "YOUR_CLIENT_SECRET_HERE"
-  }
-}
-```
+1. Visit [Discord Developer Portal](https://discord.com/developers/applications).
+2. Create a new application.
+3. Go to **OAuth2** → **General**.
+4. In the **Redirects** section, add your redirect URI (e.g., `http://localhost:5144/signin-discord`).
+5. Copy **Client ID** and **Client Secret**.
+6. Update `appsettings.json`:
+   ```json
+   "DiscordOptions": {
+     "ClientId": "YOUR_CLIENT_ID",
+     "ClientSecret": "YOUR_CLIENT_SECRET"
+   }
+   ```
 
-## 3. Run the Application
+### Option B: Development Auth (Local Debug only)
+If you want to skip Discord setup for local development:
+- Set `VITE_AUTH_TYPE=dev` in your `frontend/.env` file.
+- **Note:** This will only work locally under debugging.
 
-### Option 1: Automatic Startup (Recommended)
+---
 
-Run both backend and frontend together:
+## 2. Running Locally
 
-```bash
-# From project root
-npm install  # Install concurrently if not already installed
-cd frontend && npm install && cd ..  # Install frontend dependencies
-npm run dev  # Start both servers
-```
+### Prerequisites
+- .NET 10 SDK
+- Node.js & npm
 
-This will automatically start:
-- Backend on `http://localhost:5144`
-- Frontend on `http://localhost:5173`
+### Steps
+1. **Backend:**
+   ```bash
+   cd backend/Spy.WepApi
+   dotnet restore
+   dotnet run
+   ```
+   The backend will start on `http://localhost:5144`.
 
-### Option 2: Manual Startup
+2. **Frontend:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   The frontend will be available at `http://localhost:5173`.
 
-**Terminal 1 - Backend:**
-```bash
-cd backend/Spy.WepApi
-dotnet restore
-dotnet run
-```
+---
 
-Backend will start on: `http://localhost:5144`
+## 3. Running with Docker
 
-**Note:** Backend and frontend run independently. For the best development experience, use Option 1 to run both servers simultaneously.
+### Prerequisites
+- Docker and Docker Compose
 
-**Terminal 2 - Frontend (if not auto-started):**
-```bash
-cd frontend
-npm install
-npm run dev
-```
+### Steps
+1. Create a `.env` file in the root directory and provide the necessary environment variables (see `docker-compose.yml` for required variables like `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `WEB_URL`).
+2. Run the following command from the project root:
+   ```bash
+   docker-compose up --build
+   ```
+3. The application will be accessible based on your `nginx-proxy` configuration. By default, the frontend is mapped to port `8081` on the host.
 
-Frontend will start on: `http://localhost:5173`
+---
 
 ## 4. Access the Application
 
-Open your browser and navigate to: `http://localhost:5173`
+- Local development: `http://localhost:5173`
+- Docker: `http://localhost:8081` (or via proxy)
