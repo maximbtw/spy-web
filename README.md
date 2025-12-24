@@ -31,4 +31,4 @@ To get a local copy up and running, please follow the steps in our [**SETUP.md**
 - [ ] **Statistics:** Track your "Spy" win rate.
 
 ## License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the License - see the [LICENSE](LICENSE) file for details.
