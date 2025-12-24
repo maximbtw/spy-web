@@ -10,5 +10,5 @@ You can check out the deployed version of the application here: [https://dota-2-
 ## Future Plans (Roadmap)
 - **Multi-language Support:** Localization for different languages.
 - **Color Themes:** Support for various visual themes (dark, light, etc.).
-- **New Game Packs:** Adding more word packs and categories for the game.
+- **New Game Packs:** Adding more themed packs and categories for the game.
 - **Spectator Mode:** Ability to join and watch games as a spectator.
