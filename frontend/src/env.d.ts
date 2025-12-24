@@ -1,5 +1,14 @@
+/// <reference types="vite/client" />
 
 import type { DefineComponent } from 'vue'
+
+interface ImportMetaEnv {
+    readonly VITE_AUTH_TYPE: string;
+}
+
+interface ImportMeta {
+    readonly env: ImportMetaEnv;
+}
 
 declare module '*.vue' {
     const component: DefineComponent<{}, {}, any>
