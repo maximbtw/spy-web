@@ -9,11 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Compile Update="Resources\SharedResources.Designer.cs">
-            <DesignTime>True</DesignTime>
-            <AutoGen>True</AutoGen>
-            <DependentUpon>SharedResources.resx</DependentUpon>
-        </Compile>
         <Compile Update="Resources\Res.Designer.cs">
           <DesignTime>True</DesignTime>
           <AutoGen>True</AutoGen>
