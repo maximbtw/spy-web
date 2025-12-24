@@ -7,7 +7,7 @@
         confirm: 'Подтвердить'
     },
     app: {
-        subtitle: 'Игра в жанре социальной дедукции',
+        subtitle: 'мастерская обмана',
     },
     login: {
         loginWithDiscord: 'Войти через Discord',
@@ -22,7 +22,7 @@
         spiesCount: 'Количество шпионов',
         voteCount: 'Голосов у игрока',
         dataPuck: 'Набор данных',
-        entitiesCount: 'Количество сущностей',
+        entitiesCount: 'Число объектов',
     },
     game: {
         notFound: 'Игра не найдена',
