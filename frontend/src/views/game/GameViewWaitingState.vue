@@ -8,7 +8,7 @@
         </button>
       </div>
 
-      <p class="status-text">Waiting for players
+      <p class="status-text">{{$t('game.waitingForPlayers')}}
         <span class="dots">{{ dots }}</span>
       </p>
 
@@ -24,12 +24,12 @@
             variant="text"
             class="btn-secondary"
             @click="handleCancel"
-        >back</v-btn>
+        >{{$t('common.back')}}</v-btn>
         <v-btn
             class="btn-primary"
             @click="handleStartRound"
             :disabled="!viewModel.me!.isHost"
-        >start game</v-btn>
+        >{{$t('game.startGame')}}</v-btn>
       </div>
 
     </main>

@@ -1,7 +1,7 @@
 ﻿<template>
   <div v-if="viewModel.isTargetSelected" class="modal-overlay">
     <div class="modal">
-      <h2 class="modal-title">CONFIRM TARGET SELECTION</h2>
+      <h2 class="modal-title">{{$t('game.confirmTargetTitle')}}</h2>
       <Dota2HeroListCard
           class="target-hero-card"
           :key="viewModel.selectedDota2Hero.id"
@@ -9,8 +9,8 @@
           :spy-mode="false"/>
 
       <div class="modal-actions">
-        <v-btn class="btn-secondary" variant="flat" @click="handleBack">back</v-btn>
-        <v-btn class="btn-primary" variant="elevated" @click="handleConfirm">confirm</v-btn>
+        <v-btn class="btn-secondary" variant="flat" @click="handleBack">{{$t('common.back')}}</v-btn>
+        <v-btn class="btn-primary" variant="elevated" @click="handleConfirm">{{$t('common.confirm')}}</v-btn>
       </div>
     </div>
   </div>

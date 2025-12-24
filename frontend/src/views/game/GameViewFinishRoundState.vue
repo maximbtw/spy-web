@@ -34,7 +34,7 @@
             </div>
 
             <div class="score-segment">
-              <span class="score-label">Was</span>
+              <span class="score-label">{{$t('game.was')}}</span>
               <span class="score-value was">{{ item.initialPoints }}</span>
             </div>
 
@@ -43,7 +43,7 @@
             </div>
 
             <div class="score-segment">
-              <span class="score-label">Now</span>
+              <span class="score-label">{{$t('game.now')}}</span>
               <span class="score-value now">{{ item.finalPoints }}</span>
             </div>
           </div>
@@ -59,7 +59,7 @@
             @click="handleCancel"
             class="btn-secondary"
         >
-          Leave
+          {{$t('game.leave')}}
         </v-btn>
 
         <v-btn
@@ -71,7 +71,7 @@
             @click="handleStartRound"
             class="btn-primary"
         >
-          Continue
+          {{$t('game.continue')}}
         </v-btn>
       </div>
     </main>

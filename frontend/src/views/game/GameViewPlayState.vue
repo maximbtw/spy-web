@@ -1,12 +1,12 @@
 ﻿<template>
   <main class="game-layout">
     <div class="players-section">
-      <h3>Players</h3>
+      <h3>{{$t('game.playersTitle')}}</h3>
       <div class="players-container">
         <div class="player-card-wrapper" v-for="player in viewModel.players" :key="player.userId">
           <PlayerCard :player="player"/>
           <div class="player-points">
-            Points: <span>{{ player.points }}</span>
+            {{$t('game.points')}}: <span>{{ player.points }}</span>
           </div>
           <v-btn
               v-if="player.userId != viewModel.me.userId"
@@ -15,7 +15,7 @@
               class="accuse-btn"
               color="primary"
               variant="text"
-          >Accuse
+          >{{$t('game.accuse')}}
           </v-btn>
         </div>
       </div>
@@ -29,13 +29,13 @@
 
       <div class="role-display" :class="{'is-spy': viewModel.me.isSpy}">
         <h2 class="role-title"  :class="{'is-spy': viewModel.me.isSpy}">
-          <span v-if="viewModel.me.isSpy">YOU ARE THE SPY!</span>
-          <span v-else>target</span>
+          <span v-if="viewModel.me.isSpy">{{$t('game.youAreSpy')}}</span>
+          <span v-else>{{$t('game.target')}}</span>
         </h2>
 
         <div class="role-content">
           <p v-if="viewModel.me.isSpy" class="spy-instruction">
-            Distract the players and hide your identity.
+            {{$t('game.spyInstruction')}}
           </p>
 
           <Dota2HeroListCard

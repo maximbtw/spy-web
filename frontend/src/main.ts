@@ -7,6 +7,7 @@ import App from './App.vue'
 import {createVuetify} from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
+import i18n from './config/i18n'
 
 const vuetify = createVuetify({
     components,
@@ -61,6 +62,7 @@ async function bootstrap() {
 
     app.use(router);
     app.use(vuetify);
+    app.use(i18n);
     app.mount('#app');
 }
 

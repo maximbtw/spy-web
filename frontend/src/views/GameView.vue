@@ -15,8 +15,8 @@
     </div>
 
     <div v-else class="game-container">
-      <h1>Game not found</h1>
-      <v-btn @click="handleBack" color="primary" variant="elevated">Go to Home</v-btn>
+      <h1>{{$t('game.notFound')}}</h1>
+      <v-btn @click="handleBack" color="primary" variant="elevated">{{$t('game.goHome')}}</v-btn>
     </div>
   </div>
 </template>

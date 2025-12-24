@@ -4,7 +4,7 @@
       <div class="avatar-wrapper">
         <img
             :src="player.avatarUrl"
-            alt="Avatar"
+            :alt="avatarAlt"
             class="avatar"
         />
         <v-icon
@@ -21,7 +21,7 @@
       </div>
     </div>
 
-    <img v-if="player.isHost" class="host-badge" :src="star" alt="Host Badge"/>
+    <img v-if="player.isHost" class="host-badge" :src="star" :alt="hostBadgeAlt"/>
   </div>
 
 </template>

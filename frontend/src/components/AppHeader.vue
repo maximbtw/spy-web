@@ -2,20 +2,37 @@
   <header class="page-header" @click.self="scrollToTop">
     <AppTittle class="app-tittle" @click="handleToHomeClick"/>
 
-    <div v-if="authStore.user" class="user-info">
+    <div class="user-info">
+      <v-menu location="bottom">
+        <template #activator="{ props }">
+          <v-btn v-bind="props" variant="text" icon title="{{$t('header.language')}}">
+            <v-icon size="22">mdi-translate</v-icon>
+          </v-btn>
+        </template>
+        <v-list density="compact">
+          <v-list-item @click="changeLang('en')" :active="locale === 'en'">
+            <v-list-item-title>{{$t('header.en')}}</v-list-item-title>
+          </v-list-item>
+          <v-list-item @click="changeLang('ru')" :active="locale === 'ru'">
+            <v-list-item-title>{{$t('header.ru')}}</v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
+
+      <template v-if="authStore.user">
       <img :src="authStore.user.avatarUrl" :alt="authStore.user.username" class="avatar"/>
       <span>{{ authStore.user.username }}</span>
 
       <v-btn
           @click="handleLogout"
           class="logout-btn"
-          title="Logout"
+          :title="$t('common.logout')"
           icon
           variant="text"
       >
         <v-icon size="24">mdi-logout</v-icon>
       </v-btn>
-
+      </template>
     </div>
   </header>
 </template>
@@ -24,8 +41,12 @@
 import {useAuthStore} from "../stores/authStore.ts";
 import AppTittle from "./AppTittle.vue";
 import router from "../config/router.ts";
+import {useI18n} from 'vue-i18n'
+import {setLocale} from '../config/i18n'
 
 const authStore = useAuthStore()
+
+const { locale } = useI18n()
 
 async function handleToHomeClick() {
   await router.push({ name: 'Games' })
@@ -40,6 +61,12 @@ function scrollToTop() {
     top: 0,
     behavior: 'smooth'
   });
+}
+
+function changeLang(l: 'en' | 'ru') {
+  if (locale.value !== l) {
+    setLocale(l)
+  }
 }
 </script>
 
