@@ -45,7 +45,15 @@
         voteSubmitted: 'Голос принят!',
         confirmTargetTitle: 'Подтвердите выбор цели',
         accused: 'согласны',
-        rejected: 'против'
+        rejected: 'против',
+        outcome: {
+            CiviliansWonSpyFound: 'ПОБЕДА! Шпион разоблачен',
+            CiviliansWonSpiesFailedGuess: 'ПОБЕДА! Шпион выбрал неверную цель',
+            SpiesWonTargetGuessed: 'ПОРАЖЕНИЕ! Шпион вычислил цель',
+            SpiesWonTimeExpired: 'ПОРАЖЕНИЕ! Время вышло',
+            SpiesWonVotesExhausted: 'ПОРАЖЕНИЕ! Попытки голосования исчерпаны',
+            SpiesWonCivilianWasEliminated: 'ПОРАЖЕНИЕ! Был исключен невиновный'
+        }
     },
     chat: {
         general: 'Общий',

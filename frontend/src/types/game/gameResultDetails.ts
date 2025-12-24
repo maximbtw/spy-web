@@ -1,5 +1,7 @@
-﻿export interface GameResultDetails {
-    resultMessage: string
+﻿import {GameRoundOutcome} from "./gameRoundOutcome.ts";
+
+export interface GameResultDetails {
+    outcome: GameRoundOutcome
     items: GameResultDetailsItem[]
 }
 

@@ -74,22 +74,4 @@
     <data name="Error_GameNotFound" xml:space="preserve">
         <value>Игра не найдена. Проверьте код.</value>
     </data>
-    <data name="GameRoundOutcome_VictorySpyExposed" xml:space="preserve">
-        <value>ПОБЕДА! Шпион разоблачен.</value>
-    </data>
-    <data name="GameRoundOutcome_VictorySpyGuessedWrong" xml:space="preserve">
-        <value>ПОБЕДА! Шпион выбрал неверную цель.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatSpyGuessedTarget" xml:space="preserve">
-        <value>ПОРАЖЕНИЕ! Шпион вычислил цель.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatTimeRanOut" xml:space="preserve">
-        <value>ПОРАЖЕНИЕ! Время на выполнение задачи вышло.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatNoVotesLeft" xml:space="preserve">
-        <value>ПОРАЖЕНИЕ! Попытки голосования исчерпаны.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatCivilianEliminated" xml:space="preserve">
-        <value>ПОРАЖЕНИЕ! Был исключен невиновный.</value>
-    </data>
 </root>

@@ -94,59 +94,5 @@ namespace Spy.WepApi.Resources {
                 return ResourceManager.GetString("Error_SomethingWentWrong", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to DEFEAT! An innocent was eliminated..
-        /// </summary>
-        internal static string GameRoundOutcome_DefeatCivilianEliminated {
-            get {
-                return ResourceManager.GetString("GameRoundOutcome_DefeatCivilianEliminated", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to DEFEAT! No voting attempts remaining..
-        /// </summary>
-        internal static string GameRoundOutcome_DefeatNoVotesLeft {
-            get {
-                return ResourceManager.GetString("GameRoundOutcome_DefeatNoVotesLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to DEFEAT! The Spy identified the target..
-        /// </summary>
-        internal static string GameRoundOutcome_DefeatSpyGuessedTarget {
-            get {
-                return ResourceManager.GetString("GameRoundOutcome_DefeatSpyGuessedTarget", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to DEFEAT! Time has run out..
-        /// </summary>
-        internal static string GameRoundOutcome_DefeatTimeRanOut {
-            get {
-                return ResourceManager.GetString("GameRoundOutcome_DefeatTimeRanOut", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to VICTORY! The Spy has been exposed..
-        /// </summary>
-        internal static string GameRoundOutcome_VictorySpyExposed {
-            get {
-                return ResourceManager.GetString("GameRoundOutcome_VictorySpyExposed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to VICTORY! The Spy chose the wrong target..
-        /// </summary>
-        internal static string GameRoundOutcome_VictorySpyGuessedWrong {
-            get {
-                return ResourceManager.GetString("GameRoundOutcome_VictorySpyGuessedWrong", resourceCulture);
-            }
-        }
     }
 }

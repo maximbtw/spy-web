@@ -45,7 +45,15 @@
         voteSubmitted: 'Vote submitted!',
         confirmTargetTitle: 'Confirm Target Selection',
         accused: 'accused',
-        rejected: 'rejected'
+        rejected: 'rejected',
+        outcome: {
+            CiviliansWonSpyFound: 'VICTORY! The Spy has been exposed',
+            CiviliansWonSpiesFailedGuess: 'VICTORY! The Spy chose the wrong target',
+            SpiesWonTargetGuessed: 'DEFEAT! The Spy identified the target',
+            SpiesWonTimeExpired: 'DEFEAT! Time has run out',
+            SpiesWonVotesExhausted: 'DEFEAT! No voting attempts remaining',
+            SpiesWonCivilianWasEliminated: 'DEFEAT! An innocent was eliminated'
+        }
     },
     chat: {
         general: 'General',

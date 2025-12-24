@@ -1,5 +1,4 @@
 ﻿using Spy.WepApi.Models;
-using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 
 namespace Spy.WepApi.Modifiers.Handlers.InternalHandlers;
@@ -15,7 +14,7 @@ internal class GameModifierInternalFinishRoundHandler
         
         game.RoundDetails = new GameRoundResultDetails
         {
-            ResultMessage = CreateResultMessage(outcome)
+            Outcome = outcome
         };
 
         foreach (GamePlayer player in game.Players)
@@ -48,21 +47,6 @@ internal class GameModifierInternalFinishRoundHandler
         }
         
         return true;
-    }
-
-    private string CreateResultMessage(GameRoundOutcome outcome)
-    {
-        return outcome switch
-        {
-            GameRoundOutcome.CiviliansWonSpyFound => Res.GameRoundOutcome_VictorySpyExposed,
-            GameRoundOutcome.CiviliansWonSpiesFailedGuess => Res.GameRoundOutcome_VictorySpyGuessedWrong,
-            GameRoundOutcome.SpiesWonTargetGuessed => Res.GameRoundOutcome_DefeatSpyGuessedTarget,
-            GameRoundOutcome.SpiesWonTimeExpired => Res.GameRoundOutcome_DefeatTimeRanOut,
-            GameRoundOutcome.SpiesWonVotesExhausted => Res.GameRoundOutcome_DefeatNoVotesLeft,
-            GameRoundOutcome.SpiesWonCivilianWasEliminated => Res.GameRoundOutcome_DefeatCivilianEliminated,
-
-            _ => throw new NotImplementedException()
-        };
     }
 
     private void CalculatePoints(Game game, GamePlayer player, GameRoundOutcome outcome)

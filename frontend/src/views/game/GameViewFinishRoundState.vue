@@ -2,7 +2,7 @@
   <div class="modal-overlay">
     <main class="modal">
       <h1 class="summary-title">
-        {{ viewModel.roundDetails?.resultMessage }}
+        {{ $t(`game.outcome.${GameRoundOutcome[viewModel.roundDetails!.outcome]}`) }}
       </h1>
 
       <div class="players-grid">
@@ -83,6 +83,7 @@ import { useGameViewModel } from "../../viewModels/gameViewModel.ts";
 import { useGameStore } from "../../stores/gameStore.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
 import { computed } from "vue";
+import { GameRoundOutcome } from "../../types/game/gameRoundOutcome.ts";
 
 const gameStore = useGameStore();
 const viewModel = useGameViewModel();

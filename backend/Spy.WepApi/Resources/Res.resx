@@ -69,22 +69,4 @@
     <data name="Error_GameNotFound" xml:space="preserve">
         <value>Game not found. Check the code.</value>
     </data>
-    <data name="GameRoundOutcome_VictorySpyExposed" xml:space="preserve">
-        <value>VICTORY! The Spy has been exposed.</value>
-    </data>
-    <data name="GameRoundOutcome_VictorySpyGuessedWrong" xml:space="preserve">
-        <value>VICTORY! The Spy chose the wrong target.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatSpyGuessedTarget" xml:space="preserve">
-        <value>DEFEAT! The Spy identified the target.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatTimeRanOut" xml:space="preserve">
-        <value>DEFEAT! Time has run out.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatNoVotesLeft" xml:space="preserve">
-        <value>DEFEAT! No voting attempts remaining.</value>
-    </data>
-    <data name="GameRoundOutcome_DefeatCivilianEliminated" xml:space="preserve">
-        <value>DEFEAT! An innocent was eliminated.</value>
-    </data>
 </root>
