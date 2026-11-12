@@ -1,20 +1,22 @@
 ﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierDisconnectHandler : GameModifierHandlerBase
+internal class GameModifierDisconnectHandler(
+    GameModifierHub hub,
+    ISessionService sessionService,
+    IGameService gameService,
+    IGameLockProvider gameLockProvider,
+    ILogger<GameModifierDisconnectHandler> logger) : GameModifierHandlerBase(
+    hub,
+    sessionService,
+    gameService,
+    gameLockProvider,
+    logger)
 {
-    internal GameModifierDisconnectHandler(
-        GameModifierHub hub,
-        ISessionService sessionService, 
-        IGameService gameService, 
-        IGameLockProvider gameLockProvider,
-        ILogger<GameModifierDisconnectHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
-    {
-    }
-    
     internal async Task Disconnect()
     {
         User? user = await GetUserOrNull();
@@ -28,7 +30,13 @@ internal class GameModifierDisconnectHandler : GameModifierHandlerBase
         {
             await using (await this.GameLockProvider.AcquireLock(gameId))
             {
-                Game game = this.GameService.Get(gameId).Value!;
+                Result<Game> result = GameService.Get(gameId);
+                if (!result.IsSuccess)
+                {
+                    continue;
+                }
+
+                Game game = result.Value!;
 
                 this.InternalModifier.RemovePlayer(game, user.UserId);
 

@@ -1,56 +1,60 @@
-﻿using Quartz;
+using Quartz;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Jobs;
 
-public class GameDeleterJob : IJob
+public class GameDeleterJob(
+    IGameService gameService,
+    IGameLockProvider gameLockProvider,
+    ILogger<GameDeleterJob> logger) : IJob
 {
     private const int InactiveMinutesToDelete = 30;
-    
-    private readonly IGameService _gameService;
-    private readonly IGameLockProvider _gameLockProvider;
-    private readonly ILogger<GameDeleterJob> _logger;
 
-    public GameDeleterJob(IGameService gameService, IGameLockProvider gameLockProvider, ILogger<GameDeleterJob> logger)
-    {
-        _gameService = gameService;
-        _gameLockProvider = gameLockProvider;
-        _logger = logger;
-    }
-    
     public async ValueTask Execute(
         IJobExecutionContext context,
-        CancellationToken cancellationToken = new())
+        CancellationToken cancellationToken = default)
     {
         try
         {
-            await ExecuteCore(context);
+            await ExecuteCore(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error occurred while executing GameDeleterJob");
+            logger.LogError(ex, "Error occurred while executing GameDeleterJob");
         }
     }
 
-    private Task ExecuteCore(IJobExecutionContext context)
+    private async Task ExecuteCore(CancellationToken cancellationToken)
     {
-        DateTime now  = DateTime.UtcNow;
+        DateTime now = DateTime.UtcNow;
+        string[] gameIds = gameService.GetAll()
+            .Where(game => IsInactive(game, now))
+            .Select(game => game.Id)
+            .ToArray();
 
-        IEnumerable<string> gameIds = _gameService
-            .GetAll()
-            .Where(x => x.State != GameState.InProgress)
-            .Where(x => (now - x.UpdatedAt).TotalMinutes > InactiveMinutesToDelete)
-            .Where(x => x.Players.Count(p => p.IsConnected) == 0)
-            .Select(x => x.Id);
-        
         foreach (string gameId in gameIds)
         {
-            _gameService.Delete(gameId);
-            _gameLockProvider.RemoveLock(gameId);
+            cancellationToken.ThrowIfCancellationRequested();
+            await using (await gameLockProvider.AcquireLock(gameId))
+            {
+                Result<Game> result = gameService.Get(gameId);
+                bool shouldDelete = result.IsSuccess && IsInactive(result.Value!, DateTime.UtcNow);
+                if (shouldDelete)
+                {
+                    gameService.Delete(gameId);
+                }
+            }
         }
-        
-        return Task.CompletedTask;
     }
+
+    private static bool IsInactive(Game game, DateTime now) =>
+        game.State != GameState.InProgress
+        && now - game.UpdatedAt > TimeSpan.FromMinutes(InactiveMinutesToDelete)
+        && game.Players.All(player => !player.IsConnected);
 }

@@ -2,7 +2,5 @@
 
 public interface IGameLockProvider
 {
-    Task<IAsyncDisposable> AcquireLock(string gameId);
-    
-    void RemoveLock(string gameId);
+    public Task<IAsyncDisposable> AcquireLock(string gameId);
 }

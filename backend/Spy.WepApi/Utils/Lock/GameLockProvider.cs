@@ -1,51 +1,40 @@
-﻿using System.Collections.Concurrent;
-
-namespace Spy.WepApi.Utils.Lock;
+﻿namespace Spy.WepApi.Utils.Lock;
 
 public class GameLockProvider : IGameLockProvider
 {
-    private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
+    private readonly System.Threading.Lock _syncRoot = new();
+    private readonly Dictionary<string, GameLockEntry> _locks = new();
 
     public async Task<IAsyncDisposable> AcquireLock(string gameId)
     {
-        SemaphoreSlim semaphore = _locks.GetOrAdd(
-            gameId,
-            _ => new SemaphoreSlim(1, 1)
-        );
-
-        await semaphore.WaitAsync().ConfigureAwait(false);
-
-        return new AsyncReleaser(semaphore);
-    }
-
-    public void RemoveLock(string gameId)
-    {
-        if (_locks.TryRemove(gameId, out SemaphoreSlim? semaphore))
+        GameLockEntry entry;
+        lock (_syncRoot)
         {
-            semaphore.Dispose();
-        }
-    }
-
-    private sealed class AsyncReleaser : IAsyncDisposable
-    {
-        private readonly SemaphoreSlim _semaphore;
-        private bool _released;
-
-        public AsyncReleaser(SemaphoreSlim semaphore)
-        {
-            _semaphore = semaphore;
-        }
-
-        public ValueTask DisposeAsync()
-        {
-            if (_released)
+            if (!_locks.TryGetValue(gameId, out GameLockEntry? existing))
             {
-                return ValueTask.CompletedTask;
+                existing = new GameLockEntry();
+                _locks.Add(gameId, existing);
             }
 
-            _released = true;
-            _semaphore.Release();
-            return ValueTask.CompletedTask;
+            entry = existing;
+            entry.ReferenceCount++;
+        }
+
+        await entry.Semaphore.WaitAsync().ConfigureAwait(false);
+        return new GameLockLease(() => Release(gameId, entry));
+    }
+
+    private void Release(string gameId, GameLockEntry entry)
+    {
+        lock (_syncRoot)
+        {
+            entry.Semaphore.Release();
+            entry.ReferenceCount--;
+            if (entry.ReferenceCount == 0)
+            {
+                _locks.Remove(gameId);
+                entry.Semaphore.Dispose();
+            }
         }
     }
 }
