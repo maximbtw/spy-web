@@ -96,7 +96,7 @@ function handleLogin(): void {
 }
 
 .telegram-button:hover {
-  background: linear-gradient(135deg, var(#0099dd) 0%, var(#0077bb) 100%);
+  background: linear-gradient(135deg, #0099dd 0%, #0077bb 100%);
   transform: translateY(-2px);
 }
 

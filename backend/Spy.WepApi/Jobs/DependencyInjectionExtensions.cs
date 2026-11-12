@@ -11,7 +11,7 @@ public static class DependencyInjectionExtensions
             q.ScheduleJob<GameDeleterJob>(trigger => trigger
                 .WithIdentity(nameof(GameDeleterJob))
                 .StartNow()
-                .WithSimpleSchedule(x => x.WithIntervalInMinutes(30).RepeatForever())
+                .WithSimpleSchedule(x => x.WithInterval(TimeSpan.FromMinutes(30)).RepeatForever())
             );
         });
         

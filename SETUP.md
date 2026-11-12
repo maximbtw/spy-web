@@ -10,8 +10,8 @@ Before you begin, ensure you have the following installed:
 
 | Requirement | Version |
 | :--- | :--- |
-| **.NET SDK** | 10.0+ |
-| **Node.js** | 20.x or 22.x (LTS) |
+| **.NET SDK** | 10.0 (stable) |
+| **Node.js** | 22.12+ or 24.x (LTS) |
 | **Docker** | Desktop or Engine with Compose |
 | **Package Manager** | npm (comes with Node.js) |
 

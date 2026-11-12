@@ -19,8 +19,10 @@ public class GameDeleterJob : IJob
         _gameLockProvider = gameLockProvider;
         _logger = logger;
     }
-
-    public async Task Execute(IJobExecutionContext context)
+    
+    public async ValueTask Execute(
+        IJobExecutionContext context,
+        CancellationToken cancellationToken = new())
     {
         try
         {

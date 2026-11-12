@@ -34,7 +34,7 @@ const loadingStore = useLoadingStore();
 </script>
 
 <style>
-.app-global-overlay :deep(.v-overlay__scrim) {
+.app-global-overlay .v-overlay__scrim {
   backdrop-filter: blur(4px);
   transition: backdrop-filter 0.3s ease-in-out;
 }

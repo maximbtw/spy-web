@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="scroll-pointer">▼</div>
   <div class="scroll-container">
     <div class="icon-scroll">
@@ -29,7 +29,7 @@ const heroes = Array.from({length: 120}, (_, i) => i)
   border-radius: 12px;
   padding: 8px;
   margin-bottom: 12px;
-  box-shadow: 0 4px 15px var(rgba(0, 0, 0, 0.1)), inset 0 1px 0 var(rgba(0, 0, 0, 0.08)), inset 0 0 20px var(rgba(0, 0, 0, 0.05));
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(0, 0, 0, 0.08), inset 0 0 20px rgba(0, 0, 0, 0.05);
   overflow: hidden;
   position: relative;
   background:
@@ -74,12 +74,12 @@ const heroes = Array.from({length: 120}, (_, i) => i)
 
 .icon-scroll::before {
   left: 0;
-  background: linear-gradient(to right, var(rgba(26, 26, 26, 1)), transparent);
+  background: linear-gradient(to right, rgba(26, 26, 26, 1), transparent);
 }
 
 .icon-scroll::after {
   right: 0;
-  background: linear-gradient(to left, var(rgba(26, 26, 26, 1)), transparent);
+  background: linear-gradient(to left, rgba(26, 26, 26, 1), transparent);
 }
 
 .icon-scroll-track {
