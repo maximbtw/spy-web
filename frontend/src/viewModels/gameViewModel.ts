@@ -24,7 +24,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     const isInProgress = computed(() => game.value?.state === GameState.InProgress)
     const isRoundFinished = computed(() => game.value?.state === GameState.RoundFinished)
 
-    const isVoting = computed(() => isInProgress && vote.value !== null)
+    const isVoting = computed(() => isInProgress.value && vote.value != null)
     const isTargetSelected = computed(() => selectedTargetId.value != null)
 
     // -----------------------------
@@ -63,8 +63,11 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Голосование
     // -----------------------------
-    const canVote = computed(() => me.value?.voteCount < settings.value?.voteCount! && !isVoting.value)
-    const meVoted = computed(() => isVoting && vote.value?.agreeingUserIds.includes(me.value.userId))
+    const canVote = computed(() => isInProgress.value && me.value?.isConnected && !me.value?.isEliminated
+        && me.value?.voteCount < settings.value?.voteCount! && !isVoting.value)
+    const meVoted = computed(() => isVoting.value && !!me.value && (
+        vote.value?.agreeingUserIds.includes(me.value.userId)
+        || vote.value?.disagreeingUserIds.includes(me.value.userId)))
     const maxVoteAgreeingCount = computed(() => {
         const activePlayers = game.value?.players.filter(x=>!x.isEliminated).length!;
         const spiesInGame = settings.value?.spiesCount! - (game.value?.players.length! - activePlayers);

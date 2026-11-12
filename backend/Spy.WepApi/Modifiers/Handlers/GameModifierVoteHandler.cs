@@ -1,21 +1,22 @@
-﻿using Spy.WepApi.Interfaces;
+using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierVoteHandler : GameModifierHandlerBase
+internal class GameModifierVoteHandler(
+    GameModifierHub hub,
+    ISessionService sessionService,
+    IGameService gameService,
+    IGameLockProvider gameLockProvider,
+    ILogger<GameModifierVoteHandler> logger) : GameModifierHandlerBase(
+    hub,
+    sessionService,
+    gameService,
+    gameLockProvider,
+    logger)
 {
-    internal GameModifierVoteHandler(
-        GameModifierHub hub,
-        ISessionService sessionService, 
-        IGameService gameService, 
-        IGameLockProvider gameLockProvider,
-        ILogger<GameModifierVoteHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
-    {
-    }
-
     internal async Task Vote(string gameId, bool agreeWithVote)
     {
         User? user = await GetUserOrNull();
@@ -33,9 +34,40 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             } 
             
             Game game = getResult.Value!;
-            if (game.Vote == null)
+            GameVote? vote = game.Vote;
+            bool votingIsActive = game.State == GameState.InProgress && vote != null;
+            if (!votingIsActive || vote == null)
             {
-                await LogInvalidGameStateAndNotify(game, "No vote found!");
+                await SendValidationErrorToCaller("No active vote found.");
+                return;
+            }
+
+            GamePlayer? player = game.Players.FirstOrDefault(x => x.UserId == user.UserId);
+            bool canParticipate = player is { IsEliminated: false, IsConnected: true } && player.UserId != vote.TargetUserId;
+            if (!canParticipate)
+            {
+                await SendValidationErrorToCaller("Player cannot participate in this vote.");
+                return;
+            }
+
+            bool alreadyVoted = vote.AgreeingUserIds.Contains(user.UserId) || vote.DisagreeingUserIds.Contains(user.UserId);
+            if (alreadyVoted)
+            {
+                await SendValidationErrorToCaller("Player has already voted.");
+                return;
+            }
+
+            bool voteExpired = DateTime.UtcNow - vote.StartedAt >= TimeSpan.FromSeconds(15);
+            if (voteExpired)
+            {
+                await SendValidationErrorToCaller("Voting has ended.");
+                return;
+            }
+
+            GamePlayer? targetPlayer = game.Players.FirstOrDefault(x => x.UserId == vote.TargetUserId);
+            if (targetPlayer is not { IsEliminated: false })
+            {
+                await SendValidationErrorToCaller("Voting target is no longer available.");
                 return;
             }
             
@@ -44,11 +76,11 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
 
             if (agreeWithVote)
             {
-                game.Vote.AgreeingUserIds.Add(user.UserId);   
+                vote.AgreeingUserIds.Add(user.UserId);
             }
             else
             {
-                game.Vote.DisagreeingUserIds.Add(user.UserId);  
+                vote.DisagreeingUserIds.Add(user.UserId);
             }
             
             int activePlayers = game.Players.Count(x => !x.IsEliminated);
@@ -57,17 +89,17 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             int agreeingPlayersCountToCaught = activePlayers - spiesInGame;
             int disagreeingPlayersCountToReject = game.Settings.SpiesCount;
             
-            GamePlayer targetPlayer = game.Players.First(x => x.UserId == game.Vote.TargetUserId);
-            if (game.Vote.AgreeingUserIds.Count == agreeingPlayersCountToCaught)
+            if (vote.AgreeingUserIds.Count == agreeingPlayersCountToCaught)
             {
                 targetPlayer.IsEliminated = true;
             }
-            else if (game.Vote.DisagreeingUserIds.Count == disagreeingPlayersCountToReject)
+            else if (vote.DisagreeingUserIds.Count == disagreeingPlayersCountToReject)
             {
                 game.Vote = null;
             }
 
-            bool votesExhausted = game.Vote == null && game.Players.Where(x => !x.IsEliminated)
+            bool votesExhausted = (game.Vote == null || targetPlayer.IsEliminated)
+                && game.Players.Where(x => !x.IsEliminated)
                 .All(x => x.VoteCount == game.Settings.VoteCount);
 
             if (votesExhausted)
@@ -94,6 +126,10 @@ internal class GameModifierVoteHandler : GameModifierHandlerBase
             if (needToCompleteRound)
             {
                 this.InternalModifier.FinishRound(game, outcome);
+            }
+            else if (targetPlayer.IsEliminated)
+            {
+                game.Vote = null;
             }
             
             await UpdateAndNotifyGameUpdated(game);

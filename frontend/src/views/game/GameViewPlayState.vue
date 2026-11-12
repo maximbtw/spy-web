@@ -10,7 +10,7 @@
           </div>
           <v-btn
               v-if="player.userId != viewModel.me.userId"
-              :disabled="!viewModel.canVote"
+              :disabled="!viewModel.canVote || player.isEliminated"
               @click="gameStore.startVoting(player.userId)"
               class="accuse-btn"
               color="primary"

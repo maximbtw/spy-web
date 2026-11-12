@@ -5,19 +5,20 @@ using Spy.WepApi.Utils.Lock;
 
 namespace Spy.WepApi.Modifiers.Handlers;
 
-internal class GameModifierStartVotingHandler : GameModifierHandlerBase
+internal class GameModifierStartVotingHandler(
+    GameModifierHub hub,
+    ISessionService sessionService,
+    IGameService gameService,
+    IGameLockProvider gameLockProvider,
+    ILogger<GameModifierStartVotingHandler> logger) : GameModifierHandlerBase(
+    hub,
+    sessionService,
+    gameService,
+    gameLockProvider,
+    logger)
 {
     private readonly TimeSpan _voteDelay = TimeSpan.FromSeconds(15);
     
-    internal GameModifierStartVotingHandler(
-        GameModifierHub hub,
-        ISessionService sessionService, 
-        IGameService gameService, 
-        IGameLockProvider gameLockProvider,
-        ILogger<GameModifierStartVotingHandler> logger) : base(hub, sessionService, gameService, gameLockProvider, logger)
-    {
-    }
-
     internal async Task StartVoting(string gameId, string targetUserId)
     {
         User? user = await GetUserOrNull();
@@ -37,16 +38,32 @@ internal class GameModifierStartVotingHandler : GameModifierHandlerBase
 
             Game game = getResult.Value!;
             
-            GamePlayer player = game.Players.First(x => x.UserId == user.UserId);
-            if (player.VoteCount == game.Settings.VoteCount)
+            GamePlayer? player = game.Players.FirstOrDefault(x => x.UserId == user.UserId);
+            
+            bool canStartVoting = game.State == GameState.InProgress && player is { IsEliminated: false, IsConnected: true };
+            if (!canStartVoting || player == null)
             {
-                await LogInvalidGameStateAndNotify(game, "Player doesn't have votes.");
+                await SendValidationErrorToCaller("Player cannot start voting in this game.");
+                return;
+            }
+
+            GamePlayer? targetPlayer = game.Players.FirstOrDefault(x => x.UserId == targetUserId);
+            bool validTarget = targetPlayer is { IsEliminated: false } && targetPlayer.UserId != user.UserId;
+            if (!validTarget)
+            {
+                await SendValidationErrorToCaller("Invalid voting target.");
+                return;
+            }
+
+            if (player.VoteCount >= game.Settings.VoteCount)
+            {
+                await SendValidationErrorToCaller("Player doesn't have votes.");
                 return;
             }
 
             if (game.Vote != null)
             {
-                await LogInvalidGameStateAndNotify(game, "Voting is already in process");
+                await SendValidationErrorToCaller("Voting is already in process.");
                 return;
             }
 
