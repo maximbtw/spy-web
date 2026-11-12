@@ -50,7 +50,7 @@
     </div>
 
     <Dota2HeroList
-        :spy-mode="viewModel.me.isSpy"
+        :spy-mode="viewModel.me.isSpy === true"
         class="hero-list-section"
         @selectCard="handleCardSelect"
     ></Dota2HeroList>

@@ -5,10 +5,11 @@
 
     isHost: boolean
     isConnected: boolean
-    isSpy: boolean
+
+    isSpy?: boolean
     isEliminated: boolean
 
     voteCount: number
     points: number
-    spyTargetId: number | null
+    spyTargetId?: number | null
 }

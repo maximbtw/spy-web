@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Spy.WepApi.Hubs;
@@ -57,7 +58,7 @@ public class GameController : ControllerBase
         
         if (createResult.IsSuccess)
         {
-            return Ok(createResult.Value);   
+            return Ok(GameResponse.ForPlayer(createResult.Value!, User.FindFirstValue(ClaimTypes.NameIdentifier)!));
         }
         
         _logger.LogWarning("Failed to create game: {Error}", createResult.Error);

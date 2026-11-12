@@ -76,14 +76,16 @@ internal abstract class GameModifierHandlerBase
     {
         HubCallerContext context = _gameModifierHub.GetCallerContext()!;
 
-        await _gameModifierHub.HubContext.Groups.AddToGroupAsync(context.ConnectionId, game.Id);
+        await _gameModifierHub.HubContext.Groups.AddToGroupAsync(context.ConnectionId,
+            GameNotifications.PlayerGroup(game.Id, context.UserIdentifier!));
     }
 
     protected async Task RemoveUserToGroup(Game game)
     {
         HubCallerContext context = _gameModifierHub.GetCallerContext()!;
 
-        await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId, game.Id);
+        await _gameModifierHub.HubContext.Groups.RemoveFromGroupAsync(context.ConnectionId,
+            GameNotifications.PlayerGroup(game.Id, context.UserIdentifier!));
     }
 
     protected async Task<bool> UpdateAndNotifyGameUpdated(Game game)
@@ -108,7 +110,7 @@ internal abstract class GameModifierHandlerBase
     
     private async Task NotifySubscribers(string @event, Game game)
     {
-        await _gameModifierHub.HubContext.Clients.Group(game.Id).SendAsync(@event, game);
+        await GameNotifications.SendAsync(_gameModifierHub.HubContext, @event, game);
     }
 
     protected async Task LogInvalidGameStateAndNotify(Game game, string error)
