@@ -61,8 +61,8 @@
             class="messages-viewport"
         >
           <div
-              v-for="(msg, index) in generalMessages"
-              :key="'g-' + index"
+              v-for="msg in generalMessages"
+              :key="msg.id"
               class="message-row"
               :class="{ 'is-me': msg.userId === viewModel.me.userId }"
           >
@@ -95,8 +95,8 @@
             class="messages-viewport"
         >
           <div
-              v-for="(msg, index) in secretMessages"
-              :key="'s-' + index"
+              v-for="msg in secretMessages"
+              :key="msg.id"
               class="message-row"
               :class="{ 'is-me': msg.userId === viewModel.me.userId }"
           >
@@ -189,8 +189,8 @@ const unreadGeneral = ref(0)
 const unreadSecret = ref(0)
 const totalUnread = computed(() => unreadGeneral.value + unreadSecret.value)
 
-const prevGeneralLen = ref(0)
-const prevSecretLen = ref(0)
+let prevGeneralIds = new Set(generalMessages.value.map(message => message.id))
+let prevSecretIds = new Set(secretMessages.value.map(message => message.id))
 
 function computeIsNearBottom(el, threshold = 16) {
   if (!el) return true
@@ -249,10 +249,10 @@ function shouldCountUnread(tab) {
 }
 
 
-watch(() => generalMessages.value?.length, async () => {
+watch(() => generalMessages.value.at(-1)?.id, async () => {
   const el = generalContainer.value
-  const newLen = generalMessages.value?.length || 0
-  const inc = Math.max(0, newLen - (prevGeneralLen.value || 0))
+  const inc = generalMessages.value.filter(message => !prevGeneralIds.has(message.id)).length
+  prevGeneralIds = new Set(generalMessages.value.map(message => message.id))
   const prev = el ? el.scrollHeight : 0
   await nextTick()
 
@@ -268,13 +268,12 @@ watch(() => generalMessages.value?.length, async () => {
   if (inc > 0 && shouldCountUnread('general')) {
     unreadGeneral.value += inc
   }
-  prevGeneralLen.value = newLen
 })
 
-watch(() => secretMessages.value?.length, async () => {
+watch(() => secretMessages.value.at(-1)?.id, async () => {
   const el = secretContainer.value
-  const newLen = secretMessages.value?.length || 0
-  const inc = Math.max(0, newLen - (prevSecretLen.value || 0))
+  const inc = secretMessages.value.filter(message => !prevSecretIds.has(message.id)).length
+  prevSecretIds = new Set(secretMessages.value.map(message => message.id))
   const prev = el ? el.scrollHeight : 0
   await nextTick()
 
@@ -290,15 +289,11 @@ watch(() => secretMessages.value?.length, async () => {
   if (inc > 0 && shouldCountUnread('secret')) {
     unreadSecret.value += inc
   }
-  prevSecretLen.value = newLen
 })
 
 onMounted(() => {
   if (generalContainer.value) generalContainer.value.addEventListener('scroll', onGenScroll)
   if (secretContainer.value) secretContainer.value.addEventListener('scroll', onSecScroll)
-  // Инициализируем предыдущие длины при первом монтировании
-  prevGeneralLen.value = generalMessages.value?.length || 0
-  prevSecretLen.value = secretMessages.value?.length || 0
 })
 
 onBeforeUnmount(() => {

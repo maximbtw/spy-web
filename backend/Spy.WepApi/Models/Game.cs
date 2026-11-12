@@ -76,14 +76,6 @@ public class GameChat
     public List<GameMessage> SpyMessages { get; set; } = new();
 }
 
-public class GameMessage
-{
-    public string UserId { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string AvatarUrl { get; set; } = string.Empty;
-    public string Content { get; set; } = string.Empty;
-}
-
 public enum DataDataPuckItemCardState
 {
     None,
