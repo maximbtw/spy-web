@@ -2,7 +2,7 @@
   <div v-if="viewModel.isVoting" class="modal-overlay">
     <div class="modal">
       <h2 class="modal-title">
-        Accused player:
+        {{$t('game.accusedPlayer')}}
         <span class="player-nick">{{ viewModel.accusedPlayer?.username }}</span>
       </h2>
 
@@ -18,7 +18,7 @@
       <div class="vote-progress">
         <div class="vote-row">
           <div class="vote-header">
-            <span>Accuse</span>
+            <span>{{$t('game.accused')}}</span>
             <span>{{ viewModel.vote?.agreeingUserIds.length }} / {{ viewModel.maxVoteAgreeingCount }}</span>
           </div>
           <v-progress-linear
@@ -31,7 +31,7 @@
 
         <div class="vote-row">
           <div class="vote-header">
-            <span>Reject</span>
+            <span>{{$t('game.rejected')}}</span>
             <span>{{ viewModel.vote?.disagreeingUserIds.length }} / {{ viewModel.maxVoteDisagreeingCount }}</span>
           </div>
           <v-progress-linear
@@ -44,16 +44,16 @@
       </div>
 
       <div v-if="viewModel.accusedPlayer?.userId === viewModel.me?.userId">
-        Players are voting about you.
+        {{$t('game.votingAboutYou')}}
       </div>
 
       <div v-else-if="!viewModel.meVoted" class="modal-actions">
-        <v-btn class="btn-secondary" variant="flat" @click="handleDisagree">Reject</v-btn>
-        <v-btn class="btn-primary" variant="elevated" @click="handleAccuse">Accuse</v-btn>
+        <v-btn class="btn-secondary" variant="flat" @click="handleDisagree">{{$t('game.reject')}}</v-btn>
+        <v-btn class="btn-primary" variant="elevated" @click="handleAccuse">{{$t('game.accuse')}}</v-btn>
       </div>
 
       <div v-else>
-        Your vote has been submitted!
+        {{$t('game.voteSubmitted')}}
       </div>
     </div>
   </div>

@@ -5,21 +5,21 @@
         <Dota2HeroesScrollBox/>
         <div class="app-tittle-container">
           <AppTittle class="app-tittle"/>
-          <p class="subtitle">A social deduction game</p>
+          <p class="subtitle">{{$t('app.subtitle')}}</p>
         </div>
 
         <v-btn @click="handleLogin" block class="discord-button" size="x-large">
           <v-img class="discord-img" :src="discord" alt="discord"/>
-          Login with Discord
+          {{$t('login.loginWithDiscord')}}
         </v-btn>
 
         <v-btn @click="handleLogin" block class="telegram-button" size="x-large" disabled>
           <v-img class="telegram-img" :src="telegram" alt="telegram" />
-          Login with Telegram
+          {{$t('login.loginWithTelegram')}}
         </v-btn>
 
         <p class="info-text">
-          You need to log in to play Spy.
+          {{$t('login.needAuth')}}
         </p>
       </main>
     </div>

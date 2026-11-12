@@ -1,0 +1,97 @@
+﻿export default {
+    common: {
+        or: 'или',
+        back: 'Назад',
+        create: 'Создать',
+        logout: 'Выйти',
+        confirm: 'Подтвердить'
+    },
+    app: {
+        subtitle: 'мастерская обмана',
+    },
+    login: {
+        loginWithDiscord: 'Войти через Discord',
+        loginWithTelegram: 'Войти через Telegram',
+        needAuth: 'Авторизуйтесь, чтобы начать игру.',
+    },
+    home: {
+        createGame: 'Создать игру',
+        gameCodePlaceholder: 'Код игры',
+        settingsTitle: 'Настройки новой игры',
+        roundDuration: 'Длительность раунда',
+        spiesCount: 'Количество шпионов',
+        voteCount: 'Голосов у игрока',
+        dataPuck: 'Набор данных',
+        entitiesCount: 'Число объектов',
+    },
+    game: {
+        notFound: 'Игра не найдена',
+        goHome: 'На главную',
+        waitingForPlayers: 'Ожидание игроков...',
+        startGame: 'Начать игру',
+        playersTitle: 'Игроки',
+        points: 'Очки',
+        accuse: 'Обвинить',
+        youAreSpy: 'ВЫ ШПИОН!',
+        target: 'Цель',
+        spyInstruction: 'Запутывайте игроков и скрывайте свою личность.',
+        was: 'Было',
+        now: 'Стало',
+        leave: 'Покинуть игру',
+        continue: 'Продолжить',
+        reject: 'Отклонить',
+        accusedPlayer: 'Обвиняемый:',
+        votingAboutYou: 'Игроки голосуют против вас!',
+        voteSubmitted: 'Голос принят!',
+        confirmTargetTitle: 'Подтвердите выбор цели',
+        accused: 'согласны',
+        rejected: 'против',
+        outcome: {
+            CiviliansWonSpyFound: 'ПОБЕДА! Шпион разоблачен',
+            CiviliansWonSpiesFailedGuess: 'ПОБЕДА! Шпион выбрал неверную цель',
+            SpiesWonTargetGuessed: 'ПОРАЖЕНИЕ! Шпион вычислил цель',
+            SpiesWonTimeExpired: 'ПОРАЖЕНИЕ! Время вышло',
+            SpiesWonVotesExhausted: 'ПОРАЖЕНИЕ! Попытки голосования исчерпаны',
+            SpiesWonCivilianWasEliminated: 'ПОРАЖЕНИЕ! Был исключен невиновный'
+        }
+    },
+    chat: {
+        general: 'Общий',
+        secret: 'Секретный',
+        messageEveryonePlaceholder: 'Написать всем...',
+        sendSecretPlaceholder: 'Написать секретно...'
+    },
+    heroes: {
+        empty: 'Герои не найдены',
+        searchLabel: 'Поиск героя',
+        searchPlaceholder: 'Пудж..',
+        select: 'Выбрать',
+        filters: {
+            attack: 'Тип атаки',
+            ranged: 'Дальний бой',
+            melee: 'Ближний бой',
+            roles: 'Роли',
+            carry: 'Керри',
+            support: 'Саппорт',
+            nuker: 'Нюкер',
+            disabler: 'Дизейблер',
+            escape: 'Эскейп',
+            durable: 'Стойкость',
+            pusher: 'Пушер',
+            initiator: 'Инициатор',
+            showEliminated: 'Скрытые',
+            reset: 'Сбросить',
+        },
+        attr: {
+            str: 'Сила',
+            agi: 'Ловкость',
+            int: 'Интеллект',
+            uni: 'Универсальный',
+        },
+    },
+    header: {
+        language: 'Язык',
+        en: 'English',
+        ru: 'Русский',
+    }
+}

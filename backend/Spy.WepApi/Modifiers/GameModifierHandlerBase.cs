@@ -5,6 +5,7 @@ using Spy.WepApi.Hubs;
 using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
 using Spy.WepApi.Modifiers.Handlers.InternalHandlers;
+using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -117,7 +118,7 @@ internal abstract class GameModifierHandlerBase
     {
         Logger.LogWarning("Invalid game state for game {GameId}: {Error}", game.Id, error);
         
-        await TrySendMessageToCaller(nameof(GameEventError.Error), "Something went wrong!");
+        await TrySendMessageToCaller(nameof(GameEventError.Error), Res.Error_SomethingWentWrong);
         await NotifySubscribers(nameof(GameEvent.GameChangedNotify), game);
     }
 

@@ -15,18 +15,18 @@
                      prepend-icon="mdi-plus-thick"
                      @click="showCreateModal = true"
               >
-                Create Game
+                {{$t('home.createGame')}}
               </v-btn>
             </div>
 
-            <div class="divider">or</div>
+            <div class="divider">{{$t('common.or')}}</div>
 
             <div class="join-game">
               <input
                   v-model="joinCode"
                   class="code-input"
                   maxlength="6"
-                  placeholder="Game code"
+                  :placeholder="$t('home.gameCodePlaceholder')"
                   style="text-transform: uppercase;"
                   id="joinCodeInput"
                   @input="onJoinCodeInput"
@@ -46,10 +46,10 @@
           </div>
 
           <div v-else key="settings" class="settings-panel">
-            <h2>Create New Game</h2>
+            <h2>{{$t('home.settingsTitle')}}</h2>
             <div class="settings-content">
               <div class="setting-group">
-                <label id="roundDurationInSecondsLabel">Round Duration</label>
+                <label id="roundDurationInSecondsLabel">{{$t('home.roundDuration')}}</label>
                 <TimePickerSlider
                     v-model="gameSettings.roundDurationInSeconds"
                     :step="5"
@@ -57,7 +57,7 @@
                 />
               </div>
               <div class="setting-group">
-                <label id="spiesCountLabel">Number of spies</label>
+                <label id="spiesCountLabel">{{$t('home.spiesCount')}}</label>
                 <v-number-input
                     v-model="gameSettings.spiesCount"
                     :max="10"
@@ -70,7 +70,7 @@
                 />
               </div>
               <div class="setting-group">
-                <label id="voteCountLabel">Votes per player</label>
+                <label id="voteCountLabel">{{$t('home.voteCount')}}</label>
                 <v-number-input
                     v-model="gameSettings.voteCount"
                     :max="10"
@@ -83,7 +83,7 @@
                 />
               </div>
               <div class="setting-group">
-                <label id="dataPuckLabel">Data Puck</label>
+                <label id="dataPuckLabel">{{$t('home.dataPuck')}}</label>
                 <v-select
                     v-model="gameSettings.dataPuck"
                     :items="dataPuckOptions"
@@ -97,7 +97,7 @@
                 />
               </div>
               <div class="setting-group">
-                <label id="maxDataPuckItemsLabel" >Entities Count</label>
+                <label id="maxDataPuckItemsLabel" >{{$t('home.entitiesCount')}}</label>
                 <v-number-input
                     v-model="gameSettings.totalDataPuckItems"
                     :max="maxDataPuckItems"
@@ -120,7 +120,7 @@
                   variant="flat"
                   @click="showCreateModal = false"
               >
-                back
+                {{$t('common.back')}}
               </v-btn>
 
               <v-btn
@@ -129,7 +129,7 @@
                   variant="elevated"
                   @click="handleCreateGame"
               >
-                Create
+                {{$t('common.create')}}
               </v-btn>
             </div>
           </div>

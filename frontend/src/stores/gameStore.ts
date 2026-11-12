@@ -11,6 +11,7 @@ import router from "../config/router.ts"
 import {useNotificationStore} from "./notificationStore.ts"
 import {useLoadingStore} from "./loadingStore.ts"
 import {useAuthStore} from "./authStore.ts"
+import i18n from "../config/i18n"
 import {reportError} from "../utils/reportError.ts"
 
 export const useGameStore = defineStore('game', () => {
@@ -73,7 +74,7 @@ export const useGameStore = defineStore('game', () => {
         if (pendingConnection) return await pendingConnection
 
         const current = new signalR.HubConnectionBuilder()
-            .withUrl('/hubs/game', {withCredentials: true})
+            .withUrl(`/hubs/game?culture=${encodeURIComponent(i18n.global.locale.value)}`, {withCredentials: true})
             .withAutomaticReconnect()
             .build()
         connection.value = current
@@ -153,8 +154,8 @@ export const useGameStore = defineStore('game', () => {
 
     async function joinGame(shortCode: string | null = null, gameId: string | null = null): Promise<boolean> {
         return await callExternalOperation(async () => {
-            const alreadyJoined = 
-                !!gameId && game.value?.id === gameId 
+            const alreadyJoined =
+                !!gameId && game.value?.id === gameId
                 && connection.value?.state === signalR.HubConnectionState.Connected
             if (!alreadyJoined) {
                 await disconnect()
@@ -195,18 +196,29 @@ export const useGameStore = defineStore('game', () => {
     const resetDataPuckItemStates = () => invokeGame('ResetDataPuckItemStates')
     const addChatMessage = (content: string, secret: boolean) => invokeGame('AddMessage', content, secret)
 
+    async function reconnect(): Promise<void> {
+        await callExternalOperation(async (): Promise<void> => {
+            if(connection.value){
+                const gameId = game.value?.id;
+                await disconnect()
+                await joinGame(null, gameId);
+            }
+        }, false);
+    }
+
     return {
-        game, 
+        game,
         disconnect,
-        createGame, 
-        joinGame, 
-        leaveGame, 
-        startRound, 
+        reconnect,
+        createGame,
+        joinGame,
+        leaveGame,
+        startRound,
         startVoting,
-        vote, 
-        selectTarget, 
-        setDataPuckItemState, 
-        resetDataPuckItemStates, 
+        vote,
+        selectTarget,
+        setDataPuckItemState,
+        resetDataPuckItemStates,
         addChatMessage
     }
 })

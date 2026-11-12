@@ -1,3 +1,5 @@
+using Spy.WepApi.Utils;
+
 namespace Spy.WepApi.Models;
 
 public class Game
@@ -53,7 +55,7 @@ public class GameVote
 
 public class GameRoundResultDetails
 {
-    public string ResultMessage { get; set; } = string.Empty;
+    public GameRoundOutcome Outcome { get; set; }
     public List<GameRoundResultDetailsItem> Items { get; set; } = new();
 }
 

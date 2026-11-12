@@ -9,6 +9,14 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Compile Update="Resources\Res.Designer.cs">
+          <DesignTime>True</DesignTime>
+          <AutoGen>True</AutoGen>
+          <DependentUpon>Res.resx</DependentUpon>
+        </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="AspNet.Security.OAuth.Discord" />
         <PackageReference Include="Quartz" />
         <PackageReference Include="Quartz.Extensions.DependencyInjection"  />
@@ -17,6 +25,10 @@
 
     <ItemGroup>
         <EmbeddedResource Include="Data\dota2_heroes.json" />
+        <EmbeddedResource Update="Resources\Res.resx">
+          <Generator>ResXFileCodeGenerator</Generator>
+          <LastGenOutput>Res.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
     </ItemGroup>
     
 </Project>

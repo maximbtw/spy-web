@@ -1,5 +1,6 @@
-﻿using Spy.WepApi.Interfaces;
+using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -18,7 +19,7 @@ internal class GameModifierStartVotingHandler(
     logger)
 {
     private readonly TimeSpan _voteDelay = TimeSpan.FromSeconds(15);
-    
+
     internal async Task StartVoting(string gameId, string targetUserId)
     {
         User? user = await GetUserOrNull();
@@ -26,7 +27,7 @@ internal class GameModifierStartVotingHandler(
         {
             return;
         }
-        
+
         DateTime voteStartedAt;
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
@@ -34,12 +35,12 @@ internal class GameModifierStartVotingHandler(
             if (!getResult.IsSuccess)
             {
                 return;
-            } 
+            }
 
             Game game = getResult.Value!;
-            
+
             GamePlayer? player = game.Players.FirstOrDefault(x => x.UserId == user.UserId);
-            
+
             bool canStartVoting = game.State == GameState.InProgress && player is { IsEliminated: false, IsConnected: true };
             if (!canStartVoting || player == null)
             {
@@ -77,17 +78,17 @@ internal class GameModifierStartVotingHandler(
             };
 
             await UpdateAndNotifyGameUpdated(game);
-            
+
             voteStartedAt = game.Vote.StartedAt;
         }
-        
+
         _ = Task.Run(() => FinishVote(gameId, voteStartedAt));
     }
-    
+
     private async Task FinishVote(string gameId, DateTime voteStartedAt)
     {
         await Task.Delay(_voteDelay);
-        
+
         await using (await this.GameLockProvider.AcquireLock(gameId))
         {
             Result<Game> getResult = this.GameService.Get(gameId: gameId);
@@ -95,18 +96,18 @@ internal class GameModifierStartVotingHandler(
             {
                 return;
             }
-            
+
             Game game = getResult.Value!;
-            
+
             if (game.Vote == null)
             {
                 return;
             }
-            
+
             if (voteStartedAt == game.Vote.StartedAt)
             {
                 game.Vote = null;
-                
+
                 bool votesExhausted = game.Vote == null && game.Players.Where(x => !x.IsEliminated)
                     .All(x => x.VoteCount == game.Settings.VoteCount);
 

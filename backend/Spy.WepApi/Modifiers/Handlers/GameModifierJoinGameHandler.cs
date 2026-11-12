@@ -1,5 +1,6 @@
 ﻿using Spy.WepApi.Interfaces;
 using Spy.WepApi.Models;
+using Spy.WepApi.Resources;
 using Spy.WepApi.Utils;
 using Spy.WepApi.Utils.Lock;
 
@@ -29,7 +30,7 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
             Result<Game> getResult = this.GameService.GetByShortCode(shortCode);
             if (!getResult.IsSuccess)
             {
-                await SendValidationErrorToCaller(getResult.Error!);
+                await SendValidationErrorToCaller(Res.Error_GameNotFound);
                 return; 
             }
             
@@ -55,7 +56,7 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
             {
                 if (game.State != GameState.WaitingForPlayers)
                 {
-                    await SendValidationErrorToCaller("Game already started!");
+                    await SendValidationErrorToCaller(Res.Error_GameAlreadyStarted);
                     return;
                 }
                 
@@ -80,7 +81,7 @@ internal class GameModifierJoinGameHandler : GameModifierHandlerBase
                 return;
             }
 
-            await SendValidationErrorToCaller(gameUpdate.Error!);
+            await SendValidationErrorToCaller(Res.Error_GameNotFound);
         }
     }
 }

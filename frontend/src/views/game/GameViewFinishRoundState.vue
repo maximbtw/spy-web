@@ -2,7 +2,7 @@
   <div class="modal-overlay">
     <main class="modal">
       <h1 class="summary-title">
-        {{ viewModel.roundDetails?.resultMessage }}
+        {{ $t(`game.outcome.${GameRoundOutcome[viewModel.roundDetails!.outcome]}`) }}
       </h1>
 
       <div class="players-grid">
@@ -34,7 +34,7 @@
             </div>
 
             <div class="score-segment">
-              <span class="score-label">Was</span>
+              <span class="score-label">{{$t('game.was')}}</span>
               <span class="score-value was">{{ item.initialPoints }}</span>
             </div>
 
@@ -43,7 +43,7 @@
             </div>
 
             <div class="score-segment">
-              <span class="score-label">Now</span>
+              <span class="score-label">{{$t('game.now')}}</span>
               <span class="score-value now">{{ item.finalPoints }}</span>
             </div>
           </div>
@@ -59,7 +59,7 @@
             @click="handleCancel"
             class="btn-secondary"
         >
-          Leave
+          {{$t('game.leave')}}
         </v-btn>
 
         <v-btn
@@ -71,7 +71,7 @@
             @click="handleStartRound"
             class="btn-primary"
         >
-          Continue
+          {{$t('game.continue')}}
         </v-btn>
       </div>
     </main>
@@ -83,6 +83,7 @@ import { useGameViewModel } from "../../viewModels/gameViewModel.ts";
 import { useGameStore } from "../../stores/gameStore.ts";
 import PlayerCard from "../../components/PlayerCard.vue";
 import { computed } from "vue";
+import { GameRoundOutcome } from "../../types/game/gameRoundOutcome.ts";
 
 const gameStore = useGameStore();
 const viewModel = useGameViewModel();
@@ -180,7 +181,7 @@ async function handleCancel(): Promise<void> {
   position: absolute;
   top: 0;
   right: 0;
-  transform: translate(20%, -40%);
+  transform: translate(37%, -40%);
 
   padding: 4px 8px;
   border-radius: 20px;
