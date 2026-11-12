@@ -218,7 +218,7 @@ async function handleSend() {
   if (!content) return
   if (content.length > MAX_MESSAGE_LENGTH) return
 
-  await gameStore.addChatMessage(content, activeTab.value === 'secret')
+  if (!await gameStore.addChatMessage(content, activeTab.value === 'secret')) return
   currentContent.value = ''
   await nextTick()
   scrollToBottom(activeTab.value)

@@ -214,8 +214,7 @@ async function handleCreateGame(): Promise<void> {
     dataPuck: gameSettings.value.dataPuck
   };
 
-  await gameStore.createGame(request)
-  showCreateModal.value = false
+  if (await gameStore.createGame(request)) showCreateModal.value = false
 }
 
 async function handleJoin(shortCode: string): Promise<void> {

@@ -1,5 +1,5 @@
-﻿<template>
-  <div v-if="viewModel.isTargetSelected" class="modal-overlay">
+<template>
+  <div v-if="viewModel.isTargetSelected && viewModel.selectedDota2Hero" class="modal-overlay">
     <div class="modal">
       <h2 class="modal-title">CONFIRM TARGET SELECTION</h2>
       <Dota2HeroListCard
@@ -25,7 +25,8 @@ const viewModel = useGameViewModel();
 const gameStore = useGameStore();
 
 async function handleConfirm() {
-  await gameStore.selectTarget(viewModel.selectedDota2Hero.id)
+  const target = viewModel.selectedDota2Hero
+  if (!target || !await gameStore.selectTarget(target.id)) return
 
   viewModel.hideConfirmationSelectModal()
 }

@@ -1,7 +1,7 @@
 <template>
   <div v-if="!loadingStore.isAnyLoading" class="container">
     <AppHeader/>
-    <div v-if="viewModel.game" class="game-container">
+    <div v-if="viewModel.game && viewModel.me" class="game-container">
       <div v-if="viewModel.isWaiting">
         <GameViewWaitingState></GameViewWaitingState>
       </div>

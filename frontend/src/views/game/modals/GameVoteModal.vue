@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-if="viewModel.isVoting" class="modal-overlay">
     <div class="modal">
       <h2 class="modal-title">
@@ -43,7 +43,7 @@
         </div>
       </div>
 
-      <div v-if="viewModel.accusedPlayer?.userId === viewModel.me.userId">
+      <div v-if="viewModel.accusedPlayer?.userId === viewModel.me?.userId">
         Players are voting about you.
       </div>
 

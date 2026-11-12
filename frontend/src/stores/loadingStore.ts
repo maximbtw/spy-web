@@ -1,24 +1,24 @@
-﻿import {defineStore} from "pinia";
-import {computed, ref} from "vue";
+import {defineStore} from "pinia"
+import {computed, ref} from "vue"
 
 export const useLoadingStore = defineStore('loading', () => {
-    const activeProcesses = ref(new Set<string>())
+    const activeProcesses = ref(new Map<string, number>())
 
-    const start = (key: string) => {
-        const next = new Set(activeProcesses.value)
-        next.add(key)
-        activeProcesses.value = next
+    function start(key: string): void {
+        activeProcesses.value.set(key, (activeProcesses.value.get(key) ?? 0) + 1)
     }
 
-    const stop = (key: string) => {
-        const next = new Set(activeProcesses.value)
-        next.delete(key)
-        activeProcesses.value = next
+    function stop(key: string): void {
+        const count = activeProcesses.value.get(key) ?? 0
+        if (count <= 1) {
+            activeProcesses.value.delete(key)
+        } else {
+            activeProcesses.value.set(key, count - 1)
+        }
     }
 
     const isLoading = (key: string) => activeProcesses.value.has(key)
-
     const isAnyLoading = computed(() => activeProcesses.value.size > 0)
 
-    return { start, stop, isLoading, isAnyLoading }
+    return {start, stop, isLoading, isAnyLoading}
 })

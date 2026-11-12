@@ -1,5 +1,5 @@
-﻿<template>
-  <main class="game-layout">
+<template>
+  <main v-if="viewModel.me" class="game-layout">
     <div class="players-section">
       <h3>Players</h3>
       <div class="players-container">
@@ -39,7 +39,7 @@
           </p>
 
           <Dota2HeroListCard
-              v-else-if="viewModel.dataPuck == GameDataPack.DotaHeroes"
+              v-else-if="viewModel.dataPuck == GameDataPack.DotaHeroes && viewModel.spyTargetDota2Hero"
               class="target-hero-card"
               :key="viewModel.spyTargetDota2Hero.id"
               :item="viewModel.spyTargetDota2Hero"

@@ -1,6 +1,6 @@
-﻿import {defineStore} from "pinia";
+import {defineStore} from "pinia";
 import {useGameStore} from "../stores/gameStore.ts";
-import {computed, ref} from "vue";
+import {computed, ref, watch} from "vue";
 import {GameState} from "../types/game/gameState.ts";
 import {useAuthStore} from "../stores/authStore.ts";
 import {useDataPuckStore} from "../stores/dataPuckStore.ts";
@@ -45,7 +45,7 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Игроки
     // -----------------------------
-    const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user?.userId)!)
+    const me = computed(() =>  game.value?.players.find(p => p.userId === authStore.user?.userId))
 
     const players = computed(() => game.value?.players ?? [])
     const activePlayers = computed(() => players.value.filter(p => p.isConnected))
@@ -57,26 +57,30 @@ export const useGameViewModel = defineStore('gameViewModel', () => {
     // -----------------------------
     // Шпион
     // -----------------------------
-    const spyTargetDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId)!)
-    const selectedDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === selectedTargetId.value)!)
+    const spyTargetDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === game.value?.spyTargetId))
+    const selectedDota2Hero = computed(() => dataPuckStore.dota2Heroes.find(x=>x.id === selectedTargetId.value))
 
     // -----------------------------
     // Голосование
     // -----------------------------
-    const canVote = computed(() => isInProgress.value && me.value?.isConnected && !me.value?.isEliminated
-        && me.value?.voteCount < settings.value?.voteCount! && !isVoting.value)
+    const canVote = computed(() => !!(isInProgress.value && me.value?.isConnected && !me.value.isEliminated
+        && me.value.voteCount < (settings.value?.voteCount ?? 0) && !isVoting.value))
     const meVoted = computed(() => isVoting.value && !!me.value && (
         vote.value?.agreeingUserIds.includes(me.value.userId)
         || vote.value?.disagreeingUserIds.includes(me.value.userId)))
     const maxVoteAgreeingCount = computed(() => {
-        const activePlayers = game.value?.players.filter(x=>!x.isEliminated).length!;
-        const spiesInGame = settings.value?.spiesCount! - (game.value?.players.length! - activePlayers);
+        const activePlayers = game.value?.players.filter(x=>!x.isEliminated).length ?? 0;
+        const spiesInGame = (settings.value?.spiesCount ?? 0) - ((game.value?.players.length ?? 0) - activePlayers);
 
         return activePlayers - spiesInGame;
     })
     const maxVoteDisagreeingCount = computed(() =>settings.value?.spiesCount)
 
     const dataPuck = computed(() => game.value?.settings.dataPuck)
+
+    watch(() => [game.value?.id, game.value?.roundStartedAt, game.value?.state], () => {
+        selectedTargetId.value = null
+    })
 
     function showConfirmationSelectModal(id: number){
         selectedTargetId.value = id;
